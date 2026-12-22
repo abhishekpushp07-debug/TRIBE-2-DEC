@@ -44,3 +44,6 @@
 - [x] T042 [head] Pin R24 setup failures in `apps/worker/test/outbox.test.ts` and `apps/worker/test/worker.test.ts` and record `evidence/redlogs/P003-A.G.r3.json` and `evidence/redlogs/P003-A.G.r3.log`.
 - [x] T043 [head] Move the three test account preparations to `apps/worker/test/fixture/account.ts` and `apps/worker/test/fixture/package.json`, imported in `apps/worker/test/outbox.test.ts` and `apps/worker/test/worker.test.ts`. Record `evidence/P003/worker-accounts.txt`.
 - [x] T044 [head] Store the diagnosis from the changed fixture in `evidence/P003/worker-clock/P003-A.G.r4.json` and `evidence/P003/worker-clock/P003-A.G.r4.log`. Reproduce from the untouched fixture in `evidence/redlogs/P003-A.G.r5.json` and `evidence/redlogs/P003-A.G.r5.log`. Bind the D-146 fixture to the database clock in `apps/worker/test/outbox.test.ts`.
+- [x] T045 [head] Record R25 and R26 in `apps/api/test/isolation.test.ts` with `evidence/redlogs/P003-A.E.r1.json` and `evidence/redlogs/P003-A.E.r1.log`.
+- [x] T046 [head] Confirm the COMMIT response in `apps/api/src/db.ts` and record the isolated proof in `evidence/P003/commit.txt`.
+- [x] T047 [head] Add `specs/P003/defects/commit.json` to `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P003.mut-commit/mutations.json` and refresh `evidence/P003.mut-explain/mutations.json`.

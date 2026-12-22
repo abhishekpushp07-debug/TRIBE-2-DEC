@@ -268,3 +268,23 @@ In apps/worker/test/outbox.test.ts and worker.test.ts
 - R24 — D-146 the running worker sweeps expired keys on its schedule (audited), never a live one
 - R24 — D-146 expired idempotency keys are swept in audited batches; unexpired keys are untouchable by the worker
 - R24 — D-146 ops CLI: sweep-keys removes expired keys now and reports batches and rows
+
+## A.E and A.H · Confirm committed work (REQ-1206, REQ-1209, Q-1201)
+
+- R25. After a callback catches an SQL error, PostgreSQL can answer
+  COMMIT with ROLLBACK. Never return the callback's success value
+  in this case. Reject with TransactionRolledBack and the fixed
+  message "transaction did not commit". Preserve the caller's own
+  error and the normal return value, including undefined. Cover both
+  authenticated and context-free requests. Never retry a callback.
+- R26. Verify 1,000 alternating transactions on a single connection
+  against two real test accounts. Include commits, planned rollbacks,
+  errors consumed by the callback and requests without an identity.
+  Every bound read sees exactly the caller. No context-free read sees
+  a row. Reuse one backend. Never print user data.
+
+In apps/api/test/isolation.test.ts
+
+- R25 — E a rejected recovery write cannot be reported as saved
+- R25 — E a context-free callback cannot suppress a database rollback
+- R26 — H real accounts stay isolated after commits and caught or thrown failures

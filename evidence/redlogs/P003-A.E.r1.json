@@ -1,0 +1,22 @@
+{
+ "pocket": "P003-A.E.r1",
+ "recorded_at": "2026-12-22T03:59:17.110Z",
+ "head": "65551912b471a98008b6dfbeacc0a83e02529109",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/isolation.test.ts",
+  " M specs/P003/plan.md",
+  " M specs/P003/spec.md",
+  " M specs/P003/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^E a |^H real accounts apps/api/dist/test/isolation.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/db.ts",
+   "at_base": "d810e6c5b524cab315d4fd8b285f926a9576a32f",
+   "at_record": "ab6d857da6c5f3a3eb2371efb5aba89c284637f4"
+  }
+ ],
+ "log": "P003-A.E.r1.log"
+}

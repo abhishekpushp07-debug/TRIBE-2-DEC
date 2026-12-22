@@ -163,3 +163,14 @@ record under evidence/P003/worker-clock. From the untouched outbox
 test at b5f6c45 on the pre-0010 chain (through 0009), R5 reproduced
 the same zero-row sweep. Its first file hash matches the phase base.
 Reapply the fixture and clock changes together and check 0010.
+
+## A.E and A.H · Confirmed commit (L1, $28 and $32 caps)
+
+Use the PostgreSQL command tag already returned to the transaction
+adapter. No extra round trip or retry. Use app.sign_in and ordinary
+account tables under the new 0010 policies (D-184). Prove a previously
+inserted recovery request is gone after a caught SQL error. Alternate
+a pair of server-resolved records through the one-connection adapter
+with context-free checks interspersed. Run the A.T defect receipt
+because it binds the same file. The P002 connection options remain on
+their own branch. No service connections or real accounts are used.

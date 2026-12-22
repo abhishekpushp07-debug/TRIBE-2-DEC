@@ -39,6 +39,10 @@ export function resolveContext(session: unknown): ActorContext {
   return ctx;
 }
 
+class TransactionRolledBack extends Error {
+  override name = "TransactionRolledBack";
+}
+
 async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await p.connect();
   let discard = false;
@@ -46,14 +50,22 @@ async function run<T>(p: Pool, bind: ActorContext | null, fn: (c: PoolClient) =>
     await c.query("begin");
     // Transaction-local (third argument true): the values vanish at COMMIT or ROLLBACK, never stay on the pooled connection.
     if (bind) await c.query("select set_config('try.actor_id', $1, true), set_config('try.session_epoch', $2, true)", [bind.actorId, String(bind.sessionEpoch)]);
-    const out = await inScope(async () => { const r = await fn(c); await c.query("commit"); return r; });  // scope ends with the transaction
-    return out;
+    // After a caught statement error PostgreSQL answers COMMIT with a ROLLBACK tag.
+    let committed = false;
+    const out = await inScope(async () => {
+      const value = await fn(c);
+      committed = (await c.query("commit")).command === "COMMIT";
+      return value;
+    });
+    if (committed) return out;
   } catch (e) {
     await c.query("rollback").catch(() => { discard = true; });  // a connection that cannot roll back is destroyed, not reused
     throw e;
   } finally {
     c.release(discard);
   }
+  // The server already rolled back. Do not issue a second end-of-transaction command.
+  throw new TransactionRolledBack("transaction did not commit");
 }
 /** One transaction as `ctx`'s actor. Rows of other actors are invisible and unwritable (row security). */
 export function withActor<T>(p: Pool, ctx: ActorContext, fn: (c: PoolClient) => Promise<T>): Promise<T> {
