@@ -7,39 +7,14 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import * as s3 from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { type Bucket, type Settings, StoreUnavailable, openBucket } from "./client.ts";
+import * as calls from "./client.ts";
+import { type Found, type Grant, OLD, type Part, type Piece, StoreUnavailable } from "./client.ts";
 
-export { StoreUnavailable } from "./client.ts";
+export { StoreUnavailable, type Found, type Grant, type Part } from "./client.ts";
 
-export interface Found {
-  bytes: number;
-  checksum?: string | undefined;
-}
-export interface Part extends Found {
-  number: number;
-  /** When it arrived, by the store's clock. */
-  at: Date;
-  etag?: string | undefined;
-}
-interface Open {
-  key: string;
-  uploadId: string;
-  at: Date;
-}
 interface Limit {
   abortSignal: AbortSignal;
 }
-/** A signed address and the headers its sender must repeat exactly. */
-export interface Grant {
-  url: string;
-  headers: Record<string, string>;
-}
-interface Piece {
-  key: string;
-  bytes: number;
-  checksum: string;
-}
-
 export const GRANT_SECONDS = 15 * 60;
 const SUM = "x-amz-checksum-sha256";
 
@@ -47,12 +22,6 @@ const SUM = "x-amz-checksum-sha256";
 export class CopyDiffers extends Error {
   override name = "CopyDiffers";
 }
-const OLD = new Date(0);
-const asOpen = ({ Key = "", UploadId = "", Initiated = OLD }: s3.MultipartUpload): Open => ({
-  key: Key,
-  uploadId: UploadId,
-  at: Initiated,
-});
 // The headers stay headers and are signed, so the address works for these exact bytes alone.
 const exactly = (headers: Grant["headers"]) => ({
   expiresIn: GRANT_SECONDS,
@@ -61,20 +30,29 @@ const exactly = (headers: Grant["headers"]) => ({
 });
 
 export class Store {
-  readonly #bucket: Bucket;
+  readonly #bucket: calls.Bucket;
   readonly #client: s3.S3Client;
-  constructor(bucket: Bucket) {
+  constructor(bucket: calls.Bucket) {
     this.#bucket = bucket;
     this.#client = bucket.client;
   }
   #at(key: string): { Bucket: string; Key: string } {
     return this.#bucket.at(key);
   }
-  #body(key: string): Promise<{ from: Readable; how: s3.GetObjectCommandOutput }> {
-    return this.#client.send(new s3.GetObjectCommand(this.#at(key))).then((how) => {
+  /** The store must begin its answer in time; the file behind it may take as long as it is large. */
+  async #body(key: string): Promise<{ from: Readable; how: s3.GetObjectCommandOutput }> {
+    const wait = new AbortController();
+    const late = setTimeout(() => {
+      wait.abort();
+    }, calls.CALL_MS);
+    try {
+      const ask = new s3.GetObjectCommand(this.#at(key));
+      const how = await this.#client.send(ask, { abortSignal: wait.signal });
       if (!(how.Body instanceof Readable)) throw new Error("No body");
       return { from: how.Body, how };
-    });
+    } finally {
+      clearTimeout(late);
+    }
   }
 
   async get(key: string, file: string): Promise<void> {
@@ -84,9 +62,18 @@ export class Store {
   }
   async put(key: string, file: string, type: string): Promise<void> {
     const { size } = await stat(file);
-    await this.#bucket.call("store.put", () => {
-      const body = { Body: createReadStream(file), ContentLength: size, ContentType: type };
-      return this.#client.send(new s3.PutObjectCommand({ ...this.#at(key), ...body }));
+    await this.#bucket.call("store.put", async () => {
+      // The SDK leaves the file of a failed put open.
+      const from = createReadStream(file);
+      const body = { Body: from, ContentLength: size, ContentType: type };
+      try {
+        await this.#client.send(
+          new s3.PutObjectCommand({ ...this.#at(key), ...body }),
+          calls.sending(size),
+        );
+      } finally {
+        from.destroy();
+      }
     });
   }
   async head(key: string): Promise<Found | null> {
@@ -96,16 +83,16 @@ export class Store {
     ]);
     return found && { bytes: found.ContentLength ?? 0, checksum: found.ChecksumSHA256 };
   }
-  async list(prefix: string): Promise<{ key: string; bytes: number; at: Date }[]> {
-    const found: { key: string; bytes: number; at: Date }[] = [];
-    await this.#bucket.call("store.list", async () => {
-      const ask = { Bucket: this.#bucket.name, Prefix: prefix };
-      for await (const page of s3.paginateListObjectsV2({ client: this.#client }, ask)) {
-        for (const { Key = "", Size = 0, LastModified = OLD } of page.Contents ?? []) {
-          found.push({ key: Key, bytes: Size, at: LastModified });
-        }
-      }
-    });
+  async list(prefix: string): Promise<calls.Stored[]> {
+    const found: calls.Stored[] = [];
+    let after: string | undefined;
+    do {
+      const place = { Bucket: this.#bucket.name, Prefix: prefix, ContinuationToken: after };
+      const ask = new s3.ListObjectsV2Command(place);
+      const page = await this.#bucket.call("store.list", (limit) => this.#client.send(ask, limit));
+      found.push(...(page?.Contents ?? []).map(calls.asStored));
+      after = page?.IsTruncated === true ? page.NextContinuationToken : undefined;
+    } while (after !== undefined);
     return found;
   }
   /** One folder of one drama, or one file in it; never a neighbour whose name begins the same, never the whole bucket. */
@@ -138,14 +125,23 @@ export class Store {
     );
     return createHash("sha256").update(lines.sort().join("\n")).digest("hex");
   }
-  /** Copies a judged package to a second store and reads it back there. What differs from the digest does not stay. */
+  /**
+   * Copies a judged package to a second store and reads it back there. What differs from the digest does not stay, and a
+   * copy that was proven before is left alone, whatever has happened to the first one.
+   */
   async copyTo(second: Store, prefix: string, digest: string): Promise<void> {
+    if ((await second.digest(prefix)) === digest) return;
     const { keys } = await this.#within(prefix);
     await Promise.all(
       keys.map((key) =>
         this.#bucket.call("store.copy", async () => {
           const { from, how } = await this.#body(key);
-          await second.#take(key, from, how);
+          // A body that nobody reads to its end keeps its socket, and the first store has only so many.
+          try {
+            await second.#take(key, from, how);
+          } finally {
+            from.destroy();
+          }
         }),
       ),
     );
@@ -157,7 +153,9 @@ export class Store {
     const { ContentLength, ContentType, CacheControl } = how;
     const kept = { ContentLength, ContentType, CacheControl };
     const ask = new s3.PutObjectCommand({ ...this.#at(key), ...kept, Body: from });
-    await this.#bucket.call("store.take", () => this.#client.send(ask));
+    await this.#bucket.call("store.take", () =>
+      this.#client.send(ask, calls.sending(ContentLength ?? 0)),
+    );
   }
 
   /** Opens an upload in parts. The store keeps a SHA-256 of each part only when it is asked to here. */
@@ -204,8 +202,8 @@ export class Store {
     } while (after !== undefined);
     return found;
   }
-  /** The finish must name every part's checksum again, or the store refuses it. */
-  async complete(key: string, uploadId: string, parts: readonly Part[]): Promise<void> {
+  /** The finish must name every part's checksum again, or the store refuses it. False when the upload is no longer open. */
+  async complete(key: string, uploadId: string, parts: readonly Part[]): Promise<boolean> {
     const Parts = parts.map(({ number, etag, checksum }) => ({
       PartNumber: number,
       ETag: etag,
@@ -213,7 +211,8 @@ export class Store {
     }));
     const upload = { UploadId: uploadId, MultipartUpload: { Parts } };
     const ask = new s3.CompleteMultipartUploadCommand({ ...this.#at(key), ...upload });
-    await this.#bucket.call("store.complete", (limit) => this.#client.send(ask, limit));
+    const send = (limit: Limit) => this.#client.send(ask, limit);
+    return (await this.#bucket.call("store.complete", send, ["NoSuchUpload"])) !== null;
   }
   async abort(key: string, uploadId: string): Promise<void> {
     const ask = new s3.AbortMultipartUploadCommand({ ...this.#at(key), UploadId: uploadId });
@@ -222,8 +221,8 @@ export class Store {
     ]);
   }
   /** The uploads that were never finished, below this prefix. */
-  async openUploads(prefix: string): Promise<Open[]> {
-    const found: Open[] = [];
+  async openUploads(prefix: string): Promise<calls.Open[]> {
+    const found: calls.Open[] = [];
     let from: Pick<s3.ListMultipartUploadsCommandInput, "KeyMarker" | "UploadIdMarker"> | undefined;
     do {
       const place = { Bucket: this.#bucket.name, Prefix: prefix, ...from };
@@ -231,7 +230,7 @@ export class Store {
       const page = await this.#bucket.call("store.uploads", (limit) =>
         this.#client.send(ask, limit),
       );
-      found.push(...(page?.Uploads ?? []).map(asOpen));
+      found.push(...(page?.Uploads ?? []).map(calls.asOpen));
       const next = { KeyMarker: page?.NextKeyMarker, UploadIdMarker: page?.NextUploadIdMarker };
       from = page?.IsTruncated === true ? next : undefined;
     } while (from !== undefined);
@@ -247,7 +246,7 @@ export class Store {
 }
 
 /** Null when a setting is missing: the program still starts, without uploads. */
-export function openStore(cfg: Settings): Store | null {
-  const bucket = openBucket(cfg);
+export function openStore(cfg: calls.Settings): Store | null {
+  const bucket = calls.openBucket(cfg);
   return bucket && new Store(bucket);
 }

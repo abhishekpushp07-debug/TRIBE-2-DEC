@@ -202,8 +202,12 @@ test("VD-201 a package copied to a second store has the same digest there; a cha
   assert.equal(await second.digest(pack), digest);
   assert.equal((await second.list("p/")).length, 3);
 
-  // One file changes after the verdict: the copy is refused and does not stay.
+  // One file of the first store is damaged later: the proven copy is left alone.
   await plant(pack + "2.m4s", "tWo");
+  await assert.doesNotReject(store.copyTo(second, pack, digest));
+  assert.equal(await second.digest(pack), digest);
+  // The same damage before the first copy: it is refused and does not stay.
+  await second.remove(pack);
   await assert.rejects(store.copyTo(second, pack, digest), api.CopyDiffers);
   assert.deepEqual(await second.list(pack), []);
   await store.remove(pack + "2.m4s");
