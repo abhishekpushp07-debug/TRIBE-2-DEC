@@ -33,7 +33,14 @@ test("a call is stored with the ticket's viewer, the state from the edge and the
   ];
   const r = await send(ticket(viewer), two, { headers: INDIA });
   assert.equal(r.status, 200);
-  assert.deepEqual(await read(r), { accepted: 2, late: 0, dropped: 0, reasons: {}, stop: [] });
+  assert.deepEqual(await read(r), {
+    accepted: 2,
+    late: 0,
+    dropped: 0,
+    reasons: {},
+    stop: [],
+    every: 30,
+  });
   const rows = await events(viewer);
   const said = ["share", "cover", "first", "start_ms", "watched_ms", "played_ms", "quality"];
   assert.deepEqual(
@@ -126,6 +133,7 @@ test("who may send: a live ticket, guest or member, and nobody else; an ended ti
     dropped: 1,
     reasons: { ticket: 1 },
     stop: [],
+    every: 30,
   });
   assert.deepEqual(
     await refusal(await send(ended(9 * 86_400), [beacon({ at: Date.now() - 86_400_000 })])),
@@ -161,7 +169,7 @@ test("a record older than 7 days still moves the place, changes no number, and i
       beacon({ at: Date.now() - 6 * 86_400_000, episode: ep(2) }),
     ]),
   );
-  assert.deepEqual(r, { accepted: 2, late: 1, dropped: 0, reasons: {}, stop: [] });
+  assert.deepEqual(r, { accepted: 2, late: 1, dropped: 0, reasons: {}, stop: [], every: 30 });
   assert.equal((await events(viewer)).length, 1);
   assert.equal((await state(viewer)).length, 2);
 });

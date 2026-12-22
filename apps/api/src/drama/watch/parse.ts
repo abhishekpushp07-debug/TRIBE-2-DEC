@@ -21,7 +21,20 @@ const OLDEST = 30 * DAY;
 const INT4 = 2 ** 31 - 1;
 const ANY = upTo(Number.MAX_SAFE_INTEGER);
 
-const isSource = oneOf(["feed", "search", "share", "channel", "next", "list", "alert", "other"]);
+// The words of a call. The contract names them from here.
+export const SOURCES = ["feed", "search", "share", "channel", "next", "list", "alert", "other"];
+export const OUTCOMES = ["playing", "finished", "left", "failed"];
+export const SIGNALS = [
+  "wall_seen",
+  "wall_tapped",
+  "tell_me",
+  "card_seen",
+  "card_tapped",
+  "start_intent",
+  "comments_opened",
+];
+export const FAULTS = ["crash", "hang", "kill"];
+const isSource = oneOf(SOURCES);
 // The name of a field is also the reason under which its fault is counted.
 const BEACON = {
   id: isId,
@@ -33,30 +46,32 @@ const BEACON = {
   from: upTo(INT4),
   to: upTo(INT4),
   start: maybe(upTo(120_000)),
+  waited: maybe(upTo(120_000)),
   stall: upTo(900_000),
   quality: maybe(upTo(4320, 1)),
   cover: maybe(upTo(99)),
   source: isSource,
   first: maybe(isSource),
-  outcome: oneOf(["playing", "finished", "left", "failed"]),
+  outcome: oneOf(OUTCOMES),
   share: maybe(like(/^[A-Za-z0-9]{1,16}$/u)),
 };
 const SIGNAL = {
   id: isId,
   at: ANY,
-  kind: oneOf([
-    "wall_seen",
-    "wall_tapped",
-    "tell_me",
-    "card_seen",
-    "card_tapped",
-    "start_intent",
-    "comments_opened",
-  ]),
+  kind: oneOf(SIGNALS),
   drama: isId,
   episode: maybe(isId),
 };
 const CARDS = { id: isId, at: ANY, list: like(/^[A-Za-z0-9._-]{1,40}$/u), shown: listOf(30, 1) };
+const isVersion = like(/^\d{1,5}(?:\.\d{1,5}){0,2}$/u);
+/** `place` is the kind of error and the line of our own code, `NullPointerException dev.tribe.app.feed.Page:57`: never a sentence. */
+const FAULT = {
+  id: isId,
+  at: ANY,
+  app: isVersion,
+  kind: oneOf(FAULTS),
+  place: maybe(like(/^[A-Za-z_$][\w$]{0,79}(?: [A-Za-z_$][\w$.]{0,159}:\d{1,6})?$/u)),
+};
 const SHOWN = { drama: isId, place: upTo(9_999), cover: maybe(upTo(99)) };
 
 const CALL = {
@@ -64,8 +79,8 @@ const CALL = {
   sent: ANY,
   beacons: maybe(listOf(20)),
   signals: maybe(listOf(20)),
+  faults: maybe(listOf(20)),
 };
-const isVersion = like(/^\d{1,5}(?:\.\d{1,5}){0,2}$/u);
 const isNet = oneOf(["wifi", "5g", "4g", "3g", "2g", "cable", "other"]);
 const isPhone = oneOf(["low", "mid", "high", "tv", "web", "other"]);
 const isSupplier = oneOf(["cloudfront", "bunny", "saved", "other"]);
@@ -87,6 +102,7 @@ interface Row<T> {
 /** `counted`: whether it may add to the public numbers. It moves the viewer's place in any case. */
 export type Beacon = Row<Said<typeof BEACON>> & { call: Setting; counted: boolean };
 export type Signal = Row<Said<typeof SIGNAL>>;
+export type Fault = Row<Said<typeof FAULT>>;
 export type Cards = Row<{ id: string; list: string; shown: Said<typeof SHOWN>[] }>;
 export interface Batch {
   beacons: Beacon[];
@@ -94,6 +110,8 @@ export interface Batch {
   cards: Cards[];
 }
 export interface Call extends Batch {
+  /** What ended the app on this phone since its last call. */
+  faults: Fault[];
   /** Records in the call, good or bad: what the budget is charged. */
   sent: number;
   dropped: number;
@@ -120,6 +138,7 @@ class Reader {
       beacons: [],
       signals: [],
       cards: [],
+      faults: [],
       sent: 0,
       dropped: 0,
       late: 0,
@@ -184,5 +203,6 @@ export function parseCall(body: unknown, from: From): Call | null {
   });
   call.signals = (body.signals ?? []).flatMap((item) => reader.read(item, SIGNAL) ?? []);
   if (body.cards !== undefined) call.cards = reader.cards(body.cards);
+  call.faults = (body.faults ?? []).flatMap((item) => reader.read(item, FAULT) ?? []);
   return call.sent > 0 ? call : null;
 }

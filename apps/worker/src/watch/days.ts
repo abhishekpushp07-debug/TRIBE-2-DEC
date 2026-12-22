@@ -84,6 +84,7 @@ const SWEEP = [
   "delete from app.watch_spans where until_ms < (extract(epoch from now() - interval '32 days') * 1000)::bigint",
   "delete from app.watch_joins where joined_ms < (extract(epoch from now() - interval '100 days') * 1000)::bigint",
   "delete from app.episodes_gone where at < now() - interval '1 day'",
+  "delete from app.app_faults where at < now() - interval '30 days'",
 ];
 
 export async function keepDays(keeper: Keeper): Promise<void> {

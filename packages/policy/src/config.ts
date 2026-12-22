@@ -54,6 +54,7 @@ export const REGISTRY = {
   EDGE_KEY_ID: { scope: "api", default: "" },                           // CloudFront's public key id
   EDGE_SIGNING_KEY: { scope: "api", default: "", secret: true },       // RSA 2048 PEM, or Bunny's token key
   VIEWER_TICKET_KEYS: { scope: "api", default: "", secret: true },     // VD-311: "new" or "new,old", 32 characters or more each
+  WATCH_EVERY_S: { scope: "api", default: "30" },                       // VD-909.05: a phone sends the record of a running play so often; 60 halves the calls
   EDGE_PURGE_TARGET: { scope: "worker", default: "" },                  // CloudFront's distribution id
   EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id
   EDGE_PURGE_SECRET: { scope: "worker", default: "", secret: true },   // its secret, or Bunny's API key

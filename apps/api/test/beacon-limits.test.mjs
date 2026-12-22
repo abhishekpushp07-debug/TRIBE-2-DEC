@@ -40,6 +40,7 @@ test("impossible values are set aside by reason and never reach the database", a
     dropped: bad.length,
     reasons: want,
     stop: [],
+    every: 30,
   });
   const shapes = [null, [], 7, beacon({ at: Date.now() - 31 * DAY })];
   const answer = await read(await send(ticket(viewer), shapes));

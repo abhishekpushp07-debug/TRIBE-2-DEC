@@ -142,6 +142,7 @@ const BEACONS: readonly Column<Beacon>[] = [
   ["text", (b) => b.call.phone],
   ["text", (b) => b.call.supplier],
   ["boolean", (b) => b.counted],
+  ["integer", (b) => b.said.waited],
 ];
 const SIGNALS: readonly Column<Signal>[] = [
   ["uuid", (s) => s.viewer],

@@ -1,8 +1,14 @@
-// Budgets kept in memory: how much one key (a viewer, an address) may do in one span of time.
+// How much and how often: budgets kept in memory for one key (a viewer, an address), and the beat of the phones.
 import { systemClock } from "@tribe/policy";
 
 /** Milliseconds, by the one clock of the service. */
 export const now = (): number => systemClock.now().getTime();
+
+/**
+ * How many seconds of play a phone waits before it sends its next record. Every answer says it, so 60 in place of 30 halves the calls
+ * within two minutes. WATCH_EVERY_S is where it starts; the steps of a full house set it for this process.
+ */
+export const pace = { every: 30 };
 
 export class Budget {
   private readonly span: number;

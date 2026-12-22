@@ -11,6 +11,7 @@ import { AppModule } from "./app.module";
 import { closeDb, db, watchPool } from "./db";
 import { openPlay } from "./drama/playback/play";
 import { uploadSweep } from "./drama/uploads/sweep";
+import { pace } from "./drama/watch/limit";
 import { openTickets } from "./drama/watch/ticket";
 import { ProblemFilter } from "./filter";
 import { watchDatabase } from "./health.controller";
@@ -32,6 +33,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   signInSettings(cfg, isLoopback(cfg.HOST));
   openPlay(cfg);
   openTickets(cfg.VIEWER_TICKET_KEYS);
+  pace.every = whole(cfg, "WATCH_EVERY_S");
   const keys = accessKeys(cfg.ACCESS_TOKEN_KEYS, isLoopback(cfg.HOST));
   const own = watchPool(cfg.DATABASE_URL, cfg.CA_CERT);
   const ended = new EndedSessions(own, () => log("ended_list_stale", { overSeconds: 5 }));
