@@ -1,0 +1,195 @@
+{
+ "pocket": "home-and-seller-steps-1",
+ "recorded_at": "2026-12-22T17:29:52.657Z",
+ "head": "be8c051c6d18dae4c1d1591ba6b610ca8a21d04f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/api/test/studio-home.test.mjs",
+  "?? db/test/studio-lab.ts"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/studio-home.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/studio/index.ts",
+   "at_base": null,
+   "at_record": "927723bd18e5482be551aec5106d5287d208e5f2"
+  },
+  {
+   "path": "apps/api/src/drama/studio/contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/door.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/home.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/home-sql.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/reasons.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/card.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/newest.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/find.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/find-sql.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/seller.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/seller-texts.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/seller-sql.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/checker.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/db.ts",
+   "at_base": "d810e6c5b524cab315d4fd8b285f926a9576a32f",
+   "at_record": "bf5ed3307017cc72c7b40d4dba4cf9caa1cac339"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "a3a3d6436e60e7d46e6ff8a968a99556541f0a09"
+  },
+  {
+   "path": "apps/api/src/drama/safety/rights.ts",
+   "at_base": null,
+   "at_record": "c267e57262653f7b4fb2cc30d877aed749cdfe30"
+  },
+  {
+   "path": "packages/policy/src/studio.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/seller.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/workdays.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/validators/src/studio.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "a6438b90bb01ee1a888748bcaf725ce6a1e4359d"
+  },
+  {
+   "path": "db/migrations/0240_studio.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0240_studio.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0241_seller.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0241_seller.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "895fa209d4b3ee81a5dfb9931b328175ecf03d63"
+  },
+  {
+   "path": "apps/worker/src/studio/loop.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/studio/seller.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/studio/checker.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "scripts/drama/studio-load.mjs",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/studio-seed.mjs",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "home-and-seller-steps-1.log"
+}

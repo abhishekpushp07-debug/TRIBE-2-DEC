@@ -42,7 +42,13 @@ quiet() { "$@" >"$log" 2>&1 || {
   stop 1 "$* is red"
 }; }
 exec 9>"$main/.git/deliver.lock"
-flock -w 1500 9 || stop 1 "another seat has been delivering for 25 minutes"
+for ((turn = 0; ; turn++)); do # the head may be joining the base in $main
+  flock -w 1500 9 || stop 1 "another seat has been delivering for 25 minutes"
+  [[ -e "$main/.git/MERGE_HEAD" ]] || break
+  [[ "$turn" -lt 60 ]] || stop 1 "a merge has been open in $main for 30 minutes"
+  flock -u 9
+  sleep 30
+done
 take() { # <commit> <its name>: both sides went through the hook, so a clean merge needs none
   local message=(-m "Merge $2 into $unit" -m "$(cat "$seat/trailer.txt")") left
   if git merge-base --is-ancestor "$1" HEAD; then return; fi
