@@ -21,4 +21,11 @@
     <string name="upload_restart">Start over</string>
     <string name="upload_amount">%1$d of %2$d\u00a0MB confirmed</string>
     <string name="upload_percent">%1$d%%</string>
+    <string name="loading">Loading your home…</string>
+    <string name="empty">Your space is ready</string>
+    <string name="empty_detail">Your classes, series and clubs will appear here.</string>
+    <string name="ready">Your home</string>
+    <string name="failed">Couldn’t load your home</string>
+    <string name="access_changed">This content is no longer available to you.</string>
+    <string name="retry">Try again</string>
 </resources>
