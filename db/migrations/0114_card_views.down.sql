@@ -4,6 +4,7 @@ drop trigger views_added on app.episode_days;
 drop trigger views_gone  on app.episode_days;
 drop trigger views_moved on app.episode_days;
 drop function app.count_views();
+drop function app.episodes_out(uuid);
 alter table app.count_deltas  no force row level security;
 alter table app.target_counts no force row level security;
 delete from app.count_deltas  where metric = 'views';

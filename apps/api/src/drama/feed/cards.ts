@@ -5,8 +5,6 @@ import { coverPlay, freePlay } from "../playback/play";
 /** Drama d is complete when all it plans is out (o.released), and without a plan when its creator says so. */
 export const COMPLETE =
   "coalesce(d.planned_episodes <= o.released, d.completed and o.released > 0)";
-const OUT = `(select count(*)::int as released from app.episodes x
-      where x.drama_id = d.id and x.state = 'published' and not x.held)`;
 
 /** The dramas of an array, in its order, that a list may show now. */
 export const inOrder = (dramas: string): string =>
@@ -39,7 +37,7 @@ export const cardsOf = ({ spots, where = "true", more = "" }: Wanted): string =>
     join app.dramas d on d.id = spot.id
     join app.channels c on c.id = d.channel_id
     join app.handles h on h.channel_id = any (array[c.id]) and h.current
-    cross join lateral ${OUT} o
+    cross join lateral app.episodes_out(d.id) o (released)
     left join app.episodes one on one.drama_id = d.id and one.number = 1 and one.state = 'published' and not one.held
     left join app.media_assets v on v.id = one.media_id and v.state = 'ready'
     left join app.target_counts seen on seen.target_id = d.id and seen.metric = 'views'
