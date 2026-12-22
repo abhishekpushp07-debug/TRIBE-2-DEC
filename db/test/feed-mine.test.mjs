@@ -90,12 +90,17 @@ test("VD-405.08 cleared history stops steering: the order is a new viewer's", as
 });
 
 test("VD-405.03 the answer is numbers for this viewer only: small, never stored, refused without a session", async () => {
+  const read = async (/** @type {number} */ i) => {
+    const one = await Member.join(app, i % 2 === 0);
+    await one.watch([drama(i % 40)], { seconds: "all" });
+    const answer = await one.ask("GET /api/v1/me/feed?language=hi");
+    assert.deepEqual([answer.status, answer.headers.get("cache-control")], [200, "no-store"]);
+    const { length } = answer.body.places;
+    assert.ok(answer.text.length < 4096 && length > 0 && length <= 200, `viewer ${i}`);
+    assert.doesNotMatch(answer.text, /[0-9a-f]{8}-[0-9a-f]{4}/u, "no id, no card");
+  };
+  for (let done = 0; done < 100; done += 10) await Promise.all(times(10, (i) => read(done + i)));
   const who = await Member.join(app);
-  await who.mine();
-  const answer = await who.ask("GET /api/v1/me/feed?language=hi");
-  assert.equal(answer.headers.get("cache-control"), "no-store");
-  assert.ok(answer.text.length < 4096 && answer.body.places.length <= 200);
-  assert.doesNotMatch(answer.text, /[0-9a-f]{8}-[0-9a-f]{4}/u, "no id, no card");
   assert.equal((await ask(app, "GET /api/v1/me/feed?language=hi")).status, 401);
   assert.equal((await who.ask("GET /api/v1/me/feed?language=xx")).status, 400);
   assert.equal((await who.ask("GET /api/v1/me/feed")).status, 400);
