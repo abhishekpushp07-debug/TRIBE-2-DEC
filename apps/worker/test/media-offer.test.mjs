@@ -49,12 +49,12 @@ test("VD-216 the seek preview: a picture every 2 s, small, and the times lead to
     "00:00:10.000",
     "00:00:11.000",
     "strip-01.jpg",
-    "450",
+    "600",
     "0",
-    "90",
-    "160",
+    "120",
+    "214",
   ]);
-  assert.ok(Number(done.files["strip-01.jpg"]?.[0]) < 64_000);
+  assert.ok(Number(done.files["strip-01.jpg"]?.[0]) < 100_000);
 });
 
 test("VD-214 the first picture at 360 needs under 100 KB", async () => {

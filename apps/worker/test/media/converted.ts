@@ -13,7 +13,7 @@ export interface Made {
   /** The progress of both runs. */
   seen: number[];
   skipped: number[];
-  loudness: number | null;
+  loudness: number;
   renditions: Rendition[];
 }
 
@@ -36,5 +36,5 @@ export async function converted(
   const renditions = await convert(file, video, { ...common, rungs: first });
   renditions.push(...(await convert(file, video, { ...common, rungs: rest })));
   renditions.sort((a, b) => a.w - b.w);
-  return { dir, file, video, seen, skipped, loudness: heard?.loudness ?? null, renditions };
+  return { dir, file, video, seen, skipped, loudness: heard?.loudness ?? 0, renditions };
 }

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { test } from "node:test";
 import { converted } from "../dist/test/media/converted.js";
-import { clip, ffmpeg, scratch } from "../dist/test/media/files.js";
-import { facts, keyTimes, list, lufs, pictures } from "../dist/test/media/probe.js";
+import { clip, ffmpeg, save, scratch } from "../dist/test/media/files.js";
+import { facts, interleaving, keyTimes, list, lufs, pictures } from "../dist/test/media/probe.js";
 
 const root = await scratch("convert");
 const TAG = "AI digitalsourcetype/trainedAlgorithmicMedia episode 0196f0aa";
@@ -77,6 +77,19 @@ test("VD-210 one grid for all: a key frame every 2 s, segments of 6 s, 270 with 
     assert.ok(got <= Number(most[w]), `${w}: ${got.toFixed(0)} of ${String(most[w])} kbit/s`);
   }
   assert.ok(Math.abs((await lufs(`${dir}/360`)) + 14) <= 1, "the level reaches the file");
+});
+
+test("VD-214 picture and sound lie in turns, so a play starts after the first bytes and not after the whole file", async () => {
+  for (const w of [270, 360, 540]) {
+    const init = await readFile(`${root}/busy/${w}/init.mp4`);
+    for (const name of ["000.m4s", "001.m4s"]) {
+      const part = await readFile(`${root}/busy/${w}/${name}`);
+      const file = await save(`${root}/part.mp4`, Buffer.concat([init, part]));
+      const { behind, start } = await interleaving(file);
+      assert.ok(behind <= 1, `${w}/${name}: sound ${behind.toFixed(2)} s behind the picture`);
+      assert.ok(w > 360 || start < 150_000, `${w}/${name}: ${start} bytes before the first sound`);
+    }
+  }
 });
 
 test("VD-210 a small silent source: nothing larger than itself, and the left-out qualities are named", async () => {

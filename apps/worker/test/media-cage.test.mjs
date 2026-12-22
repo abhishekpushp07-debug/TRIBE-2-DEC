@@ -4,19 +4,16 @@ import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join } from "node:path";
-import { before, test } from "node:test";
+import { test } from "node:test";
+import { caged } from "../dist/src/media/cage.js";
 import { scratch } from "../dist/test/media/files.js";
 
 const dir = await scratch("cage");
-before(() => {
-  assert.ok(existsSync(new URL("../src/media/cage.ts", import.meta.url)), "the cage exists");
-});
 const LIMITS = { cpuS: 20, wallS: 20, memoryMb: 1500, fileMb: 50 };
 const ENDLESS = ["-f", "lavfi", "-i", "testsrc2=size=640x360"];
 
 /** @param {string[]} args @param {{ cpuS?: number, wallS?: number, memoryMb?: number, fileMb?: number }} [tight] @param {AbortSignal} [signal] */
 async function run(args, tight = {}, signal) {
-  const { caged } = await import("../dist/src/media/cage.js");
   const started = performance.now();
   const result = await caged({
     tool: "ffmpeg",

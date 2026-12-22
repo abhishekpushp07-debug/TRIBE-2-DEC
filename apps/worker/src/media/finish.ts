@@ -13,7 +13,7 @@ export interface Made {
   video: Video;
   renditions: Rendition[];
   skipped: number[];
-  loudness: number | null;
+  loudness: number;
   posters: number[];
   signal?: AbortSignal | undefined;
 }
@@ -31,7 +31,7 @@ interface Shown {
   strip: string;
   captions: string[];
 }
-type Sound = { silent: true; loudness: null } | { silent: false; loudness: number | null };
+type Sound = { silent: true; loudness: null } | { silent: false; loudness: number };
 export type Manifest = Shown & Sound;
 export interface Package {
   files: Files;

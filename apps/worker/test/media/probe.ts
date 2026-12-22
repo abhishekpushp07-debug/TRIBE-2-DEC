@@ -32,8 +32,8 @@ export async function pictures(playlist: string): Promise<number> {
 }
 
 /** Integrated loudness in LUFS. */
-export async function lufs(dir: string): Promise<number> {
-  const args = "-hide_banner -nostats -i index.m3u8 -vn -af ebur128=framelog=quiet -f null -";
+export async function lufs(dir: string, file = "index.m3u8"): Promise<number> {
+  const args = `-hide_banner -nostats -i ${file} -vn -af ebur128=framelog=quiet -f null -`;
   const { stderr } = await run("ffmpeg", args.split(" "), { cwd: dir });
   return Number(/I:\s+(-?[\d.]+) LUFS/u.exec(stderr.slice(stderr.lastIndexOf("Summary")))?.[1]);
 }
@@ -48,4 +48,22 @@ export async function firstPicture(file: string): Promise<number> {
   );
   const [size = 0, pos = 0] = first.split(",").map(Number);
   return size + pos;
+}
+
+/** How a finished quality lies in its bytes: how far the sound falls behind the picture at worst, in seconds of play, and
+ * how many bytes come before both have begun. */
+export async function interleaving(file: string): Promise<{ behind: number; start: number }> {
+  const lines = await ask(file, "-show_entries packet=codec_type,pts_time,pos -of csv=p=0");
+  const packets = lines.map((line) => line.split(","));
+  const at = { video: 0, audio: 0 };
+  let behind = 0;
+  let start = 0;
+  packets.sort((a, b) => Number(a[2]) - Number(b[2]));
+  for (const [kind, pts, pos] of packets) {
+    if (kind !== "video" && kind !== "audio") continue;
+    if (kind === "audio" && start === 0) start = Number(pos);
+    at[kind] = Math.max(at[kind], Number(pts));
+    behind = Math.max(behind, at.video - at.audio);
+  }
+  return { behind, start };
 }

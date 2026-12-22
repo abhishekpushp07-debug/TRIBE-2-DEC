@@ -60,7 +60,7 @@ export async function preview({ dir, video, signal }: Episode): Promise<string[]
   const filter = `scale=${w * SHEET.columns}:${h * SHEET.rows}`;
   for (const [i, sheet] of sheets.entries())
     await jpeg(
-      { input: source("png_pipe", sheet), filter, out: names[i] ?? "", mostBytes: 64_000 },
+      { input: source("png_pipe", sheet), filter, out: names[i] ?? "", mostBytes: 95_000 },
       { dir, signal },
     );
   await writeFile(join(dir, "strip.vtt"), previewTimes(video, GROUP));

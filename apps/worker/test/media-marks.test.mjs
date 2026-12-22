@@ -1,18 +1,12 @@
 // A file that says it was made with AI labels its drama, whatever container the mark sits in.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { before, test } from "node:test";
+import { test } from "node:test";
+import { readMarks } from "../dist/src/media/marks.js";
 import { clip, ffmpeg, scratch } from "../dist/test/media/files.js";
 
 const dir = await scratch("marks");
-before(() => {
-  assert.ok(
-    existsSync(new URL("../src/media/marks.ts", import.meta.url)),
-    "the mark reader exists",
-  );
-});
 const IPTC = "http://cv.iptc.org/newscodes/digitalsourcetype/";
 const NONE = { c2pa: false, sources: [], ai: "none" };
 
@@ -36,7 +30,6 @@ const C2PA = Buffer.from("d8fec3d61b0e483c92975828877ec481", "hex");
 
 /** @param {string} name @param {Buffer} bytes */
 async function read(name, bytes) {
-  const { readMarks } = await import("../dist/src/media/marks.js");
   await writeFile(join(dir, name), bytes);
   return readMarks(join(dir, name));
 }

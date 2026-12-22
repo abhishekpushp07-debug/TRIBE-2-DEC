@@ -22,8 +22,8 @@ export interface Recipe {
   signal?: AbortSignal | undefined;
   onProgress?: ((share: number) => void) | undefined;
 }
-/** The seek preview: one picture for every 2 s, 90 wide, 45 to a sheet. The run that makes 360 writes the raw sheets. */
-export const SHEET = { columns: 9, rows: 5, w: 90 };
+/** The seek preview: one picture for every 2 s, 120 wide, 45 to a sheet. The run that makes 360 writes the raw sheets. */
+export const SHEET = { columns: 9, rows: 5, w: 120 };
 
 const hasSheets = (rungs: Rung[]): boolean => rungs.some(({ w }) => w === FIRST);
 
