@@ -36,3 +36,10 @@ export function copyOf(t: TestContext, files: readonly string[]): Copy {
   };
   return { dir, edit };
 }
+
+/** The strings of one list in a JSON text; nothing there is an empty list. */
+export function listIn(json: string, key: string): string[] {
+  const all: unknown = JSON.parse(json);
+  const held: unknown = typeof all === "object" && all !== null ? Reflect.get(all, key) : null;
+  return Array.isArray(held) ? held.map(String) : [];
+}

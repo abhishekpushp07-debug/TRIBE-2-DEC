@@ -72,18 +72,20 @@ function contract(file: string): Text[] {
 }
 
 const SOURCES: readonly [string, (file: string) => Text[]][] = [
-  ["apps/android/app/src/*/res/values*/strings.xml", markup],
+  ["apps/android/app/src/main/res/values*/*.xml", markup],
   ["packages/policy/src/index.ts", titles],
   ["apps/web/public/**/*.html", markup],
   ["packages/contracts/openapi.json", contract],
 ];
-// The contract may hold no example yet; every other file has texts, or this check has gone blind.
+// Themes have no text and the contract no example yet; every other file has texts, or this check has gone blind.
 const read = SOURCES.flatMap(([pattern, texts]) =>
   globSync(pattern, { cwd: ROOT })
     .sort()
     .map((file) => ({ file, texts: texts(file) })),
 );
-const blind = read.find(({ file, texts }) => texts.length === 0 && !file.endsWith(".json"));
+const blind = read.find(
+  ({ file, texts }) => texts.length === 0 && !/(?:themes\.xml|\.json)$/u.test(file),
+);
 if (blind !== undefined) {
   console.error(`words-check: no text in ${blind.file}`);
   process.exit(2);
