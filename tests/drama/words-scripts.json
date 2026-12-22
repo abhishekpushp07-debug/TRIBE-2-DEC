@@ -1,0 +1,18 @@
+{
+  "ta": [["காதல்", "kaadhal"], ["வீடு", "veedu"], ["அம்மா", "amma"], ["என் மகள்", "en magal"], ["சின்ன தம்பி", "chinna thambi"], ["உயிர்", "uyir"],
+    ["நெஞ்சம்", "nenjam"], ["கண்ணீர்", "kanneer"], ["மழை", "mazhai"], ["வெற்றி", "vetri"], ["என்றும் அன்பு", "endrum anbu"], ["பொண்டாட்டி", "pondatti"], ["சொந்தம்", "sondham"]],
+  "te": [["ప్రేమ", "prema"], ["పెళ్ళి", "pelli"], ["నా భార్య", "naa bharya"], ["మొగుడు", "mogudu"], ["అమ్మ నాన్న", "amma nanna"], ["బంధం", "bandham"],
+    ["ప్రతీకారం", "prateekaram"], ["రహస్యం", "rahasyam"], ["కోడలు", "kodalu"], ["జీవితం", "jeevitham"], ["నువ్వు నేను", "nuvvu nenu"], ["అత్తారిల్లు", "attarillu"], ["చెల్లి", "chelli"]],
+  "bn": [["ভালোবাসা", "bhalobasa"], ["মন", "mon"], ["প্রেম", "prem"], ["আমার বউ", "amar bou"], ["রহস্য", "rohosso"], ["বন্ধু", "bondhu"],
+    ["জীবন", "jibon"], ["সংসার", "songsar"], ["বাড়ি", "bari"], ["প্রতিশোধ", "protishodh"], ["রাত", "raat"], ["তুমি আমি", "tumi ami"], ["শেষ চিঠি", "shesh chithi"]],
+  "gu": [["પ્રેમ", "prem"], ["મારી વહુ", "mari vahu"], ["છોકરી", "chhokri"], ["બદલો", "badlo"], ["લગ્ન", "lagna"], ["ઘર", "ghar"],
+    ["સાસુ", "sasu"], ["મન", "man"], ["દીકરી", "dikri"], ["તારો સાથ", "taro saath"], ["પરિવાર", "parivar"], ["સંબંધ", "sambandh"]],
+  "kn": [["ಪ್ರೀತಿ", "preethi"], ["ಮನೆ", "mane"], ["ಹೆಂಡತಿ", "hendathi"], ["ನನ್ನ ಗಂಡ", "nanna ganda"], ["ಜೀವನ", "jeevana"], ["ಸೇಡು", "sedu"],
+    ["ಮದುವೆ", "maduve"], ["ಅಮ್ಮ", "amma"], ["ಸಂಬಂಧ", "sambandha"], ["ಕನಸು", "kanasu"], ["ರಾಣಿ", "rani"], ["ಹೃದಯ", "hrudaya"]],
+  "or": [["ପ୍ରେମ", "prema"], ["ମୋ ଘର", "mo ghara"], ["ବୋହୂ", "bohu"], ["ଭାଇ", "bhai"], ["ଜୀବନ", "jibana"], ["ମାଆ", "maa"],
+    ["ସମ୍ପର୍କ", "samparka"], ["ରାତି", "rati"], ["ତୁମେ", "tume"], ["ବାହାଘର", "bahaghara"], ["ଝିଅ", "jhia"], ["ସ୍ୱପ୍ନ", "swapna"]],
+  "ml": [["പ്രണയം", "pranayam"], ["വീട്", "veedu"], ["ഭാര്യ", "bharya"], ["എന്റെ അമ്മ", "ente amma"], ["മഴ", "mazha"], ["കല്യാണം", "kalyanam"],
+    ["മകൾ", "makal"], ["ജീവിതം", "jeevitham"], ["ഞാൻ", "njan"], ["കാത്തിരിപ്പ്", "kathirippu"], ["സ്നേഹം", "sneham"], ["നാടൻ", "nadan"], ["പ്രതികാരം", "prathikaram"]],
+  "pa": [["ਪਿਆਰ", "pyaar"], ["ਮੇਰੀ ਵਹੁਟੀ", "meri vahuti"], ["ਕੁੜੀ", "kudi"], ["ਘਰ", "ghar"], ["ਬਦਲਾ", "badla"], ["ਮੁੰਡਾ", "munda"],
+    ["ਰਿਸ਼ਤਾ", "rishta"], ["ਵਿਆਹ", "viah"], ["ਦਿਲ", "dil"], ["ਸੱਚਾ ਪਿਆਰ", "sacha pyar"], ["ਜ਼ਿੰਦਗੀ", "zindagi"], ["ਪਿੰਡ", "pind"]]
+}

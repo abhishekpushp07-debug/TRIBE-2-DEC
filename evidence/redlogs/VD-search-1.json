@@ -1,0 +1,32 @@
+{
+ "pocket": "VD-search-1",
+ "recorded_at": "2026-12-22T13:27:21.053Z",
+ "head": "3a140d9ae914d6fe9fab700ef8c9bf2c1d548b86",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? db/test/search-key.test.mjs",
+  "?? db/test/search-rows.test.mjs",
+  "?? db/test/search-world.ts",
+  "?? tests/drama/"
+ ],
+ "command": "node --test --test-reporter=spec db/test/search-key.test.mjs db/test/search-rows.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0043_search.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0043_search.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "f26634f5b2b28e7fc9fc5938e5291184d59715ee",
+   "at_record": "13ce17881327e23a72e6314e4f597138db7351ba"
+  }
+ ],
+ "log": "VD-search-1.log"
+}

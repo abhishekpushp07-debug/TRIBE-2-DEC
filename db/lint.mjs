@@ -21,6 +21,7 @@ const REQUIRED = Object.freeze([
   "app.comments", "app.comment_rules", "app.blocks", "app.words", "app.kept_comments", "app.paces",
   "app.inbox", "app.inbox_seen", "app.releases", "app.devices", "app.push_control",
   "app.shares", "app.share_sources", "app.posts", "app.votes", "app.premieres",
+  "app.key_steps", "app.key_words", "app.search_names", "app.search_dramas", "app.search_channels", "app.search_words",
 ]);
 const FIXTURES = Object.freeze({
   "_spine_probe.accounts": "9001_spine_probe",
