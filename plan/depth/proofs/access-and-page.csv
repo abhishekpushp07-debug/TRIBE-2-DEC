@@ -8,3 +8,7 @@ VD-117.04,apps/api/test/access-answer.test.mjs,"VD-117.04 a code, a purchase and
 VD-117.07,apps/api/test/access-answer.test.mjs,VD-117.07 episodes 9 to 13 open by themselves for the drama's holder and for no holder of one episode,
 VD-117.10,apps/api/test/access-edge.test.mjs,"VD-117.10 every file of 20 locked episodes: 0 bytes with no, a wrong, an ended or a changed pass, all with the right one",
 VD-117.11,apps/api/test/access-edge.test.mjs,"VD-117.11 while the grants cannot be read: 503 for a moment, no pass signed, and 100 of 100 free plays start",
+VD-118.02,apps/api/test/page-secrets.test.mjs,"VD-118.02 a hundred pages say nothing under a locked number that leads to a file, and a planted leak is found",
+VD-118.02,apps/api/test/page-secrets.test.mjs,"VD-118.02 a planted leak is found, whatever it is and wherever it stands",
+VD-118.03,apps/api/test/page-secrets.test.mjs,VD-118.03 a UA16 drama has 0 play fields and asks for the age step; a UA13 drama has 5,
+VD-118.03,apps/api/test/page-secrets.test.mjs,"VD-118.03 raised from U to UA16, the addresses are gone from every copy within 60 s",

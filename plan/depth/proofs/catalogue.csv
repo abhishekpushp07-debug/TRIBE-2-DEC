@@ -156,8 +156,8 @@ VD-117.14,,,"build: no job takes back the grants of a removed drama; machine: 10
 VD-118.01,apps/api/test/drama-scale.test.mjs,no public page reads a table from end to end,"machine: SCALE_DRAMAS=100000 was never run (shown: 1,000 dramas), and p95 instead of the median"
 VD-118.01,apps/api/test/drama-scale.test.mjs,"a drama of 100 episodes, measured",
 VD-118.01,apps/api/test/drama-page.test.mjs,"VD-118 a cold page of 100 episodes over HTTP, measured",
-VD-118.02,apps/api/test/drama-page.test.mjs,"VD-118 the page holds the allowed members only, and a locked card no address of any kind","case: 100 pages, and a planted leak that the scan finds (shown: 1 page)"
-VD-118.03,apps/api/test/drama-away.test.mjs,VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not,other lane: the five play fields of a UA13 drama hold an address only with freePlay of the play lane; until then they are null before the raise too
+VD-118.02,apps/api/test/drama-page.test.mjs,"VD-118 the page holds the allowed members only, and a locked card no address of any kind",
+VD-118.03,apps/api/test/drama-away.test.mjs,VD-118.03 a UA16 drama plays nothing here and asks for the age step; UA13 does not,
 VD-118.05,,,"build: there is no mark, only completed and planned_episodes, and a plan below what is released is accepted"
 VD-118.06,,,"build: a creator may set completed whatever is out, and it does not fall back"
 VD-118.07,,,build: no drama is put on pause and nobody is told before
