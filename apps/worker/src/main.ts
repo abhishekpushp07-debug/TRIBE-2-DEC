@@ -6,6 +6,7 @@ import { Pool } from "pg";
 import { loadConfig, systemClock } from "@tribe/policy";
 import { type Handler, type Job, Outbox } from "./outbox";
 import { a02Handlers } from "./a02";
+import { startSocial } from "./social/loop";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -74,12 +75,15 @@ async function outboxLoop() {
   outbox = new Outbox(pool, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
     maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1",
     remoteTimeoutMs: Number(cfg.OUTBOX_REMOTE_TIMEOUT_MS) });
+  const engine = outbox;
+  const stopSocial = startSocial((fn) => engine.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   while (!stopping) {
     pendingBatch = await outbox.claim().catch((e) => { log("outbox_claim_error", { code: (e as { code?: string }).code ?? "error" }); return []; });
     if (!pendingBatch.length) { await new Promise((r) => setTimeout(r, Number(cfg.OUTBOX_POLL_MS))); continue; }
     while (pendingBatch.length && !stopping) { const j = pendingBatch.shift()!; const r = await outbox.process(j); if (r !== "done") log("outbox_job", { job: j.id, topic: j.topic, result: r }); }
     if (pendingBatch.length) { await outbox.release(pendingBatch); log("outbox_released", { jobs: pendingBatch.length }); pendingBatch = []; }
   }
+  await stopSocial();
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
 async function shutdown() {

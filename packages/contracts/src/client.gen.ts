@@ -12,6 +12,14 @@ export type EndSessionOk = { ended: boolean };
 export type ListDraftProbesOk = { items: { id: string; title: string; createdAt: string }[] };
 export type CreateDraftProbeOk = { id: string; title: string; createdAt: string };
 export type GetDraftProbeOk = { id: string; title: string; createdAt: string };
+export type PutMarkOk = { on: boolean };
+export type RemoveMarkOk = { on: boolean };
+export type FollowChannelOk = { on: boolean };
+export type UnfollowChannelOk = { on: boolean };
+export type MyReactionsOk = { items: { drama_id: string; like: boolean; dislike: boolean; save: boolean; follow: boolean; alerts: Record<string, unknown> }[] };
+export type MyFollowsOk = { items: { id: string; kind: Record<string, unknown>; name: Record<string, unknown>; alerts: string; gone: boolean }[]; next: Record<string, unknown> };
+export type DramaCountsOk = { likes: number; saves: number; follows: number; shares: number; as_of: Record<string, unknown> };
+export type ChannelCountsOk = { likes: number; saves: number; follows: number; shares: number; as_of: Record<string, unknown> };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -19,7 +27,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","putMark","removeMark","followChannel","unfollowChannel","myReactions","myFollows","dramaCounts","channelCounts"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -33,5 +41,13 @@ export function createClient(base: string) {
   listDraftProbes: (init?: RequestInit) => call<ListDraftProbesOk>(base, "GET", "/api/v1/me/draft-probes", init),
   createDraftProbe: (init?: RequestInit) => call<CreateDraftProbeOk>(base, "POST", "/api/v1/me/draft-probes", init),
   getDraftProbe: (path: { id: string }, init?: RequestInit) => call<GetDraftProbeOk>(base, "GET", "/api/v1/me/draft-probes/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  putMark: (path: { id: string; mark: string }, init?: RequestInit) => call<PutMarkOk>(base, "PUT", "/api/v1/me/dramas/{id}/{mark}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  removeMark: (path: { id: string; mark: string }, init?: RequestInit) => call<RemoveMarkOk>(base, "DELETE", "/api/v1/me/dramas/{id}/{mark}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  followChannel: (path: { id: string }, init?: RequestInit) => call<FollowChannelOk>(base, "PUT", "/api/v1/me/channels/{id}/follow".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  unfollowChannel: (path: { id: string }, init?: RequestInit) => call<UnfollowChannelOk>(base, "DELETE", "/api/v1/me/channels/{id}/follow".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  myReactions: (init?: RequestInit) => call<MyReactionsOk>(base, "GET", "/api/v1/me/reactions", init),
+  myFollows: (init?: RequestInit) => call<MyFollowsOk>(base, "GET", "/api/v1/me/follows", init),
+  dramaCounts: (path: { id: string }, init?: RequestInit) => call<DramaCountsOk>(base, "GET", "/api/v1/public/dramas/{id}/counts".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  channelCounts: (path: { id: string }, init?: RequestInit) => call<ChannelCountsOk>(base, "GET", "/api/v1/public/channels/{id}/counts".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }
