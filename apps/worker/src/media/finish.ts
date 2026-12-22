@@ -7,6 +7,7 @@ import type { Video } from "./inspect.ts";
 import { covers, preview } from "./offer.ts";
 import { describe, digestOf, type Files } from "./pack.ts";
 import { codecsOf, mainPlaylist, type Told } from "./playlist.ts";
+import { nameKey, type Lock } from "./seal.ts";
 
 export interface Made {
   dir: string;
@@ -15,6 +16,8 @@ export interface Made {
   skipped: number[];
   loudness: number;
   posters: number[];
+  /** The key of a sealed package. */
+  lock: Lock | null;
   signal?: AbortSignal | undefined;
 }
 /** Everything a phone may know about the package. No address, owner, score or file name of the upload. */
@@ -30,6 +33,8 @@ interface Shown {
   posters: string[];
   strip: string;
   captions: string[];
+  /** Only a sealed package has it: the scheme, and the id of the key that a licence must hold. */
+  seal?: { scheme: "cbcs"; key: string };
 }
 type Sound = { silent: true; loudness: null } | { silent: false; loudness: number };
 export type Manifest = Shown & Sound;
@@ -59,11 +64,12 @@ async function measured(
 }
 
 export async function finish(made: Made): Promise<Package> {
-  const { dir, video, renditions, skipped, loudness } = made;
+  const { dir, video, renditions, skipped, loudness, lock } = made;
   const sound: Sound =
     video.audio === null ? { silent: true, loudness: null } : { silent: false, loudness };
   const told = await Promise.all(renditions.map((one) => measured(dir, one, sound.silent)));
   await writeFile(join(dir, "master.m3u8"), mainPlaylist(told, video.fps));
+  if (lock) await nameKey(dir, renditions, lock);
   const posters = await covers(made);
   const strip = await preview(made);
   const files = await describe(dir, [
@@ -90,6 +96,7 @@ export async function finish(made: Made): Promise<Package> {
     posters,
     strip: "strip.vtt",
     captions: [],
+    ...(lock && { seal: { scheme: "cbcs", key: lock.id } }),
   };
   return { files, digest: digestOf(files), manifest };
 }

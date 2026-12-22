@@ -30,6 +30,8 @@ export interface Asset {
   object_key: string;
   /** What the drama says about itself; a mark inside the file can still set it. */
   ai_made: boolean | null;
+  /** An episode behind the lock. */
+  locked: boolean | null;
 }
 export interface Job {
   id: string;
@@ -111,7 +113,8 @@ const open = (c: PoolClient, held: Held) =>
     c,
     `update app.media_assets m set state = 'processing', reason = null, updated_at = now() from app.dramas d
      where m.id = $1 and m.generation = $2 and m.kind = $3 and m.state in ('queued', 'processing') and d.id = m.drama_id
-     returning m.id, m.drama_id, m.episode_id, m.kind, m.bytes::float8 as bytes, m.checksums, m.object_key, d.ai_made`,
+     returning m.id, m.drama_id, m.episode_id, m.kind, m.bytes::float8 as bytes, m.checksums, m.object_key, d.ai_made,
+       (select e.number > d.free_episodes from app.episodes e where e.id = m.episode_id) as locked`,
     [held.asset_id, held.generation, held.kind],
   );
 const KINDS = /^(episode|trailer|cover)$/u;

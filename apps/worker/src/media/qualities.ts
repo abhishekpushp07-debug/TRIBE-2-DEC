@@ -3,6 +3,7 @@ import { convert, type Recipe, type Rendition } from "./convert.ts";
 import type { Video } from "./inspect.ts";
 import { FIRST, ladder } from "./ladder.ts";
 import { level } from "./loudness.ts";
+import { type Lock, seal } from "./seal.ts";
 
 export interface Qualities {
   skipped: number[];
@@ -10,6 +11,7 @@ export interface Qualities {
   /** What the creator should know although the file goes on. */
   notes: string[];
   make: (which: "first" | "rest", onProgress: (share: number) => void) => Promise<Rendition[]>;
+  seal: (all: readonly Rendition[], secret: Parameters<typeof seal>[2]) => Promise<Lock>;
 }
 const SILENT = { filter: null, loudness: 0, tooQuiet: false };
 
@@ -31,5 +33,6 @@ export async function qualities(
         onProgress,
         rungs: rungs.filter(({ w }) => (w === FIRST) === (which === "first")),
       }),
+    seal: (all, secret) => seal(work.dir, all, secret),
   };
 }

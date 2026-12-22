@@ -10,5 +10,7 @@ export interface Shop extends Keep {
   judge: Judge;
   /** Holds one folder for every attempt that runs on this machine. */
   root: string;
+  /** The seed of the content keys (seal.ts). Empty: nothing is sealed. */
+  seal: string;
   log: (msg: string, facts?: Record<string, unknown>) => void;
 }

@@ -34,7 +34,17 @@ export const ticketHeader = {
 };
 export const orNull = ({ type, ...more }: Schema): Schema => ({ ...more, type: [type, "null"] });
 const PASS_LIST = list(
-  object({ base: text, query: text, expires_at: time, access_until: orNull(time) }),
+  object({
+    base: text,
+    query: text,
+    expires_at: time,
+    access_until: orNull(time),
+    licence: {
+      ...orNull(text),
+      description:
+        "What to show the licence server of a package whose manifest has the member seal; it ends with the pass",
+    },
+  }),
 );
 const PASSES = object({
   file: text,

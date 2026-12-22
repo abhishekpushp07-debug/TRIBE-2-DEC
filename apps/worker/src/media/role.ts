@@ -15,7 +15,12 @@ interface Role {
   me: string;
   log: Shop["log"];
   settings: Record<
-    "MEDIA_WORK_DIR" | "MEDIA_STORE_DIR" | "MEDIA_KEEP_FREE" | "MEDIA_UNCAGED" | "JUDGE_MODEL_PATH",
+    | "MEDIA_WORK_DIR"
+    | "MEDIA_STORE_DIR"
+    | "MEDIA_KEEP_FREE"
+    | "MEDIA_UNCAGED"
+    | "MEDIA_SEAL_SEED"
+    | "JUDGE_MODEL_PATH",
     string
   >;
 }
@@ -68,7 +73,9 @@ export async function mediaLoops(
   const judge = onnxJudge(settings.JUDGE_MODEL_PATH);
   const jobs = new Jobs(tx, me);
   const keepFree = Number(settings.MEDIA_KEEP_FREE) / 100;
-  const shop: Shop = { jobs, store, judge, root, log, keepFree };
+  const seal = settings.MEDIA_SEAL_SEED;
+  if (seal !== "" && seal.length < 32) throw new Error("Invalid MEDIA_SEAL_SEED");
+  const shop: Shop = { jobs, store, judge, root, seal, log, keepFree };
   await judge.score(BLANK).catch((error: unknown) => {
     log("media_judge_away", { error: error instanceof Error ? error.message : "error" });
   });

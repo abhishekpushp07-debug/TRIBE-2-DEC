@@ -1,0 +1,54 @@
+{
+ "pocket": "VD-mark-download-cost-2",
+ "recorded_at": "2026-12-22T17:41:02.421Z",
+ "head": "891f35dc1cc20e1b6d54242f8ca16ee6e5d30867",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? apps/worker/test/media-seal.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/worker/test/media-seal.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/media/jobs.ts",
+   "at_base": null,
+   "at_record": "89eaa8a5e8799e76c7675f85e40d29bf27949de3"
+  },
+  {
+   "path": "apps/worker/src/media/seal.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/media/video.ts",
+   "at_base": null,
+   "at_record": "118e4c83fad00f0be61033c98b82084df5ea5866"
+  },
+  {
+   "path": "apps/worker/src/media/same.ts",
+   "at_base": null,
+   "at_record": "6725884375f736c3942b7ed4c3ece0d5f15843b0"
+  },
+  {
+   "path": "apps/worker/src/media/role.ts",
+   "at_base": null,
+   "at_record": "83f49710c5398bd0e950b6af5a31187e0029db1b"
+  },
+  {
+   "path": "apps/worker/src/media/shop.ts",
+   "at_base": null,
+   "at_record": "62d935893c48b818eec6819182d922e80ca01ec5"
+  },
+  {
+   "path": "apps/worker/src/media/finish.ts",
+   "at_base": null,
+   "at_record": "88c514ec9d45bd175e769b9e58c75bd0b646e1ea"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "22aef9a8918e678d1c540594790c3feb8540abbe"
+  }
+ ],
+ "log": "VD-mark-download-cost-2.log"
+}

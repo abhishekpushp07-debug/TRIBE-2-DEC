@@ -53,6 +53,7 @@ export const REGISTRY = {
   EDGE_BASE_URL: { scope: "both", default: "" },                        // https://<edge host>, no path
   EDGE_KEY_ID: { scope: "api", default: "" },                           // CloudFront's public key id
   EDGE_SIGNING_KEY: { scope: "api", default: "", secret: true },       // RSA 2048 PEM, or Bunny's token key
+  LICENCE_KEY: { scope: "api", default: "", secret: true },            // VD-320.10: 32 characters or more, signs the permits for the licence server; empty: none are given
   VIEWER_TICKET_KEYS: { scope: "api", default: "", secret: true },     // VD-311: "new" or "new,old", 32 characters or more each
   EDGE_PURGE_TARGET: { scope: "worker", default: "" },                  // CloudFront's distribution id
   EDGE_PURGE_KEY_ID: { scope: "worker", default: "" },                  // the AWS access key id
@@ -74,6 +75,7 @@ export const REGISTRY = {
   MEDIA_KEEP_FREE: { scope: "worker", default: "10" },                  // percent of that disk that stays free; a job that needs it waits
   MEDIA_STORE_DIR: { scope: "worker", default: "" },                    // a folder in place of the object store, for local work and tests
   MEDIA_UNCAGED: { scope: "worker", default: "" },                      // 1 only for local work: tools may share the worker's user and network
+  MEDIA_SEAL_SEED: { scope: "worker", default: "", secret: true },      // 32 characters or more: every content key comes out of it; empty: nothing is sealed (VD-320.09)
   JUDGE_MODEL_PATH: { scope: "worker", default: "" },                   // made by scripts/drama/fetch-judge-model.sh; without it every file waits for a person
 } as const satisfies Record<string, Key>;
 export type ConfigKey = keyof typeof REGISTRY;

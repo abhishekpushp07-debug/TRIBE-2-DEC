@@ -6,6 +6,13 @@ VD-320.03,apps/api/test/drama-mark.test.mjs,"VD-320.03 a viewer, a creator, nobo
 VD-320.03,apps/api/test/drama-mark.test.mjs,"VD-320.03 with the case in hand: the time, the drama and the account id, no number, and one line in the log",
 VD-320.04,apps/worker/test/edge-marks.test.mjs,VD-320.04 with the clock 181 days on no code and nothing it points to is left; until then all of it is,
 VD-320.04,apps/worker/test/edge-marks.test.mjs,"VD-320.04 an account that is erased leaves its plays without a person the same day, and their number stays",
+VD-320.09,apps/worker/test/media-seal.test.mjs,VD-320.09 a locked episode is sealed under the key of its drama; a free one and a worker without the setting give open files,"the time within 10% of the plain one: a run on a quiet machine, benchmarks/drama/seal.ts"
+VD-320.09,apps/worker/test/media-seal.test.mjs,"VD-320.09 a copied file shows no picture without the key, and every picture with it",
+VD-320.09,apps/worker/test/media-seal.test.mjs,VD-320.09 a package that does not open with its key is not sent out,
+VD-320.09,apps/worker/test/media-seal.test.mjs,"VD-320.09 there is one copy, it is within 1% of the open one, and the key stands nowhere",
+VD-320.10,apps/api/test/drama-licence.test.mjs,"VD-320.10 a live grant opens the key until the pass ends; ended, another account, another drama and hidden open nothing",
+VD-320.10,apps/api/test/drama-licence.test.mjs,"VD-320.10 the permit ends with its pass: after 7 days, with the grant, and when it is renewed; a changed one opens nothing",
+VD-320.10,apps/api/test/drama-licence.test.mjs,"VD-320.10 no content key stands in any answer of ours, in a log or in a manifest, and without the setting there is no permit",
 VD-321.03,apps/api/test/drama-downloads.test.mjs,"VD-321.03 a grant with 3 days, 7 days or no end gives a download 3, 7 and 7 days, said before a byte is loaded; an ended one gives 403",the end date on the phone's own sheet before the start: needs VD-819.02 and VD-819.09
 VD-321.06,apps/api/test/drama-downloads.test.mjs,"VD-321.06 a locked drama of 40 episodes with captions: one call, every file from the edge, and 403 for a stranger",
 VD-321.08,apps/api/test/drama-downloads.test.mjs,"VD-321.08 the fourth phone gets 409 with the three names; one tap frees the first, and the fourth loads at once",the freed phone deletes its copies when it hears the 409: needs VD-819.10

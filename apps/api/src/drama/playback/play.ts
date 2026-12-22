@@ -3,6 +3,7 @@
 import { randomInt } from "node:crypto";
 import { systemClock } from "@tribe/policy";
 import { type EdgeConfig, edgeOrigin, openEdge, type Signed, type Signer } from "./edge";
+import { permit } from "./licence";
 
 const PLAYLIST = "master.m3u8";
 export interface Play extends Signed {
@@ -96,7 +97,12 @@ interface Mark {
 interface Order extends Mark {
   from: number;
 }
-export type Pass = Signed & { expires_at: string; access_until: string | null };
+export type Pass = Signed & {
+  expires_at: string;
+  access_until: string | null;
+  /** For the licence server of a sealed package (licence.ts); it ends with the pass. */
+  licence: string | null;
+};
 export interface Passes {
   file: string;
   passes: Pass[];
@@ -127,6 +133,7 @@ function makePass(sign: Signer, mark: Mark, [path, access]: Folder): Pass {
     ...sign(`p/${mark.drama}/${path}`, until, mark.number),
     expires_at: iso(until),
     access_until: access === null ? null : iso(access),
+    licence: permit(mark.drama, until),
   };
 }
 /** Between 40% and 60% of the life. A grant that ends before its pass gives nothing new, so then nobody asks again. */

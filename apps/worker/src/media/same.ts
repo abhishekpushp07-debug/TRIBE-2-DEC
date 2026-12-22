@@ -17,6 +17,8 @@ interface Work {
   dir: string;
   video: Video;
   renditions: readonly Rendition[];
+  /** In hex, of sealed files: they are opened here as a phone opens them. */
+  key?: string | undefined;
   signal?: AbortSignal | undefined;
 }
 
@@ -32,9 +34,10 @@ function alike(a: Buffer, b: Buffer): boolean {
 
 const printAt = (all: Buffer, i: number): Buffer => all.subarray(i * PRINT, (i + 1) * PRINT);
 
-export async function shows({ dir, video, renditions, signal }: Work): Promise<boolean> {
+export async function shows({ dir, video, renditions, key, signal }: Work): Promise<boolean> {
   const inputs = renditions.flatMap(({ w }) => [
     ...words("-skip_frame nokey -allowed_extensions ALL"),
+    ...(key === undefined ? [] : ["-seg_format_options", `decryption_key=${key}`]),
     ...source("hls", `${w}/index.m3u8`, 1),
   ]);
   const graph = renditions.map(
