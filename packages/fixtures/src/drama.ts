@@ -34,6 +34,15 @@ const episodeOf = (row: Record<string, string>): SeededEpisode => ({
   number: Number(row.number),
   package: row.package ?? "",
 });
+/** What the media line writes for 90 seconds in one quality, and the name of a card's picture that some tests ask for. */
+const MANIFEST = JSON.stringify({
+  v: 1,
+  card: "card.jpg",
+  posters: ["card.jpg"],
+  silent: false,
+  captions: [],
+  renditions: [{ w: 360, h: 640, kbps: 500, bytes: 5_625_000, codecs: "avc1.64001e,mp4a.40.2" }],
+});
 /** `admin` passes row security (testdb's adminClient). Episodes 1 to `released` are out; `drafts` more have a file and wait. */
 export async function seedDrama(
   admin: Database,
@@ -53,9 +62,9 @@ export async function seedDrama(
   const { rows } = await admin.query(
     `with e as (insert into app.episodes (drama_id, owner_id, number, title) select $1, $2, n, 'Episode ' || n from generate_series(1, $3::int) n returning id, number),
       m as (insert into app.media_assets (owner_id, drama_id, episode_id, kind, bytes, checksums, object_key, state, sha256, package, digest, manifest, duration_ms)
-        select $2, $1, e.id, 'episode', 1, '{x}', 'm/' || e.id, 'ready', repeat('a', 64), replace(gen_random_uuid()::text, '-', ''), repeat('b', 64), '{"v": 1, "card": "card.jpg"}', $4 from e returning id, episode_id, package)
+        select $2, $1, e.id, 'episode', 1, '{x}', 'm/' || e.id, 'ready', repeat('a', 64), replace(gen_random_uuid()::text, '-', ''), repeat('b', 64), $5, $4 from e returning id, episode_id, package)
     select e.id, e.number, m.id as media, m.package from e join m on m.episode_id = e.id order by e.number`,
-    [id, owner, released + drafts, durationMs],
+    [id, owner, released + drafts, durationMs, MANIFEST],
   );
   await admin.query(
     "update app.episodes e set media_id = m.id from app.media_assets m where m.episode_id = e.id and e.drama_id = $1",

@@ -109,7 +109,9 @@ test("VD-303.09 a pass call is one database statement", async () => {
   await grant(who, dramaA.id);
   const phone = await signed(who);
   await admin.query("create extension if not exists pg_stat_statements");
-  await admin.query("select pg_stat_statements_reset()");
+  await admin.query(
+    "select pg_stat_statements_reset(0, oid) from pg_database where datname = current_database()",
+  );
   const CALLS = 100;
   for (let i = 0; i < CALLS; i++) assert.equal((await pass(own, dramaA.id, phone)).status, 200);
   const counted = await rowsOf(

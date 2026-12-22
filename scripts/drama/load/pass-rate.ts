@@ -45,7 +45,7 @@ const passCalls = (send: lab.Send, all: readonly Holder[]) => async () => {
 /** One call of a random phone with the one record of its last half minute. */
 function recordCalls(send: lab.Send, site: Site, key: string): () => Promise<void> {
   const desk = ticketDesk(key);
-  const about = { member: false, grown: false, beacons: 8000 };
+  const about = { member: false, grown: false, paused: false, beacons: 8000 };
   const call = { app: "1.4.0", net: "4g", phone: "mid", supplier: "cloudfront" };
   const said = { watched: 30_000, played: 30_000, from: 0, start: 400, stall: 0, quality: 540 };
   const kind = { cover: 1, source: "feed", first: "share", outcome: "playing" };
@@ -69,7 +69,9 @@ async function statements({ admin }: Site): Promise<{ all: number; passes: numbe
      select coalesce(sum(calls), 0)::float8 as all, coalesce(sum(calls) filter (where pass), 0)::float8 as passes,
        coalesce(sum(total_exec_time) filter (where pass), 0)::float8 as ms from s`,
   );
-  await admin.query("select pg_stat_statements_reset()");
+  await admin.query(
+    "select pg_stat_statements_reset(0, oid) from pg_database where datname = current_database()",
+  );
   return rows[0] ?? { all: 0, passes: 0, ms: 0 };
 }
 /** What the API's process has used since, in processor seconds, and the passes given. */
@@ -143,6 +145,7 @@ async function beside({ site, pid, ask, tell }: Work, [seconds = 0, ...rates]: n
 }
 async function run([seconds = 600, passes = 100, records = 1_665]: number[]): Promise<void> {
   const site = await open();
+  lab.atEnd(() => site.close());
   await site.admin.query("create extension if not exists pg_stat_statements");
   const all = await holders(site);
   const key = randomBytes(32).toString("hex");
@@ -153,8 +156,6 @@ async function run([seconds = 600, passes = 100, records = 1_665]: number[]): Pr
   const work = { site, pid: api.proc.pid ?? 0, ...calls };
   await alone(work);
   await beside(work, [seconds, passes, records]);
-  await api.stop();
-  await site.close();
 }
 
-await run(process.argv.slice(2).map(Number));
+await lab.drive(run);

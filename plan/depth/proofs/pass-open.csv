@@ -11,8 +11,11 @@ VD-303.05,apps/api/test/drama-pass.test.mjs,"every pass has its own number insid
 VD-303.06,apps/api/test/drama-tries.test.mjs,"10,000 made-up, changed, ended and foreign passes on every kind of file: no byte, and one answer for every cause",
 VD-303.07,apps/api/test/pass-stop.test.mjs,"VD-303.07 the database stops in the middle of 500 pass calls: each one after it is refused within 200 ms, says when to come back and gives nothing",the app's sentence while it checks the access (VD-117.09 at the phone's seat)
 VD-303.08,apps/api/test/drama-grants.test.mjs,"two pass calls with one Idempotency-Key give two fresh passes, and nothing keeps their answers",
-VD-303.09,apps/api/test/pass-who.test.mjs,VD-303.09 a pass call is one database statement,"load: node scripts/drama/load/pass-rate.ts 600 100 1665 on a machine under load 4, its row in benchmarks/drama/pass.csv"
-VD-303.10,,,"load: node scripts/drama/load/pass-rush.ts 1000 60 on a machine under load 4, its row in benchmarks/drama/pass.csv"
+VD-303.09,apps/api/test/pass-who.test.mjs,VD-303.09 a pass call is one database statement,
+VD-303.09,benchmarks/drama/pass.csv,passes beside the watch records,
+VD-303.09,benchmarks/drama/pass.csv,statements of a pass call,
+VD-303.09,benchmarks/drama/pass.csv,passes of one process,
+VD-303.10,benchmarks/drama/pass.csv,rush to a new locked episode,
 VD-303.12,apps/api/test/pass-scope.test.mjs,"VD-303.12 a block opens its ten episodes and none of the next block, also one that joins later; taken back it closes as one",
 VD-303.12,apps/api/test/pass-scope.test.mjs,"VD-303.12 a block taken back ends its seven day pass at both edges, unless another grant covers all of it",
 VD-303.12,db/test/block-grants.test.mjs,"VD-303.12 the one access rule: ten of ten in the block, none of the next, one that joins later, and none once it is taken back",

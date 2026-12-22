@@ -1,0 +1,54 @@
+{
+ "pocket": "ticket-and-next-2",
+ "recorded_at": "2026-12-22T17:53:31.526Z",
+ "head": "77c930f38e6ce3b49f439fa8117b4d81449f2891",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-crowd.test.mjs",
+  " M apps/api/test/drama-next.test.mjs",
+  " M apps/api/test/drama-tickets.test.mjs",
+  " M apps/api/test/next-moves.test.mjs",
+  "D  apps/api/test/ticket-ended.test.mjs",
+  "D  apps/api/test/ticket-guests.test.mjs",
+  "D  apps/api/test/ticket-ids.test.mjs",
+  "D  apps/api/test/ticket-keys.test.mjs",
+  "D  apps/api/test/ticket-refused.test.mjs",
+  "D  db/test/ticket-lab.ts",
+  "?? evidence/redlogs/ticket-and-next-1.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-crowd.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/watch/viewer.ts",
+   "at_base": null,
+   "at_record": "b17fd9f0a7fddbd5fc0c76b20e4b9deb3aa25a45"
+  },
+  {
+   "path": "apps/api/src/drama/watch/limit.ts",
+   "at_base": null,
+   "at_record": "16a9abb604f6bffc00b22fbe00338b2322c7a362"
+  },
+  {
+   "path": "apps/api/src/drama/watch/crowd.ts",
+   "at_base": null,
+   "at_record": "a0540b9e7401476fe1134c89758136e74d6918c0"
+  },
+  {
+   "path": "apps/worker/src/watch/rollup.ts",
+   "at_base": null,
+   "at_record": "64dc128ff00176af1854ac213d247e188012c3ce"
+  },
+  {
+   "path": "db/migrations/0178_watch_crowd.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0178_watch_crowd.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "ticket-and-next-2.log"
+}

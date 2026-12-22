@@ -2137,6 +2137,9 @@ data class ListNextEpisodesEpisode(
     val season: Long,
     val title: String,
     val durationMs: Long?,
+    val sizes: List<ListNextEpisodesEpisodeSize>,
+    val sound: List<String>,
+    val captions: List<String>,
     val free: Boolean,
     val poster: String?,
     val play: Given<ListNextEpisodesEpisodePlay?>? = null,
@@ -2154,6 +2157,9 @@ internal object ListNextEpisodesEpisodeForm : Form<ListNextEpisodesEpisode> {
             season = from.must("season", WholeForm),
             title = from.must("title", TextForm),
             durationMs = from.must("duration_ms", MaybeForm(WholeForm)),
+            sizes = from.must("sizes", ListForm(ListNextEpisodesEpisodeSizeForm)),
+            sound = from.must("sound", ListForm(TextForm)),
+            captions = from.must("captions", ListForm(TextForm)),
             free = from.must("free", FlagForm),
             poster = from.must("poster", MaybeForm(TextForm)),
             play = from.given("play", MaybeForm(ListNextEpisodesEpisodePlayForm)),
@@ -2167,10 +2173,33 @@ internal object ListNextEpisodesEpisodeForm : Form<ListNextEpisodesEpisode> {
         "season" to WholeForm.write(value.season),
         "title" to TextForm.write(value.title),
         "duration_ms" to MaybeForm(WholeForm).write(value.durationMs),
+        "sizes" to ListForm(ListNextEpisodesEpisodeSizeForm).write(value.sizes),
+        "sound" to ListForm(TextForm).write(value.sound),
+        "captions" to ListForm(TextForm).write(value.captions),
         "free" to FlagForm.write(value.free),
         "poster" to MaybeForm(TextForm).write(value.poster),
         "play" to value.play?.let { MaybeForm(ListNextEpisodesEpisodePlayForm).write(it.value) },
         "sealed" to value.sealed?.let { MaybeForm(TextForm).write(it.value) },
+    )
+}
+
+data class ListNextEpisodesEpisodeSize(
+    val w: Long,
+    val mbMinute: Double,
+)
+
+internal object ListNextEpisodesEpisodeSizeForm : Form<ListNextEpisodesEpisodeSize> {
+    override fun read(json: Json): ListNextEpisodesEpisodeSize {
+        val from = json.fields()
+        return ListNextEpisodesEpisodeSize(
+            w = from.must("w", WholeForm),
+            mbMinute = from.must("mb_minute", NumberForm),
+        )
+    }
+
+    override fun write(value: ListNextEpisodesEpisodeSize): Json = fieldsOf(
+        "w" to WholeForm.write(value.w),
+        "mb_minute" to NumberForm.write(value.mbMinute),
     )
 }
 

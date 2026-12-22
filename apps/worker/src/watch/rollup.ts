@@ -11,6 +11,7 @@ const SPAN = `at >= $2 and at < $3 and uuid_hash(viewer_id) & 7 = $1
 const stateOf = (what: string) =>
   `left join lateral (select * from app.watch_viewers w where (w.day, w.viewer_id, w.subject_id, w.kind, w.key) = (${what}) limit 1) s on true`;
 
+// What came past the day's limit of one address (crowd) is left out here and stays in the raw records.
 // A play belongs to the day of its first record: records of the first two hours look for their play on the day before, and those of
 // the last half hour on the day after, for a beginning that is counted late or a resend that slipped over midnight. Plays after the tenth of a viewer on one episode
 // and day are not counted. A viewer's time counts for at most ten times the episode. The creator's own plays count nowhere.
@@ -18,7 +19,7 @@ const PLAYS = `
 with raw as materialized (
     select (happened at time zone 'Asia/Kolkata')::date as day, (happened at time zone 'Asia/Kolkata')::time as clock, at - happened > interval '2 days' as late,
       at, viewer_id as v, episode_id as e, play, uuid_hash_extended(id, 0) as h, watched_ms, played_ms, to_ms, start_ms, stall_ms, source, first, outcome, share, cover, region
-    from app.watch_events where ${SPAN}),
+    from app.watch_events where ${SPAN} and crowd is null),
   known as materialized (
     select e.id, e.drama_id, d.owner_id, coalesce(m.duration_ms, 0)::bigint as dur
     from app.episodes e join app.dramas d on d.id = e.drama_id left join app.media_assets m on m.id = e.media_id

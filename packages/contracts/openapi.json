@@ -8980,6 +8980,9 @@
                           "season",
                           "title",
                           "duration_ms",
+                          "sizes",
+                          "sound",
+                          "captions",
                           "free",
                           "poster"
                         ],
@@ -9002,6 +9005,37 @@
                               "integer",
                               "null"
                             ]
+                          },
+                          "sizes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "w",
+                                "mb_minute"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "w": {
+                                  "type": "integer"
+                                },
+                                "mb_minute": {
+                                  "type": "number"
+                                }
+                              }
+                            }
+                          },
+                          "sound": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "captions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           },
                           "free": {
                             "type": "boolean"
@@ -9067,7 +9101,7 @@
                             ]
                           }
                         },
-                        "description": "Only a free episode has the member play; null means ask for a pass after the age step. Only a locked one has sealed: its folder, for the holder of a pass with a folder_key"
+                        "description": "Only a free episode has the member play; null means ask for a pass after the age step. Only a locked one has sealed: its folder, for the holder of a pass with a folder_key. sizes: each quality by its width, with the megabytes (millions of bytes) a minute of it takes, sound included. sound and captions: the languages that are there"
                       }
                     },
                     "completed": {
@@ -9093,6 +9127,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE, with the reason it left",
             "content": {
               "application/problem+json": {
                 "schema": {

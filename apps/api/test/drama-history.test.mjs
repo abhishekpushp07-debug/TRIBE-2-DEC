@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  api,
   creator,
   drama,
   ep,
@@ -14,6 +15,7 @@ import {
 } from "../../../db/test/beacon-lab.ts";
 import {
   admin,
+  ask,
   newAccount,
   newDrama,
   wait,
@@ -229,4 +231,28 @@ test("a member's history needs the member's live session, not just a ticket", as
     401,
     "SESSION_EXPIRED",
   ]);
+});
+
+test("VD-311.08 the signed token that a phone carries, with its ticket, opens no place and no history within 60 s of the sign-out", async () => {
+  const who = await newAccount();
+  const { accessToken } = await read(await ask(api, "POST /api/v1/auth/refresh", { who }));
+  const phone = { ...who, token: String(accessToken) };
+  const more = { who: phone, ticket: ticket(who.id, { member: true }) };
+  const codes = () =>
+    Promise.all(
+      ["history", `progress?drama=${String(drama.id)}`].map(
+        async (path) => (await call(`GET ${path}`, more)).status,
+      ),
+    );
+  assert.deepEqual(await codes(), [200, 200]);
+  assert.equal(
+    (await ask(api, "POST /api/v1/me/session/end", { who, headers: { "idempotency-key": uuid() } }))
+      .status,
+    200,
+  );
+  const ended = Date.now();
+  while (String(await codes()) !== "401,401") {
+    assert.ok(Date.now() - ended < 60_000);
+    await wait(100);
+  }
 });
