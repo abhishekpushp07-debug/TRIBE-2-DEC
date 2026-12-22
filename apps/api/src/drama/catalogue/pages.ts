@@ -108,6 +108,7 @@ interface EpisodeCard {
   number: number;
   season: number;
   title: string;
+  language: string;
   duration_ms: Nullable<number>;
   free: boolean;
   share: Nullable<string>;
@@ -118,7 +119,7 @@ interface EpisodeCard {
 }
 /** The released episodes of drama d after number $2, one more than a page. */
 const EPISODE_CARDS = `(select coalesce(json_agg(card), '[]') from (
-  select e.id, e.number, e.season, e.title, m.duration_ms, free, s.code as share,
+  select e.id, e.number, e.season, e.title, coalesce(e.language, d.language) as language, m.duration_ms, free, s.code as share,
     case when free then e.synopsis end as synopsis, case when free then m.manifest ->> 'card' end as poster, case when free then m.package end as package
   from app.episodes e
   cross join lateral (select e.number <= d.free_episodes as free) wall

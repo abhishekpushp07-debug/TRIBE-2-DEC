@@ -74,12 +74,13 @@ const BATCH = 100;
 const label = { title: text(120), season: z.int().min(1).max(50) };
 const slot = z.strictObject({ ...label, number: count }).partial();
 export const EpisodesInput = z.strictObject({ episodes: z.array(slot).min(1).max(BATCH) });
-/** A rating of null is the drama's own. */
+/** A rating or language of null is the drama's own. */
 export const EpisodeEdit = z
   .strictObject({
     ...label,
     number: count,
     synopsis: text(1000),
+    language: drama.language.nullable(),
     rating: drama.rating.nullable(),
     descriptors: drama.descriptors,
   })

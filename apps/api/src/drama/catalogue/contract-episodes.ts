@@ -15,6 +15,7 @@ const Episode = object({
   season: int,
   title: str,
   synopsis: str,
+  language: { ...orNull(str), description: "Null: the drama's own" },
   rating: { ...orNull(str), description: "Null: the drama's own" },
   descriptors: list(str),
   state: { type: "string", enum: ["draft", "scheduled", "published", "hidden", "removed"] },

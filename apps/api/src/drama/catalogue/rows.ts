@@ -32,7 +32,8 @@ export interface Episode {
   season: number;
   title: string;
   synopsis: string;
-  /** Null: the drama's own. */
+  /** Null: the drama's own, as with the rating. */
+  language: Nullable<string>;
   rating: Nullable<string>;
   descriptors: string[];
   state: string;
@@ -77,7 +78,7 @@ export async function ownEpisodes(
   { from, to }: { from: number; to: number } = { from: 1, to: 500 },
 ): Promise<{ episodes: Episode[] }> {
   const found = await c.query<Episode>(
-    `select e.id, e.number, e.season, e.title, e.synopsis, e.rating, e.descriptors, e.state, e.held, video.ready as video_ready,
+    `select e.id, e.number, e.season, e.title, e.synopsis, e.language, e.rating, e.descriptors, e.state, e.held, video.ready as video_ready,
        case when e.state <> 'scheduled' then null
          when e.release_at < now() - interval '10 minutes' then 'RELEASE_MISSED'
          when not video.ready then 'VIDEO_NOT_READY'

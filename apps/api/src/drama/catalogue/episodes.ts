@@ -68,7 +68,7 @@ async function change(
   { body, revision }: Edit,
 ): Promise<Episode | undefined> {
   await openDrama(c, drama);
-  const members = "title, synopsis, season, number, rating, descriptors";
+  const members = "title, synopsis, season, number, language, rating, descriptors";
   const changed = await c.query<{ number: number }>(
     `update app.episodes e set (${members}) = (select ${members} from jsonb_populate_record(e, $4::jsonb))
      where drama_id = $1 and id = $2 and revision = $3 returning number`,

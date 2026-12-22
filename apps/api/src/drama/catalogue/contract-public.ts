@@ -32,6 +32,7 @@ const card = {
   number: int,
   season: int,
   title: str,
+  language: { ...str, description: "What it is spoken in: its own language, else the drama's" },
   duration_ms: orNull(int),
   free: bool,
   share: orNull(str),

@@ -38,7 +38,7 @@ test("VD-118 the page holds the allowed members only, and a locked card no addre
   );
   for (const card of page.body.episodes) {
     const open = card.number <= 5;
-    const names = "duration_ms free id number poster season share title".split(" ");
+    const names = "duration_ms free id language number poster season share title".split(" ");
     const expected = open ? [...names, "play", "synopsis"].toSorted() : names;
     assert.deepEqual(Object.keys(card).toSorted(), expected);
     assert.deepEqual([card.free, card.poster], [open, open ? "card.jpg" : null]);

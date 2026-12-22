@@ -8,7 +8,7 @@ type Nullable<T> = T | null;
 export interface Body {
   id: string;
   code: string;
-  issues: { path: string; code: string }[];
+  issues: { path: string; code: string; row?: number }[];
   handle: string;
   name: string;
   title: string;
@@ -42,6 +42,15 @@ export interface Body {
   dramas: Body[];
   episodes: Body[];
   ranges: { from: number; to: number; access: string }[];
+  language: Nullable<string>;
+  season: number;
+  /** Of a set: where each file went, and what the creator is asked about some of them. */
+  files: { name: string; number: Nullable<number>; episode_id: Nullable<string> }[];
+  questions: { file: number; number: Nullable<number>; doubt: string; choices: string[] }[];
+  /** Of a bulk save: the way back, and the rows that stopped it or stayed. */
+  undo: Nullable<{ id: string; until: string }>;
+  rows: { row: number; number: Nullable<number>; id: string; revision: number; title: string }[];
+  form: Nullable<object>;
 }
 export interface Answer {
   status: number;
