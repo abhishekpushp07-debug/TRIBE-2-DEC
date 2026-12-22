@@ -23,7 +23,8 @@ test("VD-409.03 every released number is in the order, a held or draft one is on
   await force(
     app.s,
     `insert into app.episodes (drama_id, owner_id, number, title, state, release_at)
-     select id, owner_id, 9, 'Secret end', 'scheduled', '2030-01-01T10:00:00Z' from app.dramas where id = $1`,
+     select id, owner_id, 9, 'Secret end', 'scheduled', '2030-01-01T10:00:00Z'::timestamptz from app.dramas where id = $1
+     union all select id, owner_id, 10, 'Secret plan', 'draft', null from app.dramas where id = $1`,
     [drama],
   );
   const { body, text } = await ask(app, `GET /api/v1/public/dramas/${drama}`);
@@ -40,10 +41,12 @@ test("VD-409.03 every released number is in the order, a held or draft one is on
     next_at: "2030-01-01T10:00:00.000Z",
   });
   const hidden = await app.s.seed(
-    "select id from app.episodes where drama_id = $1 and number in (3, 9)",
+    "select id from app.episodes where drama_id = $1 and number in (3, 9, 10)",
     [drama],
   );
-  assert.ok(!text.includes("Secret end") && hidden.every(({ id }) => !text.includes(id)));
+  assert.ok(
+    hidden.length === 3 && !text.includes("Secret") && hidden.every(({ id }) => !text.includes(id)),
+  );
   assert.deepEqual(nextEpisode(body.order, 2, []), { kind: "play", number: 4, away: [3] });
 });
 
@@ -57,7 +60,9 @@ test("VD-409.05 the order of 500 episodes in 10 seasons with 20 gaps fits in 4 K
     "update app.episodes set held = true where drama_id = $1 and number % 24 = 7 and number < 487",
     [drama],
   );
+  const before = app.line.sent("app.");
   const { body } = await ask(app, `GET /api/v1/public/dramas/${drama}`);
+  assert.equal(app.line.sent("app.") - before, 1, "one query");
   const size = JSON.stringify(body.order).length;
   assert.equal(body.order.released.length, 21);
   assert.equal(body.order.seasons.length, 10);

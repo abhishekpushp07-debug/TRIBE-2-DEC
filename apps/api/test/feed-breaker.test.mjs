@@ -20,7 +20,7 @@ function planted() {
     budget: 40,
     now: () => clock.ms,
     say: (msg) => {
-      said.push(msg);
+      said.push(`${clock.ms} ${msg}`);
     },
   });
   return { clock, said, breaker };
@@ -38,7 +38,7 @@ test("VD-424.02 after 20 failures in a row it is off, one try a second, and back
   };
   for (let i = 0; i < 100; i += 1) assert.equal(await breaker.run(dead, none), null);
   assert.equal(tries, 20);
-  assert.deepEqual(said, ["feed_ranking_off"]);
+  assert.deepEqual(said, ["1000000 feed_ranking_off"]);
   for (let i = 0; i < 100; i += 1) {
     clock.ms += 100;
     await breaker.run(dead, none);
@@ -47,7 +47,7 @@ test("VD-424.02 after 20 failures in a row it is off, one try a second, and back
   clock.ms += 1000;
   assert.equal(await breaker.run(() => Promise.resolve("order"), none), "order");
   assert.equal(await breaker.run(() => Promise.resolve("order"), none), "order");
-  assert.deepEqual(said, ["feed_ranking_off", "feed_ranking_on"]);
+  assert.deepEqual(said, ["1000000 feed_ranking_off", "1011000 feed_ranking_on"]);
 });
 
 test("VD-424.02 19 failures and a good answer start the count again", async () => {

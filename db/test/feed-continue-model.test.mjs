@@ -4,11 +4,11 @@ import { after, test } from "node:test";
 import { FeedApp } from "./feed-app.ts";
 import { timing } from "./feed-scale.ts";
 import { Member, longer } from "./feed-member.ts";
-import { plant, times } from "./feed-world.ts";
+import { force, plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 
-const HISTORIES = Number(process.env.HISTORIES ?? 100);
+const HISTORIES = Number(process.env.HISTORIES ?? 1000);
 const app = await FeedApp.open("feed_continue_model", startApi, buildFeed);
 after(() => app.close());
 const dramas = await plant(
@@ -16,6 +16,7 @@ const dramas = await plant(
   times(500, (i) => ({ channel: app.channel(i), minutes: 5000 + i })),
 );
 await longer(app.s, dramas, 25);
+await force(app.s, "update app.episodes set season = 1 + (number - 1) / 9"); // three seasons, one row of numbers
 
 /** A repeatable stream of whole numbers below `n`. @param {number} seed */
 function dice(seed) {
@@ -60,7 +61,7 @@ async function pages(who, between) {
 
 test("VD-408.01 random histories with jumps back give the row a simple model gives", async () => {
   const start = Date.now() - 3_600_000;
-  for (let turn = 0; turn < HISTORIES; turn += 1) {
+  const compare = async (/** @type {number} */ turn) => {
     const roll = dice(turn * 7919);
     const who = await Member.join(app);
     const seen = new Map(
@@ -74,7 +75,9 @@ test("VD-408.01 random histories with jumps back give the row a simple model giv
     const places = [...seen.values()];
     await put(who, places);
     assert.deepEqual(await pages(who), model(places), `history ${turn}`);
-  }
+  };
+  for (let done = 0; done < HISTORIES; done += 10)
+    await Promise.all(times(10, (i) => compare(done + i)));
 });
 
 test("VD-408.05 a viewer with 10,000 watched episodes is read by his own key, in one query", async (t) => {

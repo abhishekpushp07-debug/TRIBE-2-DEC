@@ -17,9 +17,9 @@ export async function fillCatalogue(s: Stage, dramas: number): Promise<void> {
     "set synchronous_commit = off",
     "set work_mem = '256MB'",
     `insert into app.accounts (issuer, subject) select 'https://issuer.test', 's' || n from generate_series(1, ${Math.ceil(dramas / 10)}) n`,
-    "insert into app.channels (owner_id, name) select id, 'Rang' from app.accounts",
+    "insert into app.channels (owner_id, name) select id, 'Rang' from app.accounts where id not in (select owner_id from app.channels)",
     `insert into app.handles (handle, channel_id) select 'c' || regexp_replace(translate((row_number() over (order by id))::text,
-       '0123456789', 'abcdefghij'), '(.)', '\\1x', 'g'), id from app.channels -- no two look the same`,
+       '0123456789', 'abcdefghij'), '(.)', '\\1x', 'g'), id from app.channels where id not in (select channel_id from app.handles) -- no two look the same`,
     `insert into app.dramas (channel_id, owner_id, title, language, genres, rating, descriptors, ai_made, state, published_at, cover_id)
      select c.id, c.owner_id, 'D' || n, (${array(LANGUAGES)})[1 + n % ${LANGUAGES.length}],
        array(select distinct (${array(GENRES)})[1 + (n * k * 7 + n / 14) % 14] from generate_series(1, 1 + n % 3) k),

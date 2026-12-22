@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { after, beforeEach, test } from "node:test";
 import { RankKit } from "../../../db/test/feed-rank-kit.ts";
-import { regulars, watch } from "../../../db/test/feed-watch.ts";
-import { times } from "../../../db/test/feed-world.ts";
+import { mark, regulars, watch } from "../../../db/test/feed-watch.ts";
+import { plant, times } from "../../../db/test/feed-world.ts";
 import { buildFeed } from "../dist/src/feed/build.js";
 import { refreshInputs } from "../dist/src/feed/inputs.js";
 
@@ -95,8 +95,9 @@ test("VD-403.06 an old drama that holds people stands above a new one they leave
     times(2, (k) => ({ drama: young ?? "", day: k - 1, viewers: 500, on: 100 })),
   );
   await history();
-  for (const kind of ["trending", "feed"])
-    assert.deepEqual(await kit.order(kind), [old, young], kind);
+  for (let build = 0; build < 100; build += 1)
+    assert.deepEqual(await kit.order("trending"), [old, young], `build ${build}`);
+  assert.deepEqual(await kit.order("feed"), [old, young]);
 });
 
 test("VD-403.07 what nobody watched for three days leaves trending, and the list stays full", async () => {
@@ -151,4 +152,39 @@ test("VD-404.06 after their first shows the dramas that hold people stand above 
   const list = await kit.order("feed");
   const good = new Set(ids.filter((_, i) => i % 2 === 0));
   assert.ok(list.slice(0, 100).filter((id) => good.has(id)).length >= 90);
+});
+
+test("VD-420.02 dramas with equal numbers stand by their id, the same in every build", async () => {
+  await regulars(kit.s, 1000);
+  const ids = await plant(
+    kit.s,
+    times(40, (i) => ({ channel: kit.channel(i), minutes: 1440 })),
+  );
+  await watch(
+    kit.s,
+    ids.map((drama) => ({ drama, viewers: 100, on: 60 })),
+  );
+  await kit.refresh();
+  for (let build = 0; build < 10; build += 1)
+    for (const kind of ["trending", "feed"])
+      assert.deepEqual(await kit.order(kind), ids.toSorted(), kind);
+});
+
+test("VD-420.06 a drama that 5% of its viewers hide falls; 200 who never watched it move nothing", async () => {
+  const ids = await ordinary();
+  await history();
+  const first = await kit.order("feed");
+  const drama = first[20] ?? "";
+  for (const kind of ["hide", "report"])
+    await mark(kit.s, drama, { kind, first: 5001, count: 200 });
+  await kit.refresh();
+  assert.deepEqual(await kit.order("feed"), first);
+  const i = ids.indexOf(drama);
+  await mark(kit.s, drama, {
+    kind: "hide",
+    first: 1 + ((i * 37) % 700),
+    count: Math.ceil((170 - i) * 0.05),
+  });
+  await kit.refresh();
+  assert.ok((await kit.order("feed")).indexOf(drama) > 20);
 });

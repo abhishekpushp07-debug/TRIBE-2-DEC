@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { GENRES } from "@tribe/validators";
 import { FeedApp } from "./feed-app.ts";
+import { ask } from "./feed-member.ts";
 import { force, plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
@@ -49,9 +50,16 @@ test("VD-410.01 twenty others for every drama: its language first, then its genr
 test("VD-410.02 a drama released after the lists were built has a full list at once", async () => {
   const late = await plant(
     app.s,
-    times(20, (i) => ({ channel: app.channel(i), language: "ta", genres: ["horror"], minutes: 0 })),
+    times(500, (i) => ({
+      channel: app.channel(i),
+      language: "ta",
+      genres: ["horror"],
+      minutes: 0,
+    })),
   );
-  for (const id of late) assert.equal((await related(id)).length, 20);
+  for (let done = 0; done < 500; done += 20)
+    for (const list of await Promise.all(late.slice(done, done + 20).map(related)))
+      assert.equal(list.length, 20);
 });
 
 test("VD-410.03 a language with six dramas fills up from trending in others", async () => {
@@ -60,6 +68,13 @@ test("VD-410.03 a language with six dramas fills up from trending in others", as
   const own = list.map((id) => known.get(id)?.language === "bho");
   assert.deepEqual(own.slice(0, 6), [true, true, true, true, true, false]);
   assert.ok(own.slice(5).every((one) => !one));
+  const { body } = await ask(app, `GET /api/v1/public/dramas/${ids[800] ?? ""}/related`);
+  assert.equal(body.language, "bho");
+  assert.deepEqual(
+    body.dramas.map((card) => card.language === body.language),
+    own,
+    "each card says its language",
+  );
 });
 
 test("VD-410.06, VD-410.07, VD-423.01 a held or raised drama leaves every list, which stays full; one answer for all, 404 for what is not public", async () => {

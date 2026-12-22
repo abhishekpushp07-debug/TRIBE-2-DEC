@@ -13,7 +13,7 @@ after(() => app.close());
 await standIn(app.s);
 const ids = await plant(
   app.s,
-  times(800, (i) => ({
+  times(1000, (i) => ({
     language: ["hi", "ta", "te", "bn"][i % 4] ?? "",
     genres: [["romance", "family", "crime", "horror", "comedy"][i % 5] ?? "", "social"],
     channel: app.channel(i),
@@ -33,7 +33,7 @@ test("VD-410.05 a link needs 20 viewers, one viewer adds his last 50 dramas, and
     app.s,
     ids.map((drama) => ({ drama, day: -1, first: 9000, viewers: 1 })),
   );
-  assert.equal(await links(), 0, "one viewer of 800 dramas makes no link");
+  assert.equal(await links(), 0, "one viewer of 1,000 dramas makes no link");
   await clearWatching(app.s);
   await watch(app.s, [
     { drama: from, day: -2, first: 100, viewers: 40 },
@@ -41,8 +41,12 @@ test("VD-410.05 a link needs 20 viewers, one viewer adds his last 50 dramas, and
     { drama: twenty, day: -1, first: 119, viewers: 20 },
   ]);
   assert.ok((await links()) > 0);
-  const rows = await app.s.seed("select drama_id as id, dramas from app.related");
-  assert.deepEqual(rows, [{ id: from, dramas: [twenty] }], "what comes after leads, not back");
+  const rows = await app.s.seed("select * from app.related");
+  assert.deepEqual(
+    rows,
+    [{ drama_id: from, dramas: [twenty] }],
+    "what comes after leads, not back",
+  );
   assert.equal((await related(from))[0], twenty);
 });
 
@@ -57,8 +61,11 @@ test("VD-410.04 what its viewers really watched next is in the first ten far mor
     ]),
   );
   await links();
-  let hits = 0;
-  for (const [a = "", b = ""] of pairs) if ((await related(a)).slice(0, 10).includes(b)) hits += 1;
-  // By chance it would be 5: ten places for 199 others of its language.
-  assert.ok(hits >= 90, `${hits} of 100`);
+  let [hits, chance] = [0, 0];
+  for (const [i, [a = "", b = ""]] of pairs.entries()) {
+    const ten = (await related(a)).slice(0, 10);
+    if (ten.includes(b)) hits += 1;
+    if (ten.includes(ids[((i * 13 + 58) % 200) * 4] ?? "")) chance += 1; // any other of its language and genre
+  }
+  assert.ok(hits >= 90 && hits >= chance * 1.2, `${hits} of 100, by chance ${chance}`);
 });

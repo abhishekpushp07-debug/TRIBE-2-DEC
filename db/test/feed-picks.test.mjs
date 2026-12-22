@@ -81,21 +81,26 @@ test("VD-412.02, VD-412.05 picks stand on home in their order, named in both lan
 });
 
 test("VD-412.03 a held, unrated, UA16 or foreign drama is refused with its reason; one held later goes and comes back", async () => {
-  const [grown = "", tamil = "", held = "", unrated = ""] = await plant(app.s, [
+  const planted = await plant(app.s, [
     { channel: app.channel(1), rating: "UA16" },
     { channel: app.channel(2), language: "ta" },
     { channel: app.channel(3) },
     { channel: app.channel(4) },
+    { channel: app.channel(5) },
   ]);
+  const [held = "", draft = "", unrated = ""] = planted.slice(2);
   await app.s.seed("update app.dramas set held = true where id = $1", [held]);
-  await force(app.s, "update app.dramas set state = 'draft' where id = $1", [unrated]);
-  const bad = await save(3, [drama(1), grown, tamil, held, unrated]);
+  await force(app.s, "update app.dramas set state = 'draft' where id = $1", [draft]);
+  await app.s.seed("alter table app.dramas drop constraint dramas_details_check"); // so that an unrated one can stand there
+  await force(app.s, "update app.dramas set rating = null where id = $1", [unrated]);
+  const bad = await save(3, [drama(1), ...planted]);
   assert.equal(bad.status, 400);
   assert.deepEqual(bad.body.issues, [
     { path: "picks.1", code: "ua16" },
     { path: "picks.2", code: "language" },
     { path: "picks.3", code: "not_public" },
     { path: "picks.4", code: "not_public" },
+    { path: "picks.5", code: "unrated" },
   ]);
   assert.equal((await save(3, [drama(50), drama(51)])).status, 200);
   await app.s.seed("update app.dramas set held = true where id = $1", [drama(50)]);
@@ -105,14 +110,20 @@ test("VD-412.03 a held, unrated, UA16 or foreign drama is refused with its reaso
   );
   await app.s.seed("update app.dramas set held = false where id = $1", [drama(50)]);
   assert.deepEqual((await shelf())?.dramas.length, 2);
+  // Held over the end of its dates, and free again after them.
+  assert.equal((await save(4, [drama(50)], [-60, 4])).status, 200);
+  for (const held of [true, false]) {
+    await app.s.seed("update app.dramas set held = $2 where id = $1", [drama(50), held]);
+    assert.equal(await shelf(), undefined);
+  }
 });
 
 test("VD-412.04 of two editors who save from one revision the second is told", async () => {
-  const both = await Promise.all([save(4, [drama(30)]), save(4, [drama(31)])]);
+  const both = await Promise.all([save(5, [drama(30)]), save(5, [drama(31)])]);
   assert.deepEqual(both.map(({ status }) => status).toSorted(), [200, 412]);
   const winner = both[0].status === 200 ? drama(30) : drama(31);
   const now = await ask(app, `GET ${ROUTE}`, { as: editor });
-  assert.equal(now.body.revision, 5);
+  assert.equal(now.body.revision, 6);
   assert.deepEqual(
     now.body.picks.map((pick) => pick.drama_id),
     [winner],

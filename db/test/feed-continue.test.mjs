@@ -29,7 +29,14 @@ test("VD-408.02 a finished episode gives way to the next, a finished drama leave
   await a.watch([drama(0)], { number: 2, seconds: 40, minutes: 50 });
   await a.watch([drama(1)], { number: 3, seconds: "all", minutes: 40 });
   await a.watch([drama(2)], { number: 8, seconds: "all", minutes: 30 });
+  await a.watch([drama(31)], { number: 5, seconds: "all", minutes: 20 }); // the last free one
+  await force(app.s, "update app.episodes set season = 2 where drama_id = $1 and number > 6", [
+    drama(32),
+  ]);
+  await a.watch([drama(32)], { number: 6, seconds: "all", minutes: 10 }); // the last of its season
   assert.deepEqual(await row(a), [
+    [drama(32), 7, 0],
+    [drama(31), 6, 0],
     [drama(1), 4, 0],
     [drama(0), 2, 40],
   ]);

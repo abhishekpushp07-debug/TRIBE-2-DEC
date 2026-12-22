@@ -101,7 +101,8 @@ test("VD-405.03 the answer is numbers for this viewer only: small, never stored,
   await app.s.seed("update app.sessions set revoked_at = now() where account_id = $1", [
     who.account.id,
   ]);
-  assert.equal((await who.ask("GET /api/v1/me/feed?language=hi")).body.code, "SESSION_EXPIRED");
+  const late = await who.ask("GET /api/v1/me/feed?language=hi");
+  assert.deepEqual([late.status, late.body.code], [401, "SESSION_EXPIRED"]);
 });
 
 test("VD-406.03 what was finished or swiped past on one phone is not in the first 200 on the other", async () => {
