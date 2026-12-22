@@ -83,14 +83,15 @@ language sql stable security definer set search_path = '' as $$
     from app.age_counts a left join most p on (p.drama_id, p.hour) = (a.subject_id, a.hour)
     where a.subject_id = any (p_ids) and a.drama_id in (select id from mine) group by a.subject_id, a.drama_id, a.hour, p.people $$;
 
--- When each was closed: an episode also while its drama was.
+-- When each was closed: an episode also while its drama was. Closings that meet are one.
 create function app.studio_closed(p_channel uuid, p_ids uuid[]) returns table (subject_id uuid, closed_at timestamptz, opened_at timestamptz)
 language sql stable security definer set search_path = '' as $$
-  select x.id, c.closed_at, c.opened_at
-    from (select d.id, d.id as cause from app.dramas d where d.id = any (p_ids)
-      union all select e.id, unnest(array[e.id, e.drama_id]) from app.episodes e where e.id = any (p_ids)) x
-    join app.closed_times c on c.subject_id = x.cause join app.dramas d on d.id = c.drama_id
-    where d.channel_id = p_channel and (select app.may_studio(p_channel, 'numbers')) $$;
+  select y.id, lower(away), upper(away)
+    from (select x.id, range_agg(tstzrange(c.closed_at, c.opened_at)) as spans
+        from (select d.id, d.id as cause from app.dramas d where d.id = any (p_ids)
+          union all select e.id, unnest(array[e.id, e.drama_id]) from app.episodes e where e.id = any (p_ids)) x
+        join app.closed_times c on c.subject_id = x.cause join app.dramas d on d.id = c.drama_id
+        where d.channel_id = p_channel and (select app.may_studio(p_channel, 'numbers')) group by x.id) y, unnest(y.spans) away $$;
 
 -- The moment up to which every play is counted that has arrived.
 create function app.counted_to() returns timestamptz language sql stable security definer set search_path = '' as $$ select min(done_to) from app.watch_rolls $$;

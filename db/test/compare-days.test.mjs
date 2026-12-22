@@ -1,7 +1,7 @@
 // VD-617.01, VD-617.02, VD-617.08: two to five dramas or episodes of one channel on the same days, by one rule.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DAY, HOUR, admin, asActor, newAccount, uuid } from "./drama-lab.ts";
+import { DAY, HOUR, admin, asActor, asWorker, newAccount, uuid } from "./drama-lab.ts";
 import {
   byHand,
   count,
@@ -21,9 +21,10 @@ const roll = dice(109);
 const day = (/** @type {number} */ back) => dayOf(Date.now() - back * DAY);
 /** Midnight in India so many days ago. @param {number} back */
 const midnight = (back) => Date.parse(`${day(back)}T00:00:00+05:30`);
-const five = await Promise.all(
-  [40, 60, 80, 100, 120].map((back) => released(midnight(back), { episodes: 7 })),
-);
+/** @type {Out[]} */
+const five = [];
+for (const back of [40, 60, 80, 100, 120])
+  five.push(await released(midnight(back), { episodes: 7 }));
 /** 400 plays of 90 people in the last twenty days, a different share of them to the end. */
 const records = five.flatMap((drama, d) => {
   const people = Array.from({ length: 90 }, () => uuid());
@@ -210,4 +211,55 @@ test("VD-617.08 a drama hidden on days 4 and 5 of 7: both are closed, the averag
   assert.deepEqual([gap.views, gap.complete], [81, true]);
   assert.deepEqual(same, before.body.items[1]);
   assert.equal(body.best.views, null, "on the days when both were open they are equal");
+});
+
+/** The days of the last week on which each of these is closed. @param {string} word @param {string[]} of */
+async function closedDays(word, of) {
+  const { status, body } = await get(`compare?${word}=${of.join(",")}&from=${day(7)}&to=${day(1)}`);
+  assert.equal(status, 200, JSON.stringify(body));
+  return body.items.map((/** @type {any} */ item) =>
+    item.line.flatMap((/** @type {any} */ u) => (u.closed === true ? [u.at] : [])),
+  );
+}
+/** It happened so long after midnight, `back` days ago. @param {string} subject @param {number} back @param {[number, number]} hours */
+const happened = (subject, back, [from, to]) =>
+  admin.query("update app.closed_times set closed_at = $2, opened_at = $3 where subject_id = $1", [
+    subject,
+    new Date(midnight(back) + from * HOUR),
+    new Date(midnight(back) + to * HOUR),
+  ]);
+
+test("VD-617.08 a hold by the platform closes a drama and each of its episodes, and no other", async () => {
+  const [held, other] = [await released(midnight(50)), await released(midnight(51))];
+  const own = [held, other].map((drama) => drama.episodes[1]?.id ?? "");
+  for (const state of [true, false])
+    await asWorker("update app.dramas set held = $2 where id = $1", [held.id, state]);
+  await happened(held.id, 3, [9, 21]);
+  assert.deepEqual(await closedDays("dramas", [held.id, other.id]), [[5], []]);
+  assert.deepEqual(await closedDays("episodes", own), [[5], []]);
+  await asWorker("update app.dramas set held = true where id = $1", [held.id]);
+  await admin.query("update app.closed_times set closed_at = $1 where opened_at is null", [
+    new Date(midnight(2)),
+  ]);
+  assert.deepEqual(await closedDays("dramas", [held.id, other.id]), [[5, 6, 7], []], "still held");
+});
+
+test("VD-617.08 an episode and its drama away in the same 40 minutes were away for 40 minutes: no closed day", async () => {
+  const drama = await released(midnight(50));
+  const [, , , , , last] = drama.episodes;
+  assert.ok(last);
+  const set = (
+    /** @type {string} */ table,
+    /** @type {string} */ id,
+    /** @type {string} */ state,
+  ) => asActor(creator.id, `update app.${table} set state = $2 where id = $1`, [id, state]);
+  await set("episodes", last.id, "hidden");
+  await set("dramas", drama.id, "hidden");
+  await set("dramas", drama.id, "published");
+  await set("episodes", last.id, "published");
+  const pair = [last.id, drama.episodes[0]?.id ?? ""];
+  for (const subject of [last.id, drama.id]) await happened(subject, 4, [10, 10 + 40 / 60]);
+  assert.deepEqual(await closedDays("episodes", pair), [[], []]);
+  await happened(drama.id, 4, [10.5, 11.5]);
+  assert.deepEqual(await closedDays("episodes", pair), [[4], [4]], "90 minutes, and 60");
 });

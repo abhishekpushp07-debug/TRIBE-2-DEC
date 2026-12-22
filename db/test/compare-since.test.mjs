@@ -180,3 +180,42 @@ test("VD-617.05 a 2-day-old drama beside one of 30 days over 7 days: marked, no 
   assert.equal(same.body.best.views, null);
   assert.ok(same.body.items[0].views > 0);
 });
+
+test("VD-617.03 an hour that fewer than ten people watched is left out, and the total does not give it away", async () => {
+  const [big, small] = [
+    await released(clockTime(33, "08:00")),
+    await released(clockTime(33, "09:00")),
+  ];
+  /** So many people in each of the first hours. @param {Out} drama @param {number[]} people */
+  const hours = (drama, people) =>
+    people.flatMap((n, hour) =>
+      Array.from({ length: n }, () =>
+        play({
+          episode: drama.episodes[0]?.id ?? "",
+          at: drama.at + (hour + 0.2) * HOUR,
+          seconds: 10,
+        }),
+      ).flat(),
+    );
+  await plant([...hours(big, [30, 12, 9, 0, 40, 10]), ...hours(small, [4, 7, 0, 25])]);
+  await count();
+  const { body } = await get(`compare?dramas=${big.id},${small.id}&first=24h`);
+  const views = body.items.map((/** @type {any} */ item) =>
+    item.line.slice(0, 7).map((/** @type {any} */ u) => u.views),
+  );
+  assert.deepEqual(views[0], [30, 12, null, 0, 40, null, 0], "the 9 alone would be 101 less 92");
+  assert.deepEqual(
+    views[1],
+    [null, null, 0, 25, 0, 0, 0],
+    "11 people together: nobody else needs to go",
+  );
+  assert.deepEqual(
+    body.items.map((/** @type {any} */ item) => [item.views, item.average]),
+    [
+      [101, null],
+      [36, null],
+    ],
+  );
+  for (const item of body.items)
+    for (const u of item.line) assert.equal(u.views === null, u.watched_ms === null);
+});

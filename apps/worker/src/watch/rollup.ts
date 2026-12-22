@@ -2,7 +2,7 @@
 // closed time for one of eight shards of viewers, in one transaction with its cursor, so several workers share a peak. What was
 // counted for a viewer is kept with the hashes of the records, so reading a span again, or a resend, adds nothing.
 import type { Pool, PoolClient } from "pg";
-import { AGES } from "./ages";
+import { AGES, MOMENTS } from "./ages";
 import { asWorker } from "./tx";
 
 /** Records and time of one step: arrived in [$2, $3), viewers of shard $1. A partition holds one India day of arrival. */
@@ -37,7 +37,7 @@ with raw as materialized (
   play as (
     select on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos, min(at) as came, max(start_ms) as start_ms, bool_or(late) as late, bool_or(outcome = 'failed') as failed,
       bool_or(outcome = 'finished') as finished, sum(watched_ms) as w, sum(played_ms) as y, max(to_ms) as far, sum(stall_ms) as stall, max(source) as source,
-      max(first) as first, max(share) as share, max(cover) as cover, max(region) as region, array_agg(h) as ids
+      max(first) as first, max(share) as share, max(cover) as cover, max(region) as region, array_agg(h) as ids,${MOMENTS}
     from fresh group by on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos),
   ranked as materialized (
     select *, failed and start_ms is null and w = 0 as never,
