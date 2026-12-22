@@ -543,6 +543,11 @@ export interface GetPublicChannelDramaCoverPlay {
   file: string;
   query: string;
   expires_at: string;
+  spare: GetPublicChannelDramaCoverPlaySpare | null;
+}
+export interface GetPublicChannelDramaCoverPlaySpare {
+  base: string;
+  query: string;
 }
 export interface GetPublicDramaAnswer {
   id: string;
@@ -567,6 +572,8 @@ export interface GetPublicDramaAnswer {
   /** The highest episode number that went out */
   total: number;
   released: number;
+  /** The free numbers that were out and are away now; no later episode is free instead */
+  missing: number[];
   /** What comes next, without a call: "released" holds runs of numbers that are out, [from, to]; a number between two runs is away. "seasons" holds [season, its first number]. "next_at" is the time of the next release, if one is set. */
   order: GetPublicDramaOrder;
   episodes: GetPublicDramaEpisode[];
@@ -606,6 +613,8 @@ export interface OpenShareCodeAnswer {
   channel: GetPublicDramaChannel;
   cover: GetPublicChannelDramaCover | null;
   episode: OpenShareCodeEpisode | null;
+  /** True: it plays only after the age step */
+  age_step: boolean;
 }
 export interface OpenShareCodeEpisode {
   id: string;
@@ -703,18 +712,7 @@ export interface ListNextEpisodesEpisode {
   duration_ms: number | null;
   free: boolean;
   poster: string | null;
-  play?: ListNextEpisodesEpisodePlay | null;
-}
-export interface ListNextEpisodesEpisodePlay {
-  base: string;
-  file: string;
-  query: string;
-  expires_at: string;
-  spare: ListNextEpisodesEpisodePlaySpare | null;
-}
-export interface ListNextEpisodesEpisodePlaySpare {
-  base: string;
-  query: string;
+  play?: GetPublicChannelDramaCoverPlay | null;
 }
 export interface CreateViewerTicketBody {
   age_confirmed?: boolean;
@@ -724,10 +722,17 @@ export interface CreateViewerTicketAnswer {
   kind: CreateViewerTicketKind;
   paused: boolean;
   age_confirmed: boolean;
+  /** Only after the age step. The free episodes of a UA16 drama lie at the edge under "dramas/{id}/{after}" of this base, with the query behind the "?" (openGrownEpisodes). It outlives the ticket by a day. Null: ask for a pass of the drama instead */
+  age_pass: CreateViewerTicketAgePass | null;
   now: string;
   expires_at: string;
 }
 export type CreateViewerTicketKind = "guest" | "member" | (string & {});
+export interface CreateViewerTicketAgePass {
+  base: string;
+  query: string;
+  expires_at: string;
+}
 export interface MergeGuestHistoryAnswer {
   moved: number;
   state: MergeGuestHistoryState;
@@ -849,6 +854,8 @@ export interface GetFeedPageDrama {
   language: string;
   genres: string[];
   rating: string;
+  /** True: it plays only after the age step */
+  age_step: boolean;
   ai_made: boolean;
   completed: boolean;
   published_at: string;
@@ -1886,14 +1893,23 @@ export type ShowEpisodesEpisodeState = CreateDramaState;
 export type ShowEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
 export type GetPublicDramaCover = GetPublicChannelDramaCover;
 export type GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetPublicDramaTrailer = GetPublicChannelDramaCover;
 export type GetPublicDramaTrailerPlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaTrailerPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetPublicDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type ListPublicEpisodesEpisode = GetPublicDramaEpisode;
 export type ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type ListPublicEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
+export type OpenGrownEpisodesAnswer = ListPublicEpisodesAnswer;
+export type OpenGrownEpisodesEpisode = GetPublicDramaEpisode;
+export type OpenGrownEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type OpenGrownEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type OpenShareCodeChannel = GetPublicDramaChannel;
 export type OpenShareCodeCover = GetPublicChannelDramaCover;
 export type OpenShareCodeCoverPlay = GetPublicChannelDramaCoverPlay;
+export type OpenShareCodeCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetUploadAnswer = StartUploadUpload;
 export type GetUploadKind = StartUploadUploadKind;
 export type GetUploadJob = StartUploadUploadJob;
@@ -1904,15 +1920,21 @@ export type FinishUploadAnswer = StartUploadUpload;
 export type FinishUploadKind = StartUploadUploadKind;
 export type FinishUploadJob = StartUploadUploadJob;
 export type RenewPassPasse = CreatePassPasse;
+export type ListNextEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type ListNextEpisodesEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource;
 export type GetFeedPageLanguage = CreateDramaBodyLanguage;
 export type GetFeedPageGenre = CreateDramaBodyGenre;
 export type GetFeedPageDramaChannel = GetPublicDramaChannel;
 export type GetFeedPageDramaCover = GetPublicChannelDramaCover;
 export type GetFeedPageDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetFeedPageDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetFeedPageDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetFeedPageDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetContinueItemDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetContinueItemDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetContinueItemEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetContinueItemEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type PutDramaHideAnswer = ClearHidesAnswer;
 export type DeleteDramaHideAnswer = ClearHidesAnswer;
 export type PutChannelHideBody = PutDramaHideBody;
@@ -1926,14 +1948,18 @@ export type GetHomeShelfDrama = GetFeedPageDrama;
 export type GetHomeShelfDramaChannel = GetPublicDramaChannel;
 export type GetHomeShelfDramaCover = GetPublicChannelDramaCover;
 export type GetHomeShelfDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetHomeShelfDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetHomeShelfDramaEpisode = GetFeedPageDramaEpisode;
 export type GetHomeShelfDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetHomeShelfDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetRelatedDrama = GetFeedPageDrama;
 export type GetRelatedDramaChannel = GetPublicDramaChannel;
 export type GetRelatedDramaCover = GetPublicChannelDramaCover;
 export type GetRelatedDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetRelatedDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type GetRelatedDramaEpisode = GetFeedPageDramaEpisode;
 export type GetRelatedDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type GetRelatedDramaEpisodePlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SetPicksBodyPick = GetPicksPick;
 export type SetPicksAnswer = GetPicksAnswer;
 export type SetPicksPick = GetPicksPick;
@@ -1943,16 +1969,19 @@ export type SearchDramasUa16 = SearchDramasComplete;
 export type SearchDramasExact = SearchDramasComplete;
 export type SearchDramasChannelDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasChannelDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasChannelDramaChannel = GetPublicDramaChannel;
 export type SearchDramasDrama = SearchDramasChannelDrama;
 export type SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther;
 export type SearchDramasDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasDramaChannel = GetPublicDramaChannel;
 export type SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama;
 export type SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther;
 export type SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type SearchDramasEmptyInsteadDramaCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel;
 export type GetDramaNamesTitle = SearchDramasChannelDramaTitleOther;
 export type SetDramaNamesBodyTitleLanguage = CreateDramaBodyLanguage;
@@ -1962,6 +1991,7 @@ export type SuggestWordsLanguage = CreateDramaBodyLanguage;
 export type GetTrendingWordsLanguage = CreateDramaBodyLanguage;
 export type GetTrendingWordsWordCover = GetPublicChannelDramaCover;
 export type GetTrendingWordsWordCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetTrendingWordsWordCoverPlaySpare = GetPublicChannelDramaCoverPlaySpare;
 export type KeepMySearchesBodyLanguage = CreateDramaBodyLanguage;
 export type KeepMySearchesAnswer = GetMySearchesAnswer;
 export type KeepMySearchesSearche = GetMySearchesSearche;
@@ -2182,6 +2212,9 @@ export function createClient(base: string, options: Options = {}) {
     /** The next 50 released episodes after a number */
     listPublicEpisodes: (input: { id: string; after?: number }, init?: Init) =>
       call<ListPublicEpisodesAnswer>(client, { method: "GET", path: `/api/v1/public/dramas/${part(input.id)}/episodes`, session: false, query: { "after": input.after } }, init),
+    /** The same with the addresses of a UA16 drama: asked at the edge under the age pass of the viewer ticket, never here */
+    openGrownEpisodes: (input: { id: string; after: string }, init?: Init) =>
+      call<ListPublicEpisodesAnswer>(client, { method: "GET", path: `/api/v1/grown/dramas/${part(input.id)}/${part(input.after)}`, session: false }, init),
     /** What a share code leads to, with a preview */
     openShareCode: (input: { code: string }, init?: Init) =>
       call<OpenShareCodeAnswer>(client, { method: "GET", path: `/api/v1/public/s/${part(input.code)}`, session: false }, init),
@@ -2209,10 +2242,10 @@ export function createClient(base: string, options: Options = {}) {
     /** The next five released episodes after a number; none when the drama is at its end */
     listNextEpisodes: (input: { id: string; after?: number }, init?: Init) =>
       call<ListNextEpisodesAnswer>(client, { method: "GET", path: `/api/v1/public/dramas/${part(input.id)}/next`, session: false, query: { "after": input.after } }, init),
-    /** A ticket for whoever watches: the account, the guest of the old ticket, or a new guest */
+    /** A ticket for whoever watches: the account, the guest of its ticket, or a new guest */
     createViewerTicket: (input: { viewerTicket?: string; body?: CreateViewerTicketBody } = {}, init?: Init) =>
       call<CreateViewerTicketAnswer>(client, { method: "POST", path: `/api/v1/viewer/ticket`, session: true, headers: { "X-Viewer-Ticket": input.viewerTicket }, body: input.body }, init),
-    /** Move the history of this phone's guest ticket to the signed-in account; may be repeated */
+    /** Move the history of this phone's guest to the signed-in account; may be repeated */
     mergeGuestHistory: (input: { viewerTicket: string }, init?: Init) =>
       call<MergeGuestHistoryAnswer>(client, { method: "POST", path: `/api/v1/viewer/merge`, session: true, headers: { "X-Viewer-Ticket": input.viewerTicket } }, init),
     /** Up to 20 watch records, signals and the cards shown; 200 means stored. stop names episodes that were taken down */

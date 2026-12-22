@@ -593,6 +593,19 @@ class Api(private val calls: Calls) {
         json(ListPublicEpisodesAnswerForm),
     )
 
+    /** The same with the addresses of a UA16 drama: asked at the edge under the age pass of the viewer ticket, never here */
+    suspend fun openGrownEpisodes(
+        id: String,
+        after: String,
+    ): Answer<ListPublicEpisodesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/grown/dramas/${part(id)}/${part(after)}",
+            Signed.NEVER,
+        ),
+        json(ListPublicEpisodesAnswerForm),
+    )
+
     /** What a share code leads to, with a preview */
     suspend fun openShareCode(
         code: String,
@@ -716,7 +729,7 @@ class Api(private val calls: Calls) {
         json(ListNextEpisodesAnswerForm),
     )
 
-    /** A ticket for whoever watches: the account, the guest of the old ticket, or a new guest */
+    /** A ticket for whoever watches: the account, the guest of its ticket, or a new guest */
     suspend fun createViewerTicket(
         viewerTicket: String? = null,
         body: CreateViewerTicketBody? = null,
@@ -731,7 +744,7 @@ class Api(private val calls: Calls) {
         json(CreateViewerTicketAnswerForm),
     )
 
-    /** Move the history of this phone's guest ticket to the signed-in account; may be repeated */
+    /** Move the history of this phone's guest to the signed-in account; may be repeated */
     suspend fun mergeGuestHistory(
         viewerTicket: String,
     ): Answer<MergeGuestHistoryAnswer> = calls.ask(

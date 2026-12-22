@@ -6785,7 +6785,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -6801,6 +6802,25 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -6915,6 +6935,7 @@
                     "share",
                     "total",
                     "released",
+                    "missing",
                     "order",
                     "episodes",
                     "next"
@@ -7020,7 +7041,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7036,6 +7058,25 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              }
                             }
                           }
                         }
@@ -7064,7 +7105,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7080,6 +7122,25 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              }
                             }
                           }
                         }
@@ -7097,6 +7158,13 @@
                     },
                     "released": {
                       "type": "integer"
+                    },
+                    "missing": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "description": "The free numbers that were out and are away now; no later episode is free instead"
                     },
                     "order": {
                       "type": "object",
@@ -7204,7 +7272,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -7220,6 +7289,25 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                }
                               }
                             }
                           }
@@ -7383,7 +7471,8 @@
                               "base",
                               "file",
                               "query",
-                              "expires_at"
+                              "expires_at",
+                              "spare"
                             ],
                             "additionalProperties": false,
                             "properties": {
@@ -7399,6 +7488,25 @@
                               "expires_at": {
                                 "type": "string",
                                 "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                }
                               }
                             }
                           }
@@ -7419,6 +7527,213 @@
           },
           "400": {
             "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/grown/dramas/{id}/{after}": {
+      "get": {
+        "operationId": "openGrownEpisodes",
+        "summary": "The same with the addresses of a UA16 drama: asked at the edge under the age pass of the viewer ticket, never here",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The same with the addresses of a UA16 drama: asked at the edge under the age pass of the viewer ticket, never here",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "episodes",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "episodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "number",
+                          "season",
+                          "title",
+                          "duration_ms",
+                          "free",
+                          "share",
+                          "poster"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "integer"
+                          },
+                          "season": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "duration_ms": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "free": {
+                            "type": "boolean"
+                          },
+                          "share": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "synopsis": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "poster": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "A file of the package; null for a locked episode"
+                          },
+                          "play": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "base",
+                              "file",
+                              "query",
+                              "expires_at",
+                              "spare"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "base": {
+                                "type": "string"
+                              },
+                              "file": {
+                                "type": "string"
+                              },
+                              "query": {
+                                "type": "string"
+                              },
+                              "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "spare": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "query"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "description": "A free episode has the members synopsis and play; a locked one has neither"
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AGE_CHECK_REQUIRED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7496,7 +7811,8 @@
                     "title",
                     "channel",
                     "cover",
-                    "episode"
+                    "episode",
+                    "age_step"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -7549,7 +7865,8 @@
                             "base",
                             "file",
                             "query",
-                            "expires_at"
+                            "expires_at",
+                            "spare"
                           ],
                           "additionalProperties": false,
                           "properties": {
@@ -7565,6 +7882,25 @@
                             "expires_at": {
                               "type": "string",
                               "format": "date-time"
+                            },
+                            "spare": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "required": [
+                                "base",
+                                "query"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "base": {
+                                  "type": "string"
+                                },
+                                "query": {
+                                  "type": "string"
+                                }
+                              }
                             }
                           }
                         }
@@ -7596,6 +7932,10 @@
                           "type": "boolean"
                         }
                       }
+                    },
+                    "age_step": {
+                      "type": "boolean",
+                      "description": "True: it plays only after the age step"
                     }
                   }
                 }
@@ -9103,7 +9443,7 @@
     "/api/v1/viewer/ticket": {
       "post": {
         "operationId": "createViewerTicket",
-        "summary": "A ticket for whoever watches: the account, the guest of the old ticket, or a new guest",
+        "summary": "A ticket for whoever watches: the account, the guest of its ticket, or a new guest",
         "security": [
           {
             "session": []
@@ -9148,6 +9488,7 @@
                     "kind",
                     "paused",
                     "age_confirmed",
+                    "age_pass",
                     "now",
                     "expires_at"
                   ],
@@ -9168,6 +9509,31 @@
                     },
                     "age_confirmed": {
                       "type": "boolean"
+                    },
+                    "age_pass": {
+                      "required": [
+                        "base",
+                        "query",
+                        "expires_at"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "base": {
+                          "type": "string"
+                        },
+                        "query": {
+                          "type": "string"
+                        },
+                        "expires_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Only after the age step. The free episodes of a UA16 drama lie at the edge under \"dramas/{id}/{after}\" of this base,\nwith the query behind the \"?\" (openGrownEpisodes). It outlives the ticket by a day. Null: ask for a pass of the drama instead"
                     },
                     "now": {
                       "type": "string",
@@ -9228,7 +9594,7 @@
     "/api/v1/viewer/merge": {
       "post": {
         "operationId": "mergeGuestHistory",
-        "summary": "Move the history of this phone's guest ticket to the signed-in account; may be repeated",
+        "summary": "Move the history of this phone's guest to the signed-in account; may be repeated",
         "security": [
           {
             "session": []
@@ -10244,6 +10610,7 @@
                           "language",
                           "genres",
                           "rating",
+                          "age_step",
                           "ai_made",
                           "completed",
                           "published_at",
@@ -10270,6 +10637,10 @@
                           },
                           "rating": {
                             "type": "string"
+                          },
+                          "age_step": {
+                            "type": "boolean",
+                            "description": "True: it plays only after the age step"
                           },
                           "ai_made": {
                             "type": "boolean"
@@ -10321,7 +10692,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10337,6 +10709,25 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -10380,7 +10771,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10396,6 +10788,25 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -10667,7 +11078,8 @@
                                       "base",
                                       "file",
                                       "query",
-                                      "expires_at"
+                                      "expires_at",
+                                      "spare"
                                     ],
                                     "additionalProperties": false,
                                     "properties": {
@@ -10683,6 +11095,25 @@
                                       "expires_at": {
                                         "type": "string",
                                         "format": "date-time"
+                                      },
+                                      "spare": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "required": [
+                                          "base",
+                                          "query"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "base": {
+                                            "type": "string"
+                                          },
+                                          "query": {
+                                            "type": "string"
+                                          }
+                                        }
                                       }
                                     }
                                   }
@@ -10737,7 +11168,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -10753,6 +11185,25 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -11827,6 +12278,7 @@
                                 "language",
                                 "genres",
                                 "rating",
+                                "age_step",
                                 "ai_made",
                                 "completed",
                                 "published_at",
@@ -11853,6 +12305,10 @@
                                 },
                                 "rating": {
                                   "type": "string"
+                                },
+                                "age_step": {
+                                  "type": "boolean",
+                                  "description": "True: it plays only after the age step"
                                 },
                                 "ai_made": {
                                   "type": "boolean"
@@ -11904,7 +12360,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -11920,6 +12377,25 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          }
                                         }
                                       }
                                     }
@@ -11963,7 +12439,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -11979,6 +12456,25 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          }
                                         }
                                       }
                                     }
@@ -12091,6 +12587,7 @@
                           "language",
                           "genres",
                           "rating",
+                          "age_step",
                           "ai_made",
                           "completed",
                           "published_at",
@@ -12117,6 +12614,10 @@
                           },
                           "rating": {
                             "type": "string"
+                          },
+                          "age_step": {
+                            "type": "boolean",
+                            "description": "True: it plays only after the age step"
                           },
                           "ai_made": {
                             "type": "boolean"
@@ -12168,7 +12669,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -12184,6 +12686,25 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -12227,7 +12748,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -12243,6 +12765,25 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -12938,7 +13479,8 @@
                                         "base",
                                         "file",
                                         "query",
-                                        "expires_at"
+                                        "expires_at",
+                                        "spare"
                                       ],
                                       "additionalProperties": false,
                                       "properties": {
@@ -12954,6 +13496,25 @@
                                         "expires_at": {
                                           "type": "string",
                                           "format": "date-time"
+                                        },
+                                        "spare": {
+                                          "type": [
+                                            "object",
+                                            "null"
+                                          ],
+                                          "required": [
+                                            "base",
+                                            "query"
+                                          ],
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "base": {
+                                              "type": "string"
+                                            },
+                                            "query": {
+                                              "type": "string"
+                                            }
+                                          }
                                         }
                                       }
                                     }
@@ -13079,7 +13640,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -13095,6 +13657,25 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    }
                                   }
                                 }
                               }
@@ -13280,7 +13861,8 @@
                                           "base",
                                           "file",
                                           "query",
-                                          "expires_at"
+                                          "expires_at",
+                                          "spare"
                                         ],
                                         "additionalProperties": false,
                                         "properties": {
@@ -13296,6 +13878,25 @@
                                           "expires_at": {
                                             "type": "string",
                                             "format": "date-time"
+                                          },
+                                          "spare": {
+                                            "type": [
+                                              "object",
+                                              "null"
+                                            ],
+                                            "required": [
+                                              "base",
+                                              "query"
+                                            ],
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "base": {
+                                                "type": "string"
+                                              },
+                                              "query": {
+                                                "type": "string"
+                                              }
+                                            }
                                           }
                                         }
                                       }
@@ -13966,7 +14567,8 @@
                                   "base",
                                   "file",
                                   "query",
-                                  "expires_at"
+                                  "expires_at",
+                                  "spare"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -13982,6 +14584,25 @@
                                   "expires_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "spare": {
+                                    "type": [
+                                      "object",
+                                      "null"
+                                    ],
+                                    "required": [
+                                      "base",
+                                      "query"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "base": {
+                                        "type": "string"
+                                      },
+                                      "query": {
+                                        "type": "string"
+                                      }
+                                    }
                                   }
                                 }
                               }
