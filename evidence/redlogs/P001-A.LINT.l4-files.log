@@ -1,0 +1,27 @@
+✖ once BASE has .githooks/, a file added under a listed folder fails with D-170's and D-195's fix text; a rename passes (24707.040635ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24873.674767
+
+✖ failing tests:
+
+test at scripts/test/lint/skip.test.mjs:196:1
+✖ once BASE has .githooks/, a file added under a listed folder fails with D-170's and D-195's fix text; a rename passes (24707.040635ms)
+  AssertionError [ERR_ASSERTION]: a new file escaped lint under a listed folder
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/skip.test.mjs:211:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

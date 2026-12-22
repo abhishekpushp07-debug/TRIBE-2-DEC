@@ -21,8 +21,8 @@ import {
   ruff,
   run,
   scratch,
-  tempRepo,
 } from "./lint-run.mjs";
+import { tempRepo } from "./gate-run.mjs";
 
 const wide = () => planted("probes/inline/p1.ts"); // a line prettier breaks at width 100
 const widePy = () => planted("probes/inline/f1.py"); // the same for ruff format

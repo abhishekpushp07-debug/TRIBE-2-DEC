@@ -1,0 +1,57 @@
+{
+ "id": "P001-A.LINT.mut-1a-scope-list",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^a failing file|^a skip\\.txt|^when git",
+  "scripts/test/lint/scope.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/mypy.ini",
+  "scripts/lint/tsconfig.json"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "own-list-built-twice",
+   "file": "lint.mk",
+   "find": "--suppressions-location .lint/no-suppressions.json $(OWN_TS_JS) || rc=1;",
+   "replace": "--suppressions-location .lint/no-suppressions.json $$(git ls-files -- '*.ts' '*.mjs') || rc=1;",
+   "covers": "R3 (M4): ESLint builds its own file list, so skip.txt and the planted folder do not count"
+  },
+  {
+   "id": "skip-line-as-regex",
+   "file": "lint.mk",
+   "find": "if ($$0 == p ||",
+   "replace": "if ($$0 ~ p ||",
+   "covers": "R4: a skip.txt line is read as a pattern, so a glob or a folder line hides a whole folder"
+  },
+  {
+   "id": "skip-line-as-prefix",
+   "file": "lint.mk",
+   "find": "(p ~ /\\/$$/ && index($$0, p) == 1)",
+   "replace": "index($$0, p) == 1",
+   "covers": "R4: any skip.txt line is a prefix, so a folder named without its slash hides the folder"
+  },
+  {
+   "id": "skip-folder-unanchored",
+   "file": "lint.mk",
+   "find": "index($$0, p) == 1)",
+   "replace": "index($$0, p) > 0)",
+   "covers": "R4: a folder line hides the same folder name deeper down"
+  },
+  {
+   "id": "ls-files-failure-ignored",
+   "file": "lint.mk",
+   "find": "$(if $(filter 0,$(.SHELLSTATUS)),,",
+   "replace": "$(if ok,,",
+   "covers": "T009 L8C-1, R3: a failing git ls-files empties the own list and make lint passes"
+  }
+ ]
+}

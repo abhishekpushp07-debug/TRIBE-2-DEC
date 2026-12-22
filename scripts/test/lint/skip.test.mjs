@@ -11,7 +11,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { ROOT, complex, git, makeLint, need, plant, run, tempRepo } from "./lint-run.mjs";
+import { ROOT, complex, git, makeLint, need, plant, run } from "./lint-run.mjs";
+import { tempRepo } from "./gate-run.mjs";
 
 const CLEAN = "export const x = 1;\n";
 const TEST =
@@ -44,6 +45,8 @@ test("skip.sh writes a folder line for a folder outside the four and plan/, and 
   assert.match(list, /^packages\/zz\/package\.json P001-A\.Z$/m);
   assert.match(list, /^plan\/tools\/x\.py P001-A\.Z$/m);
   assert.doesNotMatch(list, /^plan\/?$/m);
+  plant(dir, { "plan/02-decision-register.md": "D-200: initial list\n" });
+  git(dir, "add", "plan/02-decision-register.md");
   git(dir, "commit", "-q", "-am", "P001-A.LINT: the list");
   const lint = makeLint(dir, base);
   assert.equal(lint.code, 0, `the list did not make the tree pass:\n${lint.out.slice(0, 3000)}`);
@@ -116,6 +119,8 @@ test('an own package.json without "type": "module", or with "commonjs", fails an
     "scripts/lint/skip.txt":
       "packages/zz/package.json P001-A.Z\npackages/cj/package.json P001-A.Z\n",
   });
+  plant(dir, { "plan/02-decision-register.md": "D-200: initial list\n" });
+  git(dir, "add", "plan/02-decision-register.md");
   git(dir, "commit", "-q", "-am", "P001-A.Z: its line");
   const listed = makeLint(dir, base);
   assert.equal(listed.code, 0, listed.out.slice(0, 3000));
@@ -136,6 +141,8 @@ test("an own .mts, .cts, .cjs, .tsx, .jsx or .pyi fails as a type choice 6 does 
   );
   assert.deepEqual(unnamed, [], r.out.slice(0, 3000));
   plant(dir, { "scripts/lint/skip.txt": files.map((f) => `${f} P001-A.Z\n`).join("") });
+  plant(dir, { "plan/02-decision-register.md": "D-200: initial list\n" });
+  git(dir, "add", "plan/02-decision-register.md");
   git(dir, "commit", "-q", "-am", "P001-A.Z: their lines");
   const listed = makeLint(dir, base);
   assert.equal(listed.code, 0, listed.out.slice(0, 3000));
@@ -170,4 +177,49 @@ test("a shebang file of a type no linter reads fails with its whole fix and the 
   const named = Object.keys(fits).filter((f) => r.out.includes(`${f}: a shebang`));
   assert.deepEqual({ unnamed, named }, { unnamed: [], named: [] }, r.out.slice(0, 3000));
   assert.match(r.out, /scripts\/zz\/hook:2: an inline exception/, r.out.slice(0, 3000));
+});
+
+const skipPath = "scripts/lint/skip.txt";
+const original = "scripts/lint/\nevidence/\n";
+const listed = { ".githooks/pre-commit": "#!/bin/sh\nexit 0\n", [skipPath]: original + "docs/\n" };
+
+test("once BASE has .githooks/, a line added to skip.txt fails and a removed line passes", (t) => {
+  const { dir, base } = tempRepo(t, listed);
+  plant(dir, { [skipPath]: original + "scripts/bad.ts P001-A.Z\n" });
+  git(dir, "add", skipPath);
+  const added = makeLint(dir, base);
+  assert.notEqual(added.code, 0, "one new line replaced a deleted one");
+  assert.ok(
+    added.out.includes(
+      "scripts/lint/skip.txt gained a line (D-200). Fix: remove the new line and lint the file.",
+    ),
+    added.out,
+  );
+  plant(dir, { [skipPath]: original });
+  git(dir, "add", skipPath);
+  const removed = makeLint(dir, base);
+  assert.equal(removed.code, 0, removed.out);
+});
+
+test("once BASE has .githooks/, a file added under a listed folder fails with D-170's and D-195's fix text; a rename passes", (t) => {
+  const { dir, base } = tempRepo(t, { ...listed, "evidence/old.ts": CLEAN });
+  git(dir, "mv", "evidence/old.ts", "evidence/renamed.ts");
+  plant(dir, { "evidence/report.md": "result\n" });
+  git(dir, "add", "evidence");
+  const renamed = makeLint(dir, base);
+  assert.equal(renamed.code, 0, renamed.out);
+  const files = {
+    "evidence/new.ts": "export const y = 2;\n",
+    "evidence/shell": "#!/bin/bash\necho ok\n",
+    "docs/package.json": NO_TYPE,
+  };
+  plant(dir, files);
+  git(dir, "add", "evidence", "docs");
+  const added = makeLint(dir, base);
+  assert.notEqual(added.code, 0, "a new file escaped lint under a listed folder");
+  for (const path of Object.keys(files)) {
+    const fix =
+      "new code under a listed folder (D-170, D-195). Fix: commit the outputs, then delete the one-off tool or move it to scripts/ for a second real user.";
+    assert.ok(added.out.includes(`${path}: ${fix}`), added.out);
+  }
 });

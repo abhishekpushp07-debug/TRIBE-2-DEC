@@ -1,0 +1,50 @@
+{
+ "id": "P001-A.LINT.mut-1a-escapes-clones",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^the temporary tree|^jscpd through",
+  "scripts/test/lint/escapes.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/eslint.config.mjs",
+  "scripts/lint/ruff.toml"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "jscpd-no-config",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json",
+   "replace": "$(BIN)/jscpd",
+   "covers": "T009 L8C-8, R2: jscpd runs on its defaults (exit code 0 on a clone)"
+  },
+  {
+   "id": "jscpd-loses-ts-js",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
+   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_PY) $(OWN_SH)",
+   "covers": "T010 L10E-6 (plant A): jscpd reads no own TS or JS through make lint"
+  },
+  {
+   "id": "jscpd-loses-sh",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
+   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY)",
+   "covers": "T010 L10C-2: jscpd reads no own shell through make lint"
+  },
+  {
+   "id": "jscpd-py-only",
+   "file": "lint.mk",
+   "find": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH)",
+   "replace": "$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_PY)",
+   "covers": "T010 L10C-2 (plant P2): jscpd reads only the own Python through make lint"
+  }
+ ]
+}

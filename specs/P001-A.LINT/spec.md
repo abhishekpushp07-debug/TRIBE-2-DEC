@@ -221,8 +221,9 @@ planted set is restored from 1395554 (K17), not rewritten.
 
 ## Planted defects
 
-Lists per sub-version in `specs/P001-A.LINT/defects/`: for 1a, one per test file that catches each defect (rule 20, T010),
-`1a-numbers.json`, `1a-escapes.json`, `1a-scope.json` and `1a-skip.json`, each run alone with only its file; then `1b.json` and `1c.json`. Each is written
+Lists per sub-version in `specs/P001-A.LINT/defects/` follow the test file that catches each defect (Rule 20, T010).
+For the 1b refresh, D-200 keeps `1a-numbers.json` intact and divides `1a-escapes*.json`, `1a-scope*.json` and
+`1a-skip*.json` by test name as mapped in the plan. The 1b and 1c defects use `1b.json` and `1c.json`. Each list is written
 at that sub-version's final code and run once with `node scripts/mutate.mjs` into `evidence/<its id>/`
 (`evidence/P001-A.LINT.mut-1a-numbers/` and so on) in the same commit series, never committed before its run (K4, "never
 run"). Every defect must be caught (0 survivors); one no test can catch is named in the

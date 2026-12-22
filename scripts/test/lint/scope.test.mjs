@@ -19,17 +19,8 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import {
-  PLANTED,
-  ROOT,
-  complex,
-  git,
-  makeLint,
-  plant,
-  run,
-  scratch,
-  tempRepo,
-} from "./lint-run.mjs";
+import { PLANTED, ROOT, complex, git, makeLint, plant, run, scratch } from "./lint-run.mjs";
+import { tempRepo } from "./gate-run.mjs";
 
 const BAD = "scripts/zz/bad.ts";
 const CLEAN_PY = '"""A clean module."""\n\nANSWER = 42\n';
@@ -93,7 +84,14 @@ test("with tsc removed from node_modules/.bin, make lint exits non-zero", (t) =>
   for (const e of readdirSync(join(real, ".bin")))
     if (!/^tsc|^tsserver/.test(e)) symlinkSync(join(real, ".bin", e), join(modules, ".bin", e));
   const r = makeLint(dir, base);
+  assert.ok(r.out.includes("make lint-tools"), r.out);
   assert.notEqual(r.code, 0, `make lint passed without tsc:\n${r.out.slice(0, 3000)}`);
+  // If tsc disappears between preflight and the type check, the command itself must still fail.
+  symlinkSync(join(real, ".bin/tsc"), join(modules, ".bin/tsc"));
+  plant(dir, { "scripts/lint/budget.sh": "#!/bin/bash\nunlink node_modules/.bin/tsc\n" });
+  const lost = makeLint(dir, base);
+  assert.notEqual(lost.code, 0, lost.out);
+  assert.match(lost.out, /node_modules\/\.bin\/tsc: No such file or directory/);
 });
 
 test("a type error in a file a hand-kept include would miss fails, with tsc's own output", (t) => {
@@ -214,6 +212,7 @@ test("no OWN, OWN_TS_JS, OWN_PY, OWN_SH or SHELL on the command line, and no OWN
     "OWN_PY=": [set("OWN_PY="), ruffs],
     "OWN_SH=": [set("OWN_SH="), sc],
     "SHELL=/bin/true": [set("SHELL=/bin/true"), ts],
+    ".SHELLFLAGS=-c true": [set(".SHELLFLAGS=-c true"), ts],
     "MAKEFLAGS=OWN=": [
       run("make", make, { cwd: dir, env: { ...process.env, MAKEFLAGS: "OWN=" } }),
       ts,

@@ -1,0 +1,55 @@
+{
+ "id": "P001-A.LINT.mut-1a-skip-types",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^an own \\.mts|^an own package\\.json",
+  "scripts/test/lint/skip.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/skip.sh"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "banned-type-passes",
+   "file": "lint.mk",
+   "find": "for f in $(OWN_BANNED); do rc=1;",
+   "replace": "for f in $(OWN_BANNED); do",
+   "covers": "T009 L8E-7, choice 6: a file type choice 6 does not allow is named but passes"
+  },
+  {
+   "id": "banned-mts-allowed",
+   "file": "lint.mk",
+   "find": "$(filter %.mts %.cts",
+   "replace": "$(filter %.cts",
+   "covers": "T009 L8E-1, choice 6: an own .mts goes to the shell tools instead of failing as a type choice 6 forbids"
+  },
+  {
+   "id": "package-type-unchecked",
+   "file": "lint.mk",
+   "find": "for f in $(OWN_PKG); do",
+   "replace": "for f in ; do",
+   "covers": "T009 L8E-1: an own package.json without \"type\": \"module\" is not checked"
+  },
+  {
+   "id": "package-type-passes",
+   "file": "lint.mk",
+   "find": "\"$$f\" || { rc=1; echo \"$$f: no",
+   "replace": "\"$$f\" || { echo \"$$f: no",
+   "covers": "T009 L8E-1: an own package.json without \"type\": \"module\" is named but passes"
+  },
+  {
+   "id": "package-type-commonjs-passes",
+   "file": "lint.mk",
+   "find": ".get(\"type\") != \"module\")",
+   "replace": ".get(\"type\") is None)",
+   "covers": "T010 L10C-5 (plant P1): an own package.json with \"type\": \"commonjs\" passes"
+  }
+ ]
+}

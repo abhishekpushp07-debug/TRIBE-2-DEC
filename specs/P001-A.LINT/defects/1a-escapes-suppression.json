@@ -1,0 +1,43 @@
+{
+ "id": "P001-A.LINT.mut-1a-escapes-suppression",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^the temporary tree|^an eslint-suppressions|^ruff's",
+  "scripts/test/lint/escapes.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/eslint.config.mjs",
+  "scripts/lint/ruff.toml"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "suppressions-file-honoured",
+   "file": "lint.mk",
+   "find": " --suppressions-location .lint/no-suppressions.json",
+   "replace": "",
+   "covers": "K18, R2: ESLint reads an eslint-suppressions.json"
+  },
+  {
+   "id": "suppressions-file-passes",
+   "file": "lint.mk",
+   "find": "for f in $$(git ls-files '*eslint-suppressions.json'); do rc=1;",
+   "replace": "for f in $$(git ls-files '*eslint-suppressions.json'); do",
+   "covers": "K18, R2: a tracked eslint-suppressions.json is named but does not fail"
+  },
+  {
+   "id": "ruff-no-ignore-noqa",
+   "file": "lint.mk",
+   "find": " --ignore-noqa",
+   "replace": "",
+   "covers": "T009 L8C-12, L8E-12: ruff honours a noqa the marker grep missed"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "id": "P001-A.LINT.mut-1a-skip-generator",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^the root package\\.json|^skip\\.sh writes",
+  "scripts/test/lint/skip.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/skip.sh"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "skip-plan-folder-line",
+   "file": "scripts/lint/skip.sh",
+   "find": "grep -v -E '^(scripts|apps|packages|db|plan)/'",
+   "replace": "grep -v -E '^(scripts|apps|packages|db)/'",
+   "covers": "T009 L8C-21: skip.sh writes a plan/ folder line, hiding plan/'s files"
+  },
+  {
+   "id": "skip-package-json-unlisted",
+   "file": "scripts/lint/skip.sh",
+   "find": "|(^|/)package\\.json$'",
+   "replace": "'",
+   "covers": "T009 L8E-1, R4: skip.sh writes no line for a failing package.json"
+  }
+ ]
+}

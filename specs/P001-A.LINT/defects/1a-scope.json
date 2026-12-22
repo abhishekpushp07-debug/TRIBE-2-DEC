@@ -5,10 +5,16 @@
   "--test",
   "--test-concurrency=1",
   "--test-reporter=spec",
+  "--test-name-pattern=^a fake tool|^a make older",
   "scripts/test/lint/scope.test.mjs"
  ],
  "binds": [
-  "scripts/test/lint/lint-run.mjs"
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/mypy.ini",
+  "scripts/lint/tsconfig.json"
  ],
  "timeout_s": 600,
  "defects": [
@@ -34,97 +40,6 @@
    "covers": "R3: ShellCheck runs from PATH, not the venv"
   },
   {
-   "id": "tsc-skipped-when-missing",
-   "file": "lint.mk",
-   "find": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1;",
-   "replace": "if [[ -x $(BIN)/tsc ]]; then $(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1; fi;",
-   "covers": "K18, R3: the tsc step passes when tsc cannot run"
-  },
-  {
-   "id": "tsc-status-ignored",
-   "file": "lint.mk",
-   "find": "--pretty false || rc=1;",
-   "replace": "--pretty false || true;",
-   "covers": "R3: tsc's exit status does not decide"
-  },
-  {
-   "id": "tsc-output-filtered",
-   "file": "lint.mk",
-   "find": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false ||",
-   "replace": "$(BIN)/tsc -p .lint/tsconfig.json --pretty false | grep -v -E '^node_modules/' ||",
-   "covers": "R3: tsc's output is filtered, and the filter's status decides"
-  },
-  {
-   "id": "tsc-hand-kept-include",
-   "file": "lint.mk",
-   "find": "\"files\":['; printf '\"../%s\",' $(OWN_TS_JS) | sed 's/,$$//'; \\",
-   "replace": "\"include\":[\"../scripts/**/*\"'; \\",
-   "covers": "R3: the tsc project has a hand-kept include instead of the own list"
-  },
-  {
-   "id": "own-list-built-twice",
-   "file": "lint.mk",
-   "find": "--suppressions-location .lint/no-suppressions.json $(OWN_TS_JS) || rc=1;",
-   "replace": "--suppressions-location .lint/no-suppressions.json $$(git ls-files -- '*.ts' '*.mjs') || rc=1;",
-   "covers": "R3 (M4): ESLint builds its own file list, so skip.txt and the planted folder do not count"
-  },
-  {
-   "id": "skip-line-as-regex",
-   "file": "lint.mk",
-   "find": "if ($$0 == p ||",
-   "replace": "if ($$0 ~ p ||",
-   "covers": "R4: a skip.txt line is read as a pattern, so a glob or a folder line hides a whole folder"
-  },
-  {
-   "id": "skip-line-as-prefix",
-   "file": "lint.mk",
-   "find": "(p ~ /\\/$$/ && index($$0, p) == 1)",
-   "replace": "index($$0, p) == 1",
-   "covers": "R4: any skip.txt line is a prefix, so a folder named without its slash hides the folder"
-  },
-  {
-   "id": "skip-folder-unanchored",
-   "file": "lint.mk",
-   "find": "index($$0, p) == 1)",
-   "replace": "index($$0, p) > 0)",
-   "covers": "R4: a folder line hides the same folder name deeper down"
-  },
-  {
-   "id": "ls-files-failure-ignored",
-   "file": "lint.mk",
-   "find": "$(if $(filter 0,$(.SHELLSTATUS)),,",
-   "replace": "$(if ok,,",
-   "covers": "T009 L8C-1, R3: a failing git ls-files empties the own list and make lint passes"
-  },
-  {
-   "id": "own-list-overridable",
-   "file": "lint.mk",
-   "find": "override OWN := ",
-   "replace": "OWN := ",
-   "covers": "T009 L8E-21: make lint OWN= (or MAKEFLAGS=OWN=) empties the own list"
-  },
-  {
-   "id": "shell-shebang-not-listed",
-   "file": "lint.mk",
-   "find": "(/\\.(sh|bash)$$/ || !/\\.[^\\/]*$$/)",
-   "replace": "/\\.(sh|bash)$$/",
-   "covers": "T009 L8E-7: an own file with no extension and a sh or bash shebang is not linted"
-  },
-  {
-   "id": "bash-not-listed",
-   "file": "lint.mk",
-   "find": "|sh|bash)$$",
-   "replace": "|sh)$$",
-   "covers": "T009 L8E-7: an own .bash file is not linted"
-  },
-  {
-   "id": "shellcheck-step-dropped",
-   "file": "lint.mk",
-   "find": "\t  $(VENV)/shellcheck --rcfile $(L)/shellcheckrc -f gcc $(OWN_SH) || rc=1; \\\n",
-   "replace": "",
-   "covers": "T009 L8C-7, R1: the ShellCheck step is gone"
-  },
-  {
    "id": "ruff-from-path",
    "file": "lint.mk",
    "find": "$(VENV)/ruff check",
@@ -139,95 +54,11 @@
    "covers": "T009 L8C-6, R3: mypy runs from PATH"
   },
   {
-   "id": "mjs-not-linted",
-   "file": "lint.mk",
-   "find": "$(filter %.ts %.js %.mjs,$(OWN))",
-   "replace": "$(filter %.ts %.js,$(OWN))",
-   "covers": "T009 L8C-10, R3: own .mjs files leave the ESLint, tsc and prettier list"
-  },
-  {
-   "id": "shell-width-skips-bash",
-   "file": "scripts/lint/budget.sh",
-   "find": "*.sh | *.bash | \"${name%%.*}\")",
-   "replace": "*.sh)",
-   "covers": "T009 L8E-7, choice 3: an own .bash or shebang shell file escapes the width"
-  },
-  {
-   "id": "mypy-not-strict",
-   "file": "scripts/lint/mypy.ini",
-   "find": "strict = True",
-   "replace": "strict = False",
-   "covers": "T009 L8C-5, L8E-11, R1: mypy is not strict"
-  },
-  {
-   "id": "tsc-no-checkjs",
-   "file": "scripts/lint/tsconfig.json",
-   "find": "\"checkJs\": true",
-   "replace": "\"checkJs\": false",
-   "covers": "T009 L8C-11, L8E-13, R3: tsc stops checking own JS"
-  },
-  {
-   "id": "tsc-no-experimental-decorators",
-   "file": "scripts/lint/tsconfig.json",
-   "find": "    \"experimentalDecorators\": true,\n",
-   "replace": "",
-   "covers": "P002-A.E Q1, R3: tsc loses experimentalDecorators, so a legacy method or parameter decorator fails (TS1241, TS1206)"
-  },
-  {
-   "id": "shell-shebang-flags-dropped",
-   "file": "lint.mk",
-   "find": "(ba)?sh([ \\t]|$$)/ &&",
-   "replace": "(ba)?sh$$/ &&",
-   "covers": "T010 L10C-3, L10E-7 (plants P4, F): a sh or bash shebang with flags leaves the script unlinted"
-  },
-  {
-   "id": "bash-shebang-not-listed",
-   "file": "lint.mk",
-   "find": "/\\.(sh|bash)$$/ ||",
-   "replace": "/\\.sh$$/ ||",
-   "covers": "T009 L8E-7, T010: an own .bash file with a bash shebang is not linted as shell"
-  },
-  {
-   "id": "shebang-crlf-unread",
-   "file": "lint.mk",
-   "find": "sub(/\\r$$/, \"\", bang)",
-   "replace": "sub(/^$$/, \"\", bang)",
-   "covers": "T010 L10C-6: a CRLF shebang leaves the script unlinted"
-  },
-  {
-   "id": "own-py-overridable",
-   "file": "lint.mk",
-   "find": "override OWN_PY :=",
-   "replace": "OWN_PY :=",
-   "covers": "T010 L10E-11 (plant D): make lint OWN_PY= empties the Python list"
-  },
-  {
-   "id": "own-sh-overridable",
-   "file": "lint.mk",
-   "find": "override OWN_SH :=",
-   "replace": "OWN_SH :=",
-   "covers": "T010 L10E-11: make lint OWN_SH= empties the shell list"
-  },
-  {
-   "id": "shell-overridable",
-   "file": "lint.mk",
-   "find": "override SHELL :=",
-   "replace": "SHELL :=",
-   "covers": "T010 L10E-11: make lint SHELL=/bin/true passes a failing tree"
-  },
-  {
    "id": "make-version-unchecked",
    "file": "lint.mk",
    "find": "$(filter 1.% 2.% 3.% 4.0",
    "replace": "$(filter 1.% 2.% 4.0",
    "covers": "T010 L10C-7: make 3.81 runs on and stops with the wrong cause"
-  },
-  {
-   "id": "mypy-any-explicit-allowed",
-   "file": "scripts/lint/mypy.ini",
-   "find": "disallow_any_explicit = True",
-   "replace": "disallow_any_explicit = False",
-   "covers": "T010 L10E-5: hop: Any = raw; out: int = hop passes mypy"
   },
   {
    "id": "make-41-unchecked",
@@ -242,13 +73,6 @@
    "find": "4.1 4.1.%,$(MAKE_VERSION)",
    "replace": "4.1 4.1.% 4.2,$(MAKE_VERSION)",
    "covers": "T010 round 3 L11-4, pass side: make 4.2 stops at the guard"
-  },
-  {
-   "id": "shebang-dotted-folder",
-   "file": "lint.mk",
-   "find": "!/\\.[^\\/]*$$/",
-   "replace": "!/\\./",
-   "covers": "T010 round 3 L11-4 (plant P8): an sh script under a dotted folder (.githooks/pre-commit) counts as having an extension and fails as a shebang mismatch"
   }
  ]
 }

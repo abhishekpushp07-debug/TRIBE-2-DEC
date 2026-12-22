@@ -1,0 +1,145 @@
+{
+ "id": "P001-A.LINT.mut-1b",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-concurrency=2",
+  "--test-name-pattern=^L5:|^once BASE",
+  "scripts/test/lint/gate.test.mjs",
+  "scripts/test/lint/skip.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs"
+ ],
+ "timeout_s": 300,
+ "defects": [
+  {
+   "id": "pre-commit-passes",
+   "file": ".githooks/pre-commit",
+   "find": "exec make -s lint",
+   "replace": "exit 0",
+   "covers": "R5: a failing change can be committed by pre-commit"
+  },
+  {
+   "id": "pre-merge-commit-passes",
+   "file": ".githooks/pre-merge-commit",
+   "find": "exec make -s lint",
+   "replace": "exit 0",
+   "covers": "R5: a failing change can be committed by pre-merge-commit"
+  },
+  {
+   "id": "no-hook-config",
+   "file": "lint.mk",
+   "find": "@git config core.hooksPath .githooks",
+   "replace": "@true",
+   "covers": "R5: lint-tools does not install the hooks"
+  },
+  {
+   "id": "keep-node-link",
+   "file": "lint.mk",
+   "find": "then rm node_modules;",
+   "replace": "then true;",
+   "covers": "R5: npm ci is called on the linked target"
+  },
+  {
+   "id": "ignore-installed-package",
+   "file": "lint.mk",
+   "find": " || require(\"./\" + path + \"/package.json\").version !== pins[p]",
+   "replace": "",
+   "covers": "R5: an unpinned installation passes with matching lock stamps"
+  },
+  {
+   "id": "ignore-pip-stamp",
+   "file": "lint.mk",
+   "find": "cmp -s <(sha256sum $(L)/requirements.txt) .lint/pip.stamp",
+   "replace": "true",
+   "covers": "R5: stale venv stamp does not require setup"
+  },
+  {
+   "id": "untied-makefile",
+   "file": "lint.mk",
+   "find": "paths = (\"lint.mk\",",
+   "replace": "paths = (\"other.mk\",",
+   "covers": "R5: lint.mk no longer requires a register entry"
+  },
+  {
+   "id": "untied-package",
+   "file": "lint.mk",
+   "find": "if pins or any",
+   "replace": "if any",
+   "covers": "R5: a lint package change passes without a register entry"
+  },
+  {
+   "id": "all-packages-tied",
+   "file": "lint.mk",
+   "find": "if pins or any",
+   "replace": "if pkg or any",
+   "covers": "R5: a dependency unrelated to lint requires a register entry"
+  },
+  {
+   "id": "workflow-switch",
+   "file": "lint.mk",
+   "find": "continue-on-[e]rror|",
+   "replace": "",
+   "covers": "R5: a workflow ignores lint failures"
+  },
+  {
+   "id": "later-inline-enabled",
+   "file": "lint.mk",
+   "find": "noInlineConfig\\s*:\\s*false|",
+   "replace": "",
+   "covers": "R5: a later layer permits inline config"
+  },
+  {
+   "id": "index-not-checked",
+   "file": "lint.mk",
+   "find": "staged & unstaged",
+   "replace": "staged - staged",
+   "covers": "R5: the working copy can hide staged errors"
+  },
+  {
+   "id": "skip-can-grow",
+   "file": "lint.mk",
+   "find": "if growth:",
+   "replace": "if False:",
+   "covers": "R4: replacing one line with another passes"
+  },
+  {
+   "id": "removed-line-fails",
+   "file": "lint.mk",
+   "find": "if growth:",
+   "replace": "if growth or before != after:",
+   "covers": "R4: a removed line is forbidden"
+  },
+  {
+   "id": "rename-fails",
+   "file": "lint.mk",
+   "find": "\"--find-renames\"",
+   "replace": "\"--no-renames\"",
+   "covers": "R4: a rename into the same folder fails"
+  },
+  {
+   "id": "new-file-allowed",
+   "file": "lint.mk",
+   "find": "if blocked:",
+   "replace": "if False:",
+   "covers": "R4: new code under a listed folder does not stop the merge"
+  },
+  {
+   "id": "ci-ignored",
+   "file": "lint.mk",
+   "find": "if explicit or git(",
+   "replace": "if git(",
+   "covers": "R4: an explicit CI base before HEAD fails to detect a committed tool"
+  },
+  {
+   "id": "spike-rejected",
+   "file": "lint.mk",
+   "find": "if explicit or git(",
+   "replace": "if True or git(",
+   "covers": "R4: a topic branch cannot keep its spike tool"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "id": "P001-A.LINT.mut-1a-scope-shell",
+ "test": [
+  "node",
+  "--test",
+  "--test-concurrency=1",
+  "--test-reporter=spec",
+  "--test-name-pattern=^an own \\.bash",
+  "scripts/test/lint/scope.test.mjs"
+ ],
+ "binds": [
+  "scripts/test/lint/lint-run.mjs",
+  "scripts/test/lint/gate-run.mjs",
+  "lint.mk",
+  "scripts/lint/budget.sh",
+  "scripts/lint/mypy.ini",
+  "scripts/lint/tsconfig.json"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "shell-shebang-not-listed",
+   "file": "lint.mk",
+   "find": "(/\\.(sh|bash)$$/ || !/\\.[^\\/]*$$/)",
+   "replace": "/\\.(sh|bash)$$/",
+   "covers": "T009 L8E-7: an own file with no extension and a sh or bash shebang is not linted"
+  },
+  {
+   "id": "bash-not-listed",
+   "file": "lint.mk",
+   "find": "|sh|bash)$$",
+   "replace": "|sh)$$",
+   "covers": "T009 L8E-7: an own .bash file is not linted"
+  },
+  {
+   "id": "shellcheck-step-dropped",
+   "file": "lint.mk",
+   "find": "\t  $(VENV)/shellcheck --rcfile $(L)/shellcheckrc -f gcc $(OWN_SH) || rc=1; \\\n",
+   "replace": "",
+   "covers": "T009 L8C-7, R1: the ShellCheck step is gone"
+  },
+  {
+   "id": "shell-width-skips-bash",
+   "file": "scripts/lint/budget.sh",
+   "find": "*.sh | *.bash | \"${name%%.*}\")",
+   "replace": "*.sh)",
+   "covers": "T009 L8E-7, choice 3: an own .bash or shebang shell file escapes the width"
+  },
+  {
+   "id": "shell-shebang-flags-dropped",
+   "file": "lint.mk",
+   "find": "(ba)?sh([ \\t]|$$)/ &&",
+   "replace": "(ba)?sh$$/ &&",
+   "covers": "T010 L10C-3, L10E-7 (plants P4, F): a sh or bash shebang with flags leaves the script unlinted"
+  },
+  {
+   "id": "bash-shebang-not-listed",
+   "file": "lint.mk",
+   "find": "/\\.(sh|bash)$$/ ||",
+   "replace": "/\\.sh$$/ ||",
+   "covers": "T009 L8E-7, T010: an own .bash file with a bash shebang is not linted as shell"
+  },
+  {
+   "id": "shebang-crlf-unread",
+   "file": "lint.mk",
+   "find": "sub(/\\r$$/, \"\", bang)",
+   "replace": "sub(/^$$/, \"\", bang)",
+   "covers": "T010 L10C-6: a CRLF shebang leaves the script unlinted"
+  },
+  {
+   "id": "shebang-dotted-folder",
+   "file": "lint.mk",
+   "find": "!/\\.[^\\/]*$$/",
+   "replace": "!/\\./",
+   "covers": "T010 round 3 L11-4 (plant P8): an sh script under a dotted folder (.githooks/pre-commit) counts as having an extension and fails as a shebang mismatch"
+  }
+ ]
+}
