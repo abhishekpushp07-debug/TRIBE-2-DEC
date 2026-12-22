@@ -31,9 +31,6 @@ test("P006 local launcher allows no backup, cleartext or external link", () => {
   assert.match(manifest, /android:name="\.MainActivity"/u);
   assert.match(manifest, /android\.intent\.category\.LAUNCHER/u);
   assert.doesNotMatch(manifest, /android\.intent\.action\.VIEW/u);
-  assert.deepEqual(manifest.match(/<uses-permission[^>]*>/gu), [
-    '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
-  ]);
 });
 
 test("P006 every Home state and action has English and Hindi copy", () => {

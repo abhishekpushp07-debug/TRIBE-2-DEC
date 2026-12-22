@@ -17,6 +17,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -35,6 +36,8 @@ android {
 
     buildFeatures { compose = true }
 
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     lint {
         warningsAsErrors = true
         checkDependencies = true
@@ -49,6 +52,25 @@ kotlin {
     }
 }
 
+// Robolectric fetches its Android jar itself, past Gradle's checksums. Resolve it here and keep Robolectric offline.
+val robolectricSdk: Configuration = configurations.create("robolectricSdk") {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+class RobolectricSdk(@get:Classpath val jars: FileCollection) : CommandLineArgumentProvider {
+    override fun asArguments() = listOf(
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=${jars.singleFile.parent}",
+    )
+}
+
+tasks.withType<Test>().configureEach {
+    jvmArgumentProviders.add(RobolectricSdk(robolectricSdk))
+    maxHeapSize = "1g"
+    maxParallelForks = 1
+}
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)
@@ -56,6 +78,11 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.compose)
+    implementation(libs.media3.datasource)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.hls)
+    implementation(libs.media3.session)
+    implementation(libs.media3.ui.compose)
     // Keep Compose transitives on the versions verified in P001-A.I without adding libraries.
     constraints {
         implementation(libs.savedstate)
@@ -64,5 +91,18 @@ dependencies {
         implementation(libs.profileinstaller)
     }
     testImplementation(libs.junit)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.media3.test.robolectric)
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.robolectric)
+    robolectricSdk(libs.robolectric.android)
+    debugImplementation(libs.compose.ui.test.manifest)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.compose.ui.test.junit4)
     baselineProfile(project(":baselineprofile"))
 }
