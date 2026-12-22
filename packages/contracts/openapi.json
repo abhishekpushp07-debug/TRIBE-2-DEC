@@ -2119,6 +2119,83 @@
         }
       }
     },
+    "/api/v1/handles/{handle}": {
+      "get": {
+        "operationId": "askHandle",
+        "summary": "Whether the caller may have this handle, and never why not; 30 questions a minute",
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the caller may have this handle, and never why not; 30 questions a minute",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "answer"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "answer": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "unavailable",
+                        "invalid"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/dramas": {
       "post": {
         "operationId": "createDrama",
@@ -2846,7 +2923,7 @@
       },
       "patch": {
         "operationId": "editDrama",
-        "summary": "Change the details named in the body",
+        "summary": "Change the details named in the body; a 412 holds the newer drama as `current`",
         "parameters": [
           {
             "name": "id",
@@ -3000,7 +3077,7 @@
         },
         "responses": {
           "200": {
-            "description": "Change the details named in the body",
+            "description": "Change the details named in the body; a 412 holds the newer drama as `current`",
             "content": {
               "application/json": {
                 "schema": {
