@@ -12,12 +12,12 @@ export type EndSessionOk = { ended: boolean };
 export type ListDraftProbesOk = { items: { id: string; title: string; createdAt: string }[] };
 export type CreateDraftProbeOk = { id: string; title: string; createdAt: string };
 export type GetDraftProbeOk = { id: string; title: string; createdAt: string };
-export type FileReportOk = { receipt: string };
-export type GetReportStateOk = { state: string };
-export type ListMyReportsOk = { items: { receipt: string; category: string; state: string; createdAt: string }[] };
+export type FileReportOk = { receipt: string; code: Record<string, unknown>; dueAt: string };
+export type GetReportStateOk = { state: string; result: Record<string, unknown>; dueAt: string };
+export type ListMyReportsOk = { items: { receipt: string; category: string; state: string; result: Record<string, unknown>; dueAt: string; createdAt: string }[] };
 export type ListCasesOk = { items: { id: string; kind: string; targetId: string; category: string; sealed: boolean; state: string; version: number; reports: number; owned: boolean; mine: boolean; dueAt: string; acknowledgeBy: string; alerts: string[] }[] };
 export type OpenCaseOk = { id: string };
-export type ReadCaseOk = Record<string, unknown>;
+export type GetCaseOk = Record<string, unknown>;
 export type ClaimCaseOk = { version: number };
 export type DecideCaseOk = { version: number };
 export type OutsideCaseOk = { version: number };
@@ -25,6 +25,15 @@ export type ListCaseFilesOk = { items: { id: string; kind: string; episodeId: Re
 export type LiftRestrictionOk = { lifted: boolean };
 export type SetLegalHoldOk = { id: string };
 export type EndLegalHoldOk = { ended: boolean };
+export type StaffLoginOk = { token: string };
+export type StaffLogoutOk = { ended: boolean };
+export type EnrolStaffOk = { name: string; otpauth: string };
+export type InviteStaffOk = { invite: string };
+export type EndStaffSessionsOk = { done: boolean };
+export type ListStaffRolesOk = { items: { id: string; accountId: string; name: string; role: string; days: number; startsAt: Record<string, unknown>; endsAt: Record<string, unknown> }[] };
+export type AskStaffRoleOk = { id: string };
+export type GiveStaffRoleOk = { done: boolean };
+export type EndStaffRoleOk = { done: boolean };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -32,7 +41,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","readCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","setLegalHold","endLegalHold"] as const;
+export const OPERATION_IDS = ["getHealth","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe","fileReport","getReportState","listMyReports","listCases","openCase","getCase","claimCase","decideCase","outsideCase","listCaseFiles","liftRestriction","setLegalHold","endLegalHold","staffLogin","staffLogout","enrolStaff","inviteStaff","endStaffSessions","listStaffRoles","askStaffRole","giveStaffRole","endStaffRole"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -47,11 +56,11 @@ export function createClient(base: string) {
   createDraftProbe: (init?: RequestInit) => call<CreateDraftProbeOk>(base, "POST", "/api/v1/me/draft-probes", init),
   getDraftProbe: (path: { id: string }, init?: RequestInit) => call<GetDraftProbeOk>(base, "GET", "/api/v1/me/draft-probes/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   fileReport: (init?: RequestInit) => call<FileReportOk>(base, "POST", "/api/v1/public/reports", init),
-  getReportState: (path: { receipt: string }, init?: RequestInit) => call<GetReportStateOk>(base, "GET", "/api/v1/public/reports/{receipt}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getReportState: (init?: RequestInit) => call<GetReportStateOk>(base, "POST", "/api/v1/public/reports/state", init),
   listMyReports: (init?: RequestInit) => call<ListMyReportsOk>(base, "GET", "/api/v1/me/reports", init),
   listCases: (init?: RequestInit) => call<ListCasesOk>(base, "GET", "/api/v1/staff/cases", init),
   openCase: (init?: RequestInit) => call<OpenCaseOk>(base, "POST", "/api/v1/staff/cases", init),
-  readCase: (path: { id: string }, init?: RequestInit) => call<ReadCaseOk>(base, "GET", "/api/v1/staff/cases/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  getCase: (path: { id: string }, init?: RequestInit) => call<GetCaseOk>(base, "GET", "/api/v1/staff/cases/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   claimCase: (path: { id: string }, init?: RequestInit) => call<ClaimCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/claim".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   decideCase: (path: { id: string }, init?: RequestInit) => call<DecideCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/decide".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   outsideCase: (path: { id: string }, init?: RequestInit) => call<OutsideCaseOk>(base, "POST", "/api/v1/staff/cases/{id}/outside".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
@@ -59,5 +68,14 @@ export function createClient(base: string) {
   liftRestriction: (path: { id: string }, init?: RequestInit) => call<LiftRestrictionOk>(base, "POST", "/api/v1/staff/restrictions/{id}/lift".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   setLegalHold: (init?: RequestInit) => call<SetLegalHoldOk>(base, "POST", "/api/v1/staff/legal-holds", init),
   endLegalHold: (path: { id: string }, init?: RequestInit) => call<EndLegalHoldOk>(base, "DELETE", "/api/v1/staff/legal-holds/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  staffLogin: (init?: RequestInit) => call<StaffLoginOk>(base, "POST", "/api/v1/staff/login", init),
+  staffLogout: (init?: RequestInit) => call<StaffLogoutOk>(base, "POST", "/api/v1/staff/logout", init),
+  enrolStaff: (init?: RequestInit) => call<EnrolStaffOk>(base, "POST", "/api/v1/me/staff", init),
+  inviteStaff: (init?: RequestInit) => call<InviteStaffOk>(base, "POST", "/api/v1/staff/members", init),
+  endStaffSessions: (path: { id: string }, init?: RequestInit) => call<EndStaffSessionsOk>(base, "DELETE", "/api/v1/staff/members/{id}/sessions".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  listStaffRoles: (init?: RequestInit) => call<ListStaffRolesOk>(base, "GET", "/api/v1/staff/roles", init),
+  askStaffRole: (init?: RequestInit) => call<AskStaffRoleOk>(base, "POST", "/api/v1/staff/roles", init),
+  giveStaffRole: (path: { id: string }, init?: RequestInit) => call<GiveStaffRoleOk>(base, "POST", "/api/v1/staff/roles/{id}/approve".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  endStaffRole: (path: { id: string }, init?: RequestInit) => call<EndStaffRoleOk>(base, "DELETE", "/api/v1/staff/roles/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

@@ -1,5 +1,5 @@
 drop function app.case_decide(uuid, integer, text, boolean), app.case_files(uuid), app.restriction_lift(uuid, text), app.legal_hold_end(uuid), app.legal_hold(text, uuid, text, date);
-drop function app.kept_by_law(uuid, uuid, uuid), app.hide_first(text, uuid, text, jsonb), app.lift(uuid, text), app.restrict(text, uuid, text, text, text, uuid);
+drop function app.kept_by_law(uuid, uuid, uuid), app.hide_first(uuid, text, jsonb), app.lift(uuid, text), app.restrict(text, uuid, text, text, text, uuid);
 drop trigger channel_changed on app.channels;
 drop policy media_program on app.media_assets;
 drop policy dramas_free_channel on app.dramas;

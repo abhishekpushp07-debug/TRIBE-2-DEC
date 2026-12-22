@@ -101,16 +101,16 @@ grant execute on function app.restrict(text, uuid, text, text, text, uuid), app.
 -- The two-hour kinds are hidden before anyone looks. That could be turned against a creator, so it has two brakes: what a
 -- person has already looked at and cleared for the same reason is not hidden again, and one reporter hides only a few
 -- things a day. Either way the case stands first in line with its two-hour clock.
-create function app.hide_first(p_kind text, p_id uuid, p_category text, p_keys jsonb) returns void language plpgsql set search_path = '' as $$
-declare v_case uuid;
+create function app.hide_first(p_case uuid, p_category text, p_keys jsonb) returns void language plpgsql set search_path = '' as $$
+declare v app.cases;
 begin
-  if p_kind = 'service' then return; end if;
-  if exists (select from app.cases c where c.target_kind = p_kind and c.target_id = p_id and c.category = p_category and c.decision = 'no_breach') then return; end if;
-  select c.id into strict v_case from app.cases c where c.target_kind = p_kind and c.target_id = p_id and c.state in ('open', 'acknowledged');
-  if exists (select from app.restrictions r where r.case_id = v_case and r.source = 'report') or app.velocity('hide_first', p_keys) > 0 then return; end if;
-  perform app.restrict(p_kind, p_id, 'hold', 'report', p_category, v_case);
+  select * into v from app.cases where id = p_case;
+  if v.target_kind = 'service' or exists (select from app.cases c where c.target_kind = v.target_kind and c.target_id = v.target_id
+      and c.media_id is not distinct from v.media_id and c.category = p_category and c.decision = 'no_breach') then return; end if;
+  if exists (select from app.restrictions r where r.case_id = v.id and r.source = 'report') or app.velocity('hide_first', p_keys) > 0 then return; end if;
+  perform app.restrict(v.target_kind, v.target_id, 'hold', 'report', p_category, v.id);
 end $$;
-revoke all on function app.hide_first(text, uuid, text, jsonb) from public;
+revoke all on function app.hide_first(uuid, text, jsonb) from public;
 
 -- A court or the law may ask to keep something longer than 180 days. The reason is private to the admins.
 create table app.legal_holds (
@@ -138,7 +138,7 @@ begin
   if not app.has_role('admin') then raise exception 'admins only' using errcode = 'TS003'; end if;
   if app.owner_of(p_kind, p_id) is null then raise exception 'no such target' using errcode = 'TS001'; end if;
   insert into app.legal_holds (target_kind, target_id, reason, review_on, set_by) values (p_kind, p_id, p_reason, p_review, app.me()) returning id into v_id;
-  perform app.audit('legal_hold.set', v_id::text, jsonb_build_object('kind', p_kind, 'target', p_id));
+  perform app.log_act('legal_hold.set', null, v_id, p_kind);
   return v_id;
 end $$;
 create function app.legal_hold_end(p_id uuid) returns boolean language plpgsql security definer set search_path = '' as $$
@@ -146,7 +146,7 @@ begin
   if not app.has_role('admin') then raise exception 'admins only' using errcode = 'TS003'; end if;
   update app.legal_holds set ended_at = now() where id = p_id and ended_at is null;
   if not found then raise exception 'no such hold' using errcode = 'TS001'; end if;
-  perform app.audit('legal_hold.end', p_id::text);
+  perform app.log_act('legal_hold.end', null, p_id, 'ended');
   return true;
 end $$;
 create function app.restriction_lift(p_id uuid, p_why text) returns boolean language plpgsql security definer set search_path = '' as $$
@@ -154,7 +154,7 @@ begin
   if not app.has_role('senior') then raise exception 'seniors only' using errcode = 'TS003'; end if;
   if not exists (select from app.restrictions r where r.id = p_id and r.source <> 'deletion') then raise exception 'no such restriction' using errcode = 'TS001'; end if;
   if not app.lift(p_id, p_why) then raise exception 'already lifted' using errcode = 'TS004'; end if;
-  perform app.audit('restriction.lift', p_id::text, jsonb_build_object('why', p_why));
+  perform app.log_act('restriction.lift', (select r.case_id from app.restrictions r where r.id = p_id), p_id, p_why);
   return true;
 end $$;
 -- The sealed copy: the files of a case, for the staff who may read that case.
@@ -164,7 +164,7 @@ declare v app.cases;
 begin
   select * into v from app.cases c where c.id = p_case and case when c.sealed then app.has_role('child_safety') else app.has_role('reviewer', 'senior') end;
   if v.id is null then raise exception 'no such case' using errcode = 'TS001'; end if;
-  perform app.audit('case.files', p_case::text);
+  perform app.log_act('case.files', p_case, null, v.category);
   return query select a.id, a.kind, a.episode_id, a.state, a.sha256, a.object_key, a.package from app.media_assets a
     where v.target_id = case v.target_kind when 'episode' then a.episode_id when 'drama' then a.drama_id when 'account' then a.owner_id
       when 'channel' then (select d.channel_id from app.dramas d where d.id = a.drama_id) end order by a.created_at limit 500;
@@ -181,7 +181,7 @@ begin
     decided_by = app.me(), in_time = now() <= due_at, version = version + 1 where id = v.id;
   if p_decision = 'remove' then perform app.restrict(v.target_kind, v.target_id, 'removal', 'staff', v.category, v.id); end if;
   perform app.lift(r.id, case when p_decision = 'remove' then 'REPLACED' else 'CLEARED' end) from app.restrictions r where r.case_id = v.id and r.effect = 'hold';
-  perform app.audit('case.decide', v.id::text, jsonb_build_object('decision', p_decision, 'strike', p_strike));
+  perform app.log_act('case.decide', v.id, v.target_id, p_decision || case when p_strike then '+strike' else '' end);
   return v.version + 1;
 end $$;
 

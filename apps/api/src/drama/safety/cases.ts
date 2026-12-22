@@ -29,19 +29,19 @@ const readable = (r: FileReport): FileReport => ({
 @Controller("api/v1/staff/cases")
 export class CasesController {
   @Get() async list(@Res() res: Response): Promise<void> {
-    await asStaff(res, allRows(LIST));
+    await asStaff(res, "listCases", allRows(LIST));
   }
 
   @Post() async open(@Req() req: Request, @Res() res: Response): Promise<void> {
     const input = bodyOf(CaseOpenInput, req, res);
     if (input === null) return;
     const args = [input.kind, input.id, input.category];
-    await asStaff(res, oneRow("select app.case_open($1, $2, $3) as id", args), 201);
+    await asStaff(res, "openCase", oneRow("select app.case_open($1, $2, $3) as id", args));
   }
 
   @Get(":id") async file(@Param("id") id: string, @Res() res: Response): Promise<void> {
     if (!idParam(id, res)) return;
-    await asStaff(res, async (c) => {
+    await asStaff(res, "getCase", async (c) => {
       const sql = "select app.case_file($1) as file";
       const { rows } = await c.query<{ file: { reports: FileReport[] } }>(sql, [id]);
       return rows[0] ? { ...rows[0].file, reports: rows[0].file.reports.map(readable) } : null;
@@ -51,21 +51,33 @@ export class CasesController {
   @Post(":id/claim") async claim(@Req() req: Request, @Res() res: Response): Promise<void> {
     const [id, input] = [String(req.params.id), bodyOf(CaseClaimInput, req, res)];
     if (input === null || !idParam(id, res)) return;
-    await asStaff(res, oneRow("select app.case_claim($1, $2) as version", [id, input.version]));
+    await asStaff(
+      res,
+      "claimCase",
+      oneRow("select app.case_claim($1, $2) as version", [id, input.version]),
+    );
   }
 
   @Post(":id/decide") async decide(@Req() req: Request, @Res() res: Response): Promise<void> {
     const [id, input] = [String(req.params.id), bodyOf(CaseDecideInput, req, res)];
     if (input === null || !idParam(id, res)) return;
     const args = [id, input.version, input.decision, input.strike];
-    await asStaff(res, oneRow("select app.case_decide($1, $2, $3, $4) as version", args));
+    await asStaff(
+      res,
+      "decideCase",
+      oneRow("select app.case_decide($1, $2, $3, $4) as version", args),
+    );
   }
 
   @Post(":id/outside") async outside(@Req() req: Request, @Res() res: Response): Promise<void> {
     const [id, input] = [String(req.params.id), bodyOf(CaseOutsideInput, req, res)];
     if (input === null || !idParam(id, res)) return;
     const args = [id, input.version, input.state];
-    await asStaff(res, oneRow("select app.case_outside($1, $2, $3) as version", args));
+    await asStaff(
+      res,
+      "outsideCase",
+      oneRow("select app.case_outside($1, $2, $3) as version", args),
+    );
   }
 }
 
@@ -114,7 +126,7 @@ export const caseOperations: readonly Operation[] = [
   }),
   operation({
     route: "get /api/v1/staff/cases/{id}",
-    id: "readCase",
+    id: "getCase",
     summary: "Staff: one case with its reports; every reading is written down",
     output: { type: "object" },
     refuses: ["FORBIDDEN", "NOT_FOUND"],

@@ -18,12 +18,18 @@ export const ReportInput = z
     id: id.optional(),
     category: z.string().regex(/^[a-z][a-z_]{2,29}$/),
     text: words(1000).default(""),
+    part: z.enum(["video", "sound", "caption", "cover", "text"]).optional(),
+    second: z.int().min(0).max(36_000).optional(),
     contact: line.optional(),
   })
   .refine((r) => (r.kind === "service" ? r.text !== "" : r.id !== undefined), {
     path: ["id"],
   });
 export type ReportInput = z.infer<typeof ReportInput>;
+export const TicketInput = z.strictObject({
+  receipt: z.string().trim().toUpperCase().max(20),
+  code: z.string().trim().toUpperCase().max(20),
+});
 
 const version = z.int().min(1);
 export const CaseClaimInput = z.strictObject({ version });
@@ -47,4 +53,24 @@ export const LegalHoldInput = z.strictObject({
   id,
   reason: line,
   reviewOn: z.iso.date(),
+});
+
+// Staff
+export const StaffLoginInput = z.strictObject({
+  name: z.string().trim().toLowerCase().max(40),
+  password: z.string().max(200),
+  code: z.string().trim().max(10),
+});
+export const StaffEnrolInput = z.strictObject({
+  invite: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  password: z.string().min(12).max(200),
+});
+export const StaffInviteInput = z.strictObject({
+  accountId: id,
+  name: z.string().regex(/^[a-z][a-z0-9.]{2,39}$/),
+});
+export const StaffRoleInput = z.strictObject({
+  accountId: id,
+  role: z.enum(["reviewer", "senior", "child_safety", "admin"]),
+  days: z.int().min(1).max(90),
 });

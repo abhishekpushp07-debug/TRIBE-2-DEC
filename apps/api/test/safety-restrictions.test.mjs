@@ -18,12 +18,12 @@ test("from a report to a removal to a lift, each step by the staff it belongs to
   await call(`POST /staff/cases/${id}/claim`, { version: 1 }, reviewer);
   assert.equal((await call(`GET /staff/cases/${id}/files`, null, reviewer)).status, 200);
   assert.equal((await call(`GET /staff/cases/${id}/files`)).status, 401);
-  assert.equal((await call(`GET /staff/cases/${id}/files`, null, await db.person())).status, 403);
+  assert.equal((await call(`GET /staff/cases/${id}/files`, null, await db.person())).status, 404);
   await call(`POST /staff/cases/${id}/decide`, { version: 2, decision: "remove" }, reviewer);
   const [r] = await db.admin("select id from app.restrictions where case_id = $1", [id]);
   const lift = `POST /staff/restrictions/${String(r?.id)}/lift`;
   assert.equal((await call(lift, { why: "COURT_ORDER" })).status, 401);
-  assert.equal((await call(lift, { why: "COURT_ORDER" }, await db.person())).status, 403);
+  assert.equal((await call(lift, { why: "COURT_ORDER" }, await db.person())).status, 404);
   assert.equal((await call(lift, { why: "COURT_ORDER" }, reviewer)).status, 403);
   assert.equal((await call(lift, { why: "COURT_ORDER" }, senior)).status, 200);
   assert.equal((await call(lift, { why: "COURT_ORDER" }, senior)).status, 409);
@@ -49,11 +49,11 @@ test("a legal hold is set and ended by an admin, and its reason stays out of the
     200,
   );
   const rows = await db.admin(
-    "select action, detail::text as detail from app.audit_log where subject = $1 order by created_at",
+    "select act, reason from app.staff_log where subject = $1 and not refused order by at, id",
     [made.body.id],
   );
   assert.deepEqual(
-    rows.map((r) => r.action),
+    rows.map((r) => r.act),
     ["legal_hold.set", "legal_hold.end"],
   );
   assert.doesNotMatch(JSON.stringify(rows), /marker/);

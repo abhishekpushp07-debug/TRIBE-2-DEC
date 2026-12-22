@@ -8,7 +8,7 @@ export interface Served {
   call: Call;
   close: () => Promise<void>;
 }
-export const TEST_KEY = "11".repeat(32); // used nowhere else
+export const TEST_KEY = `t1:${"11".repeat(32)}`; // used nowhere else
 /** Call `close` in an after hook. */
 export async function served(tag: string, env: Record<string, string> = {}): Promise<Served> {
   const db = await lab(tag);

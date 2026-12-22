@@ -202,8 +202,8 @@ test("the sealed files open with a case number for its own staff, and each look 
     await assert.rejects(db.as(p, files, [c.id]), { code: "TS001" });
   await assert.rejects(db.as(staff.id, files, [randomUUID()]), { code: "TS001" });
   const looks = await db.admin(
-    "select actor_ref from app.audit_log where action = 'case.files' and subject = $1",
+    "select staff_id from app.staff_log where act = 'case.files' and case_id = $1",
     [c.id],
   );
-  assert.deepEqual(looks, [{ actor_ref: staff.id }]);
+  assert.deepEqual(looks, [{ staff_id: staff.id }]);
 });

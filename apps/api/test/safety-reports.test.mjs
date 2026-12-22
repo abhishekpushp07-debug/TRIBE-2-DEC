@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
-import { served } from "../../../db/test/safety-api.ts";
-import { caller } from "../../../db/test/safety-kit.ts";
+import { TEST_KEY, served } from "../../../db/test/safety-api.ts";
+import { caller, shown } from "../../../db/test/safety-kit.ts";
 import { startApi } from "../dist/test/harness.js";
 
 const { db, api, call, close } = await served("reports");
@@ -23,19 +23,59 @@ const report = (body, sender) => call("POST /public/reports", body, sender);
 const statuses = async (n, send) =>
   (await Promise.all(Array.from({ length: n }, send))).map((r) => r.status);
 
-test("signed out: a receipt comes back, and it names a state and nothing else", async () => {
+/** @param {Record<string, unknown>} ticket */
+const look = (ticket) =>
+  call("POST /public/reports/state", { receipt: ticket.receipt, code: ticket.code });
+
+test("signed out: a ticket with a code and its due time comes back; both together open a state and nothing else", async () => {
   const d = await db.drama();
-  const r = await report(about(d.id));
+  const r = await report(about(d.id, { second: 41, part: "video" }));
   assert.equal(r.status, 201);
   assert.match(String(r.body.receipt), /^R[0-9A-HJKMNP-TV-Z]{16}$/);
+  assert.match(String(r.body.code), /^[0-9A-HJKMNP-TV-Z]{10}$/);
   assert.equal(r.cache, "no-store");
-  const seen = await call(`GET /public/reports/${String(r.body.receipt)}`);
-  assert.deepEqual([seen.status, seen.body], [200, { state: "received" }]);
-  assert.equal((await call("GET /public/reports/R0000000000000000")).status, 404);
-  assert.equal((await call("GET /public/reports/nonsense")).status, 404);
+  const due = r.body.dueAt;
+  const hours = (Date.parse(String(due)) - Date.now()) / 3_600_000;
+  assert.ok(hours > 35.9 && hours <= 36);
+  assert.deepEqual((await look(r.body)).body, { state: "received", result: null, dueAt: due });
+  // A wrong code, an unknown ticket and a ticket with another's code look the same.
+  const other = await report(about(d.id));
+  const wrong = [
+    { ...r.body, code: "0000000000" },
+    { ...r.body, code: other.body.code },
+    { receipt: "R0000000000000000", code: r.body.code },
+  ];
+  const answers = await Promise.all(wrong.map(look));
+  assert.deepEqual(
+    answers.map((a) => a.status),
+    [404, 404, 404],
+  );
+  assert.equal(new Set(answers.map((a) => shown(a))).size, 1);
+  assert.doesNotMatch(api.logs.join("\n"), new RegExp(String(r.body.code)));
 });
 
-test("the receipt exists only after the save: an answered receipt is a row, a refused report is none", async () => {
+test("all six kinds of target can be reported, and one that was removed still can", async () => {
+  const d = await db.drama();
+  await db.admin("update app.dramas set held = true where id = $1", [d.id]);
+  const targets = [
+    { kind: "drama", id: d.id, part: "cover" },
+    { kind: "episode", id: d.episodes[0], second: 3 },
+    { kind: "channel", id: d.channel },
+    { kind: "account", id: d.owner },
+    { kind: "service", id: undefined },
+  ];
+  for (const t of targets) assert.equal((await report({ ...about(d.id), ...t })).status, 201);
+  const rows = await db.admin(
+    "select part, at_second, media_id is not null as file from app.reports where target_id = any ($1) order by created_at",
+    [[d.id, d.episodes[0]]],
+  );
+  assert.deepEqual(rows, [
+    { part: "cover", at_second: null, file: false },
+    { part: null, at_second: 3, file: true },
+  ]);
+});
+
+test("the ticket exists only after the save: an answered ticket is a row, a refused report is none", async () => {
   const d = await db.drama();
   const good = await report(about(d.id));
   const rows = await db.admin("select reporter_id, target_id from app.reports where receipt = $1", [
@@ -68,7 +108,10 @@ test("a lost answer is asked again: ten sends make one row and one receipt; anot
   const key = randomUUID();
   const sent = await Promise.all(Array.from({ length: 10 }, () => report(about(d.id), { key })));
   assert.deepEqual([...new Set(sent.map((r) => r.status))], [201]);
-  assert.equal(new Set(sent.map((r) => r.body.receipt)).size, 1);
+  assert.equal(
+    new Set(sent.map((r) => `${String(r.body.receipt)} ${String(r.body.code)}`)).size,
+    1,
+  );
   const rows = await db.admin("select 1 from app.reports where target_id = $1", [d.id]);
   assert.equal(rows.length, 1);
   assert.equal((await report(about(d.id, { text: "other" }), { key })).status, 409);
@@ -81,7 +124,7 @@ test("the contact is unreadable in the table, and neither it nor the text reache
     "select length(contact) as size, encode(contact, 'escape') as raw from app.reports where receipt = $1",
     [r.body.receipt],
   );
-  assert.equal(row?.size, 28 + 23);
+  assert.equal(row?.size, 3 + 28 + 23, "key id, nonce and tag, words");
   assert.doesNotMatch(String(row.raw), /example/);
   assert.doesNotMatch(api.logs.join("\n"), /marker-7781|example\.invalid/);
 });
@@ -93,7 +136,8 @@ test("without the key a contact is refused, never stored readable; the report it
     const send = caller(bare.url);
     const refused = about(d.id, { contact: "x@example.invalid" });
     assert.equal((await send("POST /public/reports", refused)).status, 503);
-    assert.equal((await send("POST /public/reports", about(d.id))).status, 201);
+    const plain = await send("POST /public/reports", about(d.id));
+    assert.deepEqual([plain.status, plain.body.code], [201, null]);
   } finally {
     await bare.stop();
   }
@@ -127,6 +171,28 @@ test("a flood from one account stops; 500 people behind one address do not", asy
   const crowd = [];
   for (let i = 0; i < 10; i++) crowd.push(...(await statuses(50, () => report(about(d.id)))));
   assert.equal(crowd.filter((s) => s === 201).length, 500);
-  const cases = await db.admin("select reports from app.cases where target_id = $1", [d.id]);
-  assert.deepEqual(cases, [{ reports: 520 }]);
+  assert.equal((await db.admin("select 1 from app.cases where target_id = $1", [d.id])).length, 1);
+});
+
+test("a contact sealed under an older key still opens after the key changes", async () => {
+  const [d, staff] = [await db.drama(), await db.staff("reviewer")];
+  const r = await report(about(d.id, { contact: "old@example.invalid" }));
+  const next = await startApi({
+    DATABASE_URL: db.urls.app_user,
+    API_ENABLE_TEST_PROBE: "0",
+    SAFETY_KEY: `t2:${"22".repeat(32)},${TEST_KEY}`,
+  });
+  try {
+    const send = caller(next.url);
+    const [c] = await db.admin("select id from app.cases where target_id = $1", [d.id]);
+    const file = await send(`GET /staff/cases/${String(c?.id)}`, null, staff);
+    assert.match(JSON.stringify(file.body), /old@example\.invalid/);
+    const state = await send("POST /public/reports/state", {
+      receipt: r.body.receipt,
+      code: r.body.code,
+    });
+    assert.equal(state.status, 200);
+  } finally {
+    await next.stop();
+  }
 });

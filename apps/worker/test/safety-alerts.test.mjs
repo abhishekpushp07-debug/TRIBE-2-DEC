@@ -1,4 +1,4 @@
-// VD-705: a case near its time wakes a person: one alert at half, one 15 minutes before, one when nobody has it.
+// VD-705: a case nobody takes wakes a person: at 5 minutes, half, three quarters and 15 minutes before its end.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { TestClock } from "@tribe/policy";
@@ -13,20 +13,9 @@ before(async () => {
 });
 after(() => db.close());
 
-test("each alert is written once, at its minute, and names no one", async () => {
-  const d = await db.drama();
-  const row = {
-    receipt: "R0000000000000001",
-    key: "key-00000001",
-    hash: "a".repeat(64),
-    kind: "drama",
-    id: d.id,
-    category: "intimate_image",
-    text: "marker-9",
-  };
-  await db.as(null, "select app.file_report($1, null, '{}')", [row]);
-  const [c] = await db.admin("select id, opened_at from app.cases");
-  const clock = new TestClock(String(c?.opened_at));
+/** A worker of its own whose clock stands `minutes` after the case came in. @param {import("../../../db/test/safety-kit.ts").Row} c */
+function watcher(c) {
+  const clock = new TestClock(String(c.opened_at));
   const ob = new Outbox(
     db.workers,
     clock,
@@ -40,19 +29,60 @@ test("each alert is written once, at its minute, and names no one", async () => 
   const log = (msg, fields) => lines.push(JSON.stringify({ msg, ...fields }));
   /** @param {number} minutes */
   const at = async (minutes) => {
-    clock.set(new Date(Number(c?.opened_at) + minutes * 60_000 + 500));
+    clock.set(new Date(Number(c.opened_at) + minutes * 60_000 + 500));
     await safetyRound(ob, clock, { log });
     await safetyRound(ob, clock, { log });
-    return (await db.admin("select kind from app.case_alerts order by at, kind")).map(
-      (r) => r.kind,
-    );
+    const sql = "select kind, n from app.case_alerts where case_id = $1 order by at, kind, n";
+    const rows = await db.admin(sql, [c.id]);
+    return rows.map((r) => String(r.kind) + (Number(r.n) > 0 ? String(r.n) : ""));
   };
-  assert.deepEqual(await at(1), []);
+  return { at, lines };
+}
+
+test("a two-hour case nobody takes: 5 minutes, half, three quarters, the last quarter hour, once each", async () => {
+  const c = await db.report((await db.drama()).id, "intimate_image", { text: "marker-9" });
+  const { at, lines } = watcher(c);
+  assert.deepEqual(await at(4), []);
   assert.deepEqual(await at(6), ["unowned"]);
   assert.deepEqual(await at(59), ["unowned"]);
   assert.deepEqual(await at(60), ["unowned", "half"]);
-  assert.deepEqual(await at(106), ["unowned", "half", "last"]);
-  assert.deepEqual(await at(121), ["unowned", "half", "last", "late"]);
-  assert.equal(lines.filter((l) => l.includes("case_alert")).length, 4);
+  assert.deepEqual(await at(90), ["unowned", "half", "three_quarters"]);
+  assert.deepEqual(await at(106), ["unowned", "half", "three_quarters", "last"]);
+  assert.deepEqual(await at(121), ["unowned", "half", "three_quarters", "last", "late"]);
+  assert.equal(lines.filter((l) => l.includes("case_alert")).length, 5);
   assert.doesNotMatch(lines.join(), /marker/);
+});
+
+test("a case somebody took stays quiet until its last quarter hour", async () => {
+  const [c, staff] = [
+    await db.report((await db.drama()).id, "impersonation"),
+    await db.staff("reviewer"),
+  ];
+  await db.as(staff.id, "select app.case_claim($1, $2)", [c.id, c.version]);
+  const { at } = watcher(c);
+  assert.deepEqual(await at(100), []);
+  assert.deepEqual(await at(106), ["last"]);
+});
+
+test("child safety rings within 2 minutes and every 10 minutes until somebody takes it", async () => {
+  const [c, staff] = [
+    await db.report((await db.drama()).id, "child_safety"),
+    await db.staff("child_safety"),
+  ];
+  const { at } = watcher(c);
+  assert.deepEqual(await at(1.5), ["unowned"]);
+  assert.deepEqual(await at(12), ["unowned", "unowned1"]);
+  assert.deepEqual(await at(22), ["unowned", "unowned1", "unowned2"]);
+  await db.as(staff.id, "select app.case_claim($1, $2)", [c.id, c.version]);
+  assert.deepEqual(await at(40), ["unowned", "unowned1", "unowned2"]);
+});
+
+test("a case counts people, not reports: the worker counts, so a thousand reports never wait for one row", async () => {
+  const [d, a] = [await db.drama(), await db.person()];
+  const c = await db.report(d.id, "spam", { who: a.id });
+  await db.report(d.id, "spam", { who: a.id });
+  await db.report(d.id, "spam");
+  await watcher(c).at(0);
+  const rows = await db.admin("select reports, version from app.cases where id = $1", [c.id]);
+  assert.deepEqual(rows, [{ reports: 2, version: 1 }]);
 });

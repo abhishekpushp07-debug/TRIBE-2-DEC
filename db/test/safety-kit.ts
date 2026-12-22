@@ -9,6 +9,10 @@ export interface Person {
   id: string;
   token: string;
 }
+/** `token` opens the staff pages; `viewer` is the same person's session in the app. */
+export interface Staff extends Person {
+  viewer: string;
+}
 export interface Drama {
   id: string;
   channel: string;
@@ -23,7 +27,7 @@ export interface Lab {
   workers: pg.Pool;
   has: (relation: string) => Promise<boolean>;
   person: () => Promise<Person>;
-  staff: (...roles: string[]) => Promise<Person>;
+  staff: (...roles: string[]) => Promise<Staff>;
   report: (id: string, category: string, told?: Told) => Promise<Row>;
   drama: (released?: number) => Promise<Drama>;
   close: () => Promise<void>;
@@ -46,7 +50,7 @@ async function bound(pool: pg.Pool, bind: Bind | null, query: Bind): Promise<Row
   }
 }
 const ACTOR =
-  "select set_config('try.actor_id', $1, true), set_config('try.session_epoch', '1', true)";
+  "select set_config('try.actor_id', $1, true), set_config('try.session_epoch', '1', true), set_config('try.staff_session', $2, true)";
 const WORKER = "select set_config('try.worker_id', 'test-worker', true)";
 
 type Sql = Lab["admin"];
@@ -66,6 +70,10 @@ async function person(admin: Sql): Promise<Person> {
   );
   return { id, token };
 }
+const STAFF = `with m as (insert into app.staff_members (account_id, name) values ($1::uuid, 't' || replace($1::text, '-', '')) returning account_id),
+    r as (insert into app.staff_roles (account_id, role, days, asked_by, approved_by, starts_at, ends_at)
+      select m.account_id, r, 30, $3, $4, now(), now() + interval '30 days' from m, unnest($5::text[]) r)
+  insert into app.staff_sessions (account_id, token_hash) select account_id, $2 from m returning id`;
 const EPISODES = `insert into app.episodes (drama_id, owner_id, number)
   select $1, $2, n from generate_series(1, $3::int) n returning id`;
 const FILES = `with m as (
@@ -89,11 +97,24 @@ async function drama(admin: Sql, released: number): Promise<Drama> {
   const id = String(rows[0]?.id);
   const episodes = (await admin(EPISODES, [id, owner, 6])).map((e) => String(e.id));
   await admin(FILES, [id]);
-  await admin(
-    "update app.episodes set state = 'published', published_at = now() where drama_id = $1 and number <= $2",
-    [id, released],
-  );
+  const release =
+    "update app.episodes set state = 'published', published_at = now() where drama_id = $1 and number <= $2 and state = 'draft'";
+  for (const last of [Math.min(released, 5), released]) await admin(release, [id, last]);
   return { id, channel, owner, episodes };
+}
+
+/** Makes staff: two admins of long ago gave the roles, and `desks` learns the open session. */
+function hiring(admin: Sql, desks: Map<string, string>): (roles: string[]) => Promise<Staff> {
+  let bosses: Promise<Person[]> | undefined;
+  return async (roles) => {
+    bosses ??= Promise.all([person(admin), person(admin)]);
+    const given = (await bosses).map((p) => p.id);
+    const { id, token: viewer } = await person(admin);
+    const token = randomBytes(32).toString("base64url");
+    const rows = await admin(STAFF, [id, hashOf(token), ...given, roles]);
+    desks.set(id, String(rows[0]?.id));
+    return { id, token, viewer };
+  };
 }
 
 /** A fresh database of its own. Call `close` in an after hook. */
@@ -102,16 +123,18 @@ export async function lab(tag: string): Promise<Lab> {
   const db = await cloneDb(tag);
   const { app_user, app_worker, migrator } = db.urls;
   const root = await adminClient(db.name);
-  const api = new pg.Pool({ connectionString: app_user, max: 8 });
-  const work = new pg.Pool({ connectionString: app_worker, max: 4 });
+  const api = new pg.Pool({ connectionString: app_user, max: 5 });
+  const work = new pg.Pool({ connectionString: app_worker, max: 3 });
   let before: Promise<unknown> = Promise.resolve(); // one connection: seeds asked for together run one after another
   const admin: Sql = (sql, args = []) => {
     const mine = before.then(async () => (await root.query<Row>(sql, args)).rows);
     before = Promise.allSettled([mine]);
     return mine;
   };
+  const desks = new Map<string, string>(); // whose staff session `as` binds
+  const hire = hiring(admin, desks);
   const as: Lab["as"] = (who, sql, args = []) =>
-    bound(api, who === null ? null : [ACTOR, [who]], [sql, args]);
+    bound(api, who === null ? null : [ACTOR, [who, desks.get(who) ?? ""]], [sql, args]);
   return {
     urls: { app_user, app_worker, migrator },
     admin,
@@ -122,14 +145,7 @@ export async function lab(tag: string): Promise<Lab> {
     has: async (relation) =>
       (await admin("select to_regclass($1) is not null as ok", [relation]))[0]?.ok === true,
     person: () => person(admin),
-    staff: async (...roles) => {
-      const [p, boss] = [await person(admin), await person(admin)];
-      await admin(
-        "insert into app.staff_roles (account_id, role, ends_at, granted_by) select $1, r, now() + interval '30 days', $2 from unnest($3::text[]) r",
-        [p.id, boss.id, roles],
-      );
-      return p;
-    },
+    staff: (...roles) => hire(roles),
     drama: (released = 6) => drama(admin, released),
     close: async () => {
       await Promise.all([api.end(), work.end(), root.end()]);
@@ -168,6 +184,9 @@ export const caller =
     const row = typeof answer === "object" ? answer : {};
     return { status: r.status, cache: r.headers.get("cache-control"), body: { ...row } };
   };
+
+/** An answer without the one part that differs each time. */
+export const shown = (a: Answer): string => JSON.stringify({ ...a.body, correlationId: 0 });
 
 export interface Told {
   kind?: string;

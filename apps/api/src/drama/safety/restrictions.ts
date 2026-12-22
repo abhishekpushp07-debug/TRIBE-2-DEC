@@ -15,7 +15,7 @@ export class RestrictionsController {
     @Param("id") id: string,
     @Res() res: Response,
   ): Promise<void> {
-    if (idParam(id, res)) await asStaff(res, allRows(FILES, [id]));
+    if (idParam(id, res)) await asStaff(res, "listCaseFiles", allRows(FILES, [id]));
   }
 
   @Post("restrictions/:id/lift") async lift(
@@ -24,14 +24,18 @@ export class RestrictionsController {
   ): Promise<void> {
     const [id, input] = [String(req.params.id), bodyOf(LiftInput, req, res)];
     if (input === null || !idParam(id, res)) return;
-    await asStaff(res, oneRow("select app.restriction_lift($1, $2) as lifted", [id, input.why]));
+    await asStaff(
+      res,
+      "liftRestriction",
+      oneRow("select app.restriction_lift($1, $2) as lifted", [id, input.why]),
+    );
   }
 
   @Post("legal-holds") async hold(@Req() req: Request, @Res() res: Response): Promise<void> {
     const input = bodyOf(LegalHoldInput, req, res);
     if (input === null) return;
     const args = [input.kind, input.id, input.reason, input.reviewOn];
-    await asStaff(res, oneRow("select app.legal_hold($1, $2, $3, $4) as id", args), 201);
+    await asStaff(res, "setLegalHold", oneRow("select app.legal_hold($1, $2, $3, $4) as id", args));
   }
 
   @Delete("legal-holds/:id") async endHold(
@@ -39,7 +43,7 @@ export class RestrictionsController {
     @Res() res: Response,
   ): Promise<void> {
     if (idParam(id, res))
-      await asStaff(res, oneRow("select app.legal_hold_end($1) as ended", [id]));
+      await asStaff(res, "endLegalHold", oneRow("select app.legal_hold_end($1) as ended", [id]));
   }
 }
 

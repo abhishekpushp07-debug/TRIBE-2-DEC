@@ -1,0 +1,102 @@
+{
+ "pocket": "VD-safety-4",
+ "recorded_at": "2026-12-22T12:18:46.780Z",
+ "head": "be2dcbb74f2a761a0f911ce9925b6be8c8a98d62",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/safety-cases.test.mjs",
+  " M apps/api/test/safety-reports.test.mjs",
+  " M apps/api/test/safety-restrictions.test.mjs",
+  " M apps/worker/test/safety-alerts.test.mjs",
+  " M db/test/safety-api.ts",
+  " M db/test/safety-cases.test.mjs",
+  " M db/test/safety-kit.ts",
+  " M db/test/safety-restrictions.test.mjs",
+  "?? .venv-lint",
+  "?? apps/api/test/safety-staff.test.mjs",
+  "?? evidence/redlogs/VD-safety-1.log",
+  "?? evidence/redlogs/VD-safety-2.log",
+  "?? evidence/redlogs/VD-safety-2b.log",
+  "?? evidence/redlogs/VD-safety-3.log"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec db/test/safety-cases.test.mjs db/test/safety-restrictions.test.mjs apps/api/test/safety-reports.test.mjs apps/api/test/safety-cases.test.mjs apps/api/test/safety-restrictions.test.mjs apps/worker/test/safety-alerts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/safety/totp.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff-door.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff-roles.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "367e6005b7a4fbc251b6ebb89b989a977fdf106c"
+  },
+  {
+   "path": "apps/api/src/drama/safety/contact.ts",
+   "at_base": null,
+   "at_record": "97f2dd62e12a73ca307e4f408235d373b0e13361"
+  },
+  {
+   "path": "apps/api/src/drama/safety/intake.ts",
+   "at_base": null,
+   "at_record": "6cd5927d074d1ba642c5fa488a56c333c6f49e9f"
+  },
+  {
+   "path": "apps/api/src/drama/safety/reports.ts",
+   "at_base": null,
+   "at_record": "a130be73c8df8df679594fd3fba932561814e34d"
+  },
+  {
+   "path": "apps/api/src/drama/safety/cases.ts",
+   "at_base": null,
+   "at_record": "a292b2ba76fe4e42b9d878f7af062a417d88e071"
+  },
+  {
+   "path": "apps/api/src/drama/safety/restrictions.ts",
+   "at_base": null,
+   "at_record": "f7a0c14f38eff2b0211212bcf49a442cf10bdad3"
+  },
+  {
+   "path": "apps/worker/src/safety/alerts.ts",
+   "at_base": null,
+   "at_record": "da3591e7dd2b335540cc8de84afd08df228584b1"
+  },
+  {
+   "path": "db/migrations/0035_safety_cases.sql",
+   "at_base": null,
+   "at_record": "c31de3f769117f99ff0f298afab5d680da61b8a4"
+  },
+  {
+   "path": "db/migrations/0036_restrictions.sql",
+   "at_base": null,
+   "at_record": "4802eb374783475c48ed9968ac8da80c18f7b409"
+  },
+  {
+   "path": "packages/validators/src/safety.ts",
+   "at_base": null,
+   "at_record": "ebb65b0ed01563fe84917cbc71c6f79f37899a9b"
+  },
+  {
+   "path": "apps/worker/src/ops.ts",
+   "at_base": "addae6546bead94366a6aef3ca2ecaa8221fd7a0",
+   "at_record": "931f0931ac463cc00e3380ddbdf292db6f8cb6ed"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "3a2e096961cf5843e45dbd2c325534a2ddf075eb"
+  }
+ ],
+ "log": "VD-safety-4.log"
+}

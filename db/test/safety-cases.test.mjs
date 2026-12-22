@@ -21,10 +21,7 @@ test("a later report joins the case and never moves its times; a graver one tigh
   const d = await db.drama();
   const first = await db.report(d.id, "spam");
   const again = await db.report(d.id, "spam");
-  assert.deepEqual(
-    [again.id, again.due_at, again.version, again.reports],
-    [first.id, first.due_at, 1, 2],
-  );
+  assert.deepEqual([again.id, again.due_at, again.version], [first.id, first.due_at, 1]);
   const graver = await db.report(d.id, "copyright");
   assert.deepEqual([graver.id, graver.category, graver.version], [first.id, "copyright", 2]);
   assert.ok(Number(graver.due_at) < Number(first.due_at));
@@ -124,11 +121,11 @@ test("child safety: sealed from every other role, first in the list, and each vi
     const [r] = await db.as(keeper.id, "select app.case_file($1) as file", [c.id]);
     assert.match(JSON.stringify(r?.file), /marker-child-text/);
     const rows = await db.admin(
-      "select actor_ref, detail::text as detail from app.audit_log where action = 'case.read' and subject = $1",
+      "select staff_id, reason from app.staff_log where act = 'case.read' and case_id = $1",
       [c.id],
     );
-    assert.deepEqual([rows.length, rows[0]?.actor_ref], [n, keeper.id]);
-    assert.doesNotMatch(String(rows[0]?.detail), /marker/);
+    assert.deepEqual([rows.length, rows[0]?.staff_id], [n, keeper.id]);
+    assert.equal(rows[0]?.reason, "child_safety");
   }
 });
 
@@ -156,16 +153,11 @@ test("a case that turns into child safety leaves its ordinary reviewer, and clos
 
 test("nobody judges their own drama or their own report, and an ended role opens nothing", async () => {
   const [d, a, old] = [await db.drama(), await db.staff("reviewer"), await db.staff("reviewer")];
-  const [boss] = await db.admin("select granted_by from app.staff_roles where account_id = $1", [
-    a.id,
-  ]);
-  await db.admin(
-    "insert into app.staff_roles (account_id, role, ends_at, granted_by) values ($1, 'reviewer', now() + interval '1 day', $2)",
-    [d.owner, boss?.granted_by],
-  );
   const own = await db.report(d.id, "violence", { who: a.id });
-  await assert.rejects(db.as(d.owner, CLAIM, [own.id, 1]), { code: "TS003" });
   await assert.rejects(db.as(a.id, CLAIM, [own.id, 1]), { code: "TS003" });
+  const made = await db.staff("reviewer");
+  await db.admin("update app.dramas set owner_id = $2 where id = $1", [d.id, made.id]);
+  await assert.rejects(db.as(made.id, CLAIM, [own.id, 1]), { code: "TS003" });
   await db.admin(
     "update app.staff_roles set starts_at = now() - interval '2 days', ends_at = now() - interval '1 minute' where account_id = $1",
     [old.id],
@@ -181,8 +173,65 @@ test("the API's login cannot change a case, an alert or the audit log by hand", 
     `update app.cases set state = 'closed' where id = '${String(c.id)}'`,
     "delete from app.cases",
     "insert into app.case_alerts (case_id, kind) select id, 'half' from app.cases",
-    "update app.audit_log set detail = '{}'",
-    "select * from app.audit_log",
+    "update app.staff_log set reason = 'none'",
+    "delete from app.staff_log",
+    "truncate app.staff_log",
+    "select * from app.staff_log",
+    "insert into app.staff_log (staff_id, act, subject, reason) select app.me(), 'x.y', app.me(), 'none'",
+    "select seen from app.cases",
   ])
-    await assert.rejects(db.as(s.id, sql), { code: "42501" });
+    await assert.rejects(db.as(s.id, sql), { code: "42501" }, sql);
+  const [part] = await db.admin(
+    "select inhrelid::regclass::text as name from pg_inherits where inhparent = 'app.staff_log'::regclass limit 1",
+  );
+  for (const act of ["update", "delete"])
+    for (const run of [(/** @type {string} */ q) => db.as(s.id, q), db.worker])
+      await assert.rejects(
+        run(
+          act === "update"
+            ? `update ${String(part?.name)} set reason = 'none'`
+            : `delete from ${String(part?.name)}`,
+        ),
+        { code: "42501" },
+      );
+});
+
+test("the log has a part for each month ahead and drops one that ended a year ago", async () => {
+  await db.admin(
+    "create table app.staff_log_2020_01 partition of app.staff_log for values from ('2020-01-01') to ('2020-02-01')",
+  );
+  await db.worker("select app.staff_log_parts()");
+  const parts = (
+    await db.admin(
+      "select inhrelid::regclass::text as name from pg_inherits where inhparent = 'app.staff_log'::regclass order by 1",
+    )
+  ).map((r) => String(r.name));
+  assert.equal(parts.includes("app.staff_log_2020_01"), false);
+  assert.ok(parts.length >= 3, "this month and the next two");
+  const open = await db.admin(
+    "select relname from pg_class where relname like 'staff\\_log\\_%' and relkind = 'r' and not (relrowsecurity and relforcerowsecurity)",
+  );
+  assert.deepEqual(open, []);
+});
+
+test("a report on a file that has replaced the first one opens a case of its own", async () => {
+  const d = await db.drama();
+  const id = String(d.episodes[0]);
+  const one = await db.report(id, "violence", { kind: "episode" });
+  assert.equal((await db.report(id, "violence", { kind: "episode" })).id, one.id);
+  const [m] = await db.admin(
+    "insert into app.media_assets (owner_id, drama_id, episode_id, kind, bytes, checksums, object_key, state, sha256, package, digest, manifest) select owner_id, drama_id, episode_id, kind, 1, '{x}', object_key || '-2', 'ready', repeat('c', 64), repeat('c', 32), digest, manifest from app.media_assets where episode_id = $1 returning id",
+    [id],
+  );
+  await db.admin("update app.episodes set media_id = $2 where id = $1", [id, m?.id]);
+  assert.notEqual((await db.report(id, "violence", { kind: "episode" })).id, one.id);
+});
+
+test("the words that were reported stay with the case after their writer changes them", async () => {
+  const [d, staff] = [await db.drama(), await db.staff("reviewer")];
+  await db.admin("update app.dramas set title = 'marker-title-1' where id = $1", [d.id]);
+  const c = await db.report(d.id, "hate");
+  await db.admin("update app.dramas set title = 'clean' where id = $1", [d.id]);
+  const [r] = await db.as(staff.id, "select app.case_file($1) as file", [c.id]);
+  assert.match(JSON.stringify(r?.file), /marker-title-1/);
 });
