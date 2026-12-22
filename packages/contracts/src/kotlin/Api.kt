@@ -2621,4 +2621,45 @@ class Api(private val calls: Calls) {
         ),
         json(FindInStudioAnswerForm),
     )
+
+    /** The channel's dramas that can follow this one, newest first, 30 to a page. The choice is saved with editDrama under this revision */
+    suspend fun listNextDramas(
+        id: String,
+        after: String? = null,
+    ): Answer<ListNextDramasAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/studio/dramas/${part(id)}/next",
+            Signed.ALWAYS,
+            query = listOf("after" to after),
+        ),
+        json(ListNextDramasAnswerForm),
+    )
+
+    /** How often the end card was seen and tapped in the last 28 days, and the plays that came of it */
+    suspend fun getEndCardNumbers(
+        id: String,
+    ): Answer<GetEndCardNumbersAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/studio/dramas/${part(id)}/end-card",
+            Signed.ALWAYS,
+        ),
+        json(GetEndCardNumbersAnswerForm),
+    )
+
+    /** Views and watch time of the last 60 minutes and 48 hours. An episode is named with its drama */
+    suspend fun getLiveNumbers(
+        id: String,
+        drama: String? = null,
+        episode: String? = null,
+    ): Answer<GetLiveNumbersAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/studio/channels/${part(id)}/live",
+            Signed.ALWAYS,
+            query = listOf("drama" to drama, "episode" to episode),
+        ),
+        json(GetLiveNumbersAnswerForm),
+    )
 }

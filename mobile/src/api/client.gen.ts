@@ -577,6 +577,8 @@ export interface GetPublicDramaAnswer {
   wall: GetPublicDramaWall;
   /** What comes next, without a call: "released" holds runs of numbers that are out, [from, to]; a number between two runs is away. "seasons" holds [season, its first number]. "next_at" is the time of the next release, if one is set. */
   order: GetPublicDramaOrder;
+  /** What follows the last episode that is out, best first: up to three dramas that play now. The phone shows the first one that its viewer has not finished. None: show the way home. */
+  end_card: GetPublicDramaEndCard[];
   episodes: GetPublicDramaEpisode[];
   next: number | null;
 }
@@ -603,6 +605,13 @@ export interface GetPublicDramaOrder {
   released: number[][];
   seasons: number[][];
   next_at: string | null;
+}
+export interface GetPublicDramaEndCard {
+  id: string;
+  title: string;
+  rating: string;
+  channel: GetPublicDramaChannel;
+  cover: GetPublicChannelDramaCover;
 }
 export interface GetPublicDramaEpisode {
   id: string;
@@ -2045,6 +2054,90 @@ export interface FindInStudioItem {
   created_at: string;
 }
 export type FindInStudioItemKind = "drama" | "episode" | (string & {});
+export interface ListNextDramasAnswer {
+  next_drama_id: string | null;
+  revision: number;
+  dramas: ListNextDramasDrama[];
+  next: string | null;
+}
+export interface ListNextDramasDrama {
+  id: string;
+  title: string;
+  rating: string;
+  cover: GetPublicChannelDramaCover | null;
+}
+export interface GetEndCardNumbersAnswer {
+  shown: number;
+  tapped: number;
+  plays: number;
+  next: GetEndCardNumbersNext[];
+}
+export interface GetEndCardNumbersNext {
+  id: string;
+  title: string;
+  plays: number;
+}
+export interface GetLiveNumbersAnswer {
+  /** What had arrived before this minute is counted, and nothing after it */
+  ends_at: string;
+  /** late: counting is more than 5 minutes behind, and the last good numbers are shown; waiting: not out, or just out and not counted yet */
+  state: GetLiveNumbersState;
+  /** What stands over the numbers */
+  line: GetPublicDramaAwayWords;
+  /** The 60 minutes before ends_at */
+  minutes: GetLiveNumbersMinutes;
+  /** 48 hours of India, the running one last */
+  hours: GetLiveNumbersMinutes;
+  releases: GetLiveNumbersRelease[];
+  followers: GetLiveNumbersFollowers;
+  /** Today and the two days before; the note says why a day has changed since it was live */
+  days: GetLiveNumbersDay[];
+}
+export type GetLiveNumbersState = "counted" | "late" | "waiting" | (string & {});
+export interface GetLiveNumbersMinutes {
+  from: string;
+  /** few: fewer than 10 viewers; quiet: nobody at all. Then the note says so, and the total is 0 */
+  state: GetLiveNumbersMinutesState;
+  /** Oldest first. Null: fewer than 10 viewers, or not out yet. 0 only when nobody at all watched */
+  views: (number | null)[];
+  /** Oldest first. Null: fewer than 10 viewers, or not out yet. 0 only when nobody at all watched */
+  watched_ms: (number | null)[];
+  total: GetLiveNumbersMinutesTotal;
+  best: GetLiveNumbersMinutesBest[];
+  /** What to show in the place of the bars and of the list */
+  note: GetPublicDramaAwayWords | null;
+}
+export type GetLiveNumbersMinutesState = "told" | "few" | "quiet" | (string & {});
+export interface GetLiveNumbersMinutesTotal {
+  views: number;
+  watched_ms: number;
+}
+export interface GetLiveNumbersMinutesBest {
+  drama_id: string;
+  title: string;
+  episode_id: string;
+  number: number;
+  views: number;
+  watched_ms: number;
+}
+export interface GetLiveNumbersRelease {
+  at: string;
+  drama_id: string;
+  title: string;
+  from: number;
+  to: number;
+}
+export interface GetLiveNumbersFollowers {
+  count: number;
+  as_of: string | null;
+}
+export interface GetLiveNumbersDay {
+  day: string;
+  views: number;
+  watched_ms: number;
+  live_views: number;
+  note: GetPublicDramaAwayWords | null;
+}
 export type SignInAnswer = SignUpAnswer;
 export type CreateDraftProbeAnswer = ListDraftProbesItem;
 export type GetDraftProbeAnswer = ListDraftProbesItem;
@@ -2111,6 +2204,9 @@ export type GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type GetPublicDramaTrailer = GetPublicChannelDramaCover;
 export type GetPublicDramaTrailerPlay = GetPublicChannelDramaCoverPlay;
 export type GetPublicDramaWallWords = GetPublicDramaAwayWords;
+export type GetPublicDramaEndCardChannel = GetPublicDramaChannel;
+export type GetPublicDramaEndCardCover = GetPublicChannelDramaCover;
+export type GetPublicDramaEndCardCoverPlay = GetPublicChannelDramaCoverPlay;
 export type GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
 export type ListPublicEpisodesEpisode = GetPublicDramaEpisode;
 export type ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
@@ -2311,6 +2407,16 @@ export type CounterClaimAnswer = KeepDeviceAnswer;
 export type DeclareDramaRightsBodyStory = DeclareDramaRightsBodyPicture;
 export type DeclareDramaRightsAnswer = GetDramaRightsAnswer;
 export type FindInStudioItemState = GetStudioHomeDramaState;
+export type ListNextDramasDramaCover = GetPublicChannelDramaCover;
+export type ListNextDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay;
+export type GetLiveNumbersLine = GetPublicDramaAwayWords;
+export type GetLiveNumbersMinutesNote = GetPublicDramaAwayWords;
+export type GetLiveNumbersHours = GetLiveNumbersMinutes;
+export type GetLiveNumbersHoursState = GetLiveNumbersMinutesState;
+export type GetLiveNumbersHoursTotal = GetLiveNumbersMinutesTotal;
+export type GetLiveNumbersHoursBest = GetLiveNumbersMinutesBest;
+export type GetLiveNumbersHoursNote = GetPublicDramaAwayWords;
+export type GetLiveNumbersDayNote = GetPublicDramaAwayWords;
 
 export function createClient(base: string, options: Options = {}) {
   const client = clientOf(base, options);
@@ -2921,5 +3027,14 @@ export function createClient(base: string, options: Options = {}) {
     /** The channel's dramas and episodes by title or number, 50 to a page */
     findInStudio: (input: { channel?: string; q?: string; state?: FindInStudioState; sort?: FindInStudioSort; after?: string } = {}, init?: Init) =>
       call<FindInStudioAnswer>(client, { method: "GET", path: `/api/v1/me/studio/find`, session: true, query: { "channel": input.channel, "q": input.q, "state": input.state, "sort": input.sort, "after": input.after } }, init),
+    /** The channel's dramas that can follow this one, newest first, 30 to a page. The choice is saved with editDrama under this revision */
+    listNextDramas: (input: { id: string; after?: string }, init?: Init) =>
+      call<ListNextDramasAnswer>(client, { method: "GET", path: `/api/v1/studio/dramas/${part(input.id)}/next`, session: true, query: { "after": input.after } }, init),
+    /** How often the end card was seen and tapped in the last 28 days, and the plays that came of it */
+    getEndCardNumbers: (input: { id: string }, init?: Init) =>
+      call<GetEndCardNumbersAnswer>(client, { method: "GET", path: `/api/v1/studio/dramas/${part(input.id)}/end-card`, session: true }, init),
+    /** Views and watch time of the last 60 minutes and 48 hours. An episode is named with its drama */
+    getLiveNumbers: (input: { id: string; drama?: string; episode?: string }, init?: Init) =>
+      call<GetLiveNumbersAnswer>(client, { method: "GET", path: `/api/v1/studio/channels/${part(input.id)}/live`, session: true, query: { "drama": input.drama, "episode": input.episode } }, init),
   };
 }

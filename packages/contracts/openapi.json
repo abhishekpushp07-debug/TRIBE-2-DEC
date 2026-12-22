@@ -7016,6 +7016,7 @@
                     "away",
                     "wall",
                     "order",
+                    "end_card",
                     "episodes",
                     "next"
                   ],
@@ -7305,6 +7306,93 @@
                         }
                       },
                       "description": "What comes next, without a call: \"released\" holds runs of numbers that are out, [from, to]; a number between two\nruns is away. \"seasons\" holds [season, its first number]. \"next_at\" is the time of the next release, if one is set."
+                    },
+                    "end_card": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "rating",
+                          "channel",
+                          "cover"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "string"
+                          },
+                          "channel": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "handle",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "cover": {
+                            "type": "object",
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "description": "What follows the last episode that is out, best first: up to three dramas that play now. The phone shows the first\none that its viewer has not finished. None: show the way home."
                     },
                     "episodes": {
                       "type": "array",
@@ -28324,6 +28412,776 @@
           },
           "409": {
             "description": "CHANNEL_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studio/dramas/{id}/next": {
+      "get": {
+        "operationId": "listNextDramas",
+        "summary": "The channel's dramas that can follow this one, newest first, 30 to a page. The choice is saved with editDrama under this revision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The channel's dramas that can follow this one, newest first, 30 to a page. The choice is saved with editDrama under this revision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "next_drama_id",
+                    "revision",
+                    "dramas",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "next_drama_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "dramas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "rating",
+                          "cover"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "string"
+                          },
+                          "cover": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studio/dramas/{id}/end-card": {
+      "get": {
+        "operationId": "getEndCardNumbers",
+        "summary": "How often the end card was seen and tapped in the last 28 days, and the plays that came of it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How often the end card was seen and tapped in the last 28 days, and the plays that came of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "shown",
+                    "tapped",
+                    "plays",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "shown": {
+                      "type": "integer"
+                    },
+                    "tapped": {
+                      "type": "integer"
+                    },
+                    "plays": {
+                      "type": "integer"
+                    },
+                    "next": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "plays"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "plays": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/studio/channels/{id}/live": {
+      "get": {
+        "operationId": "getLiveNumbers",
+        "summary": "Views and watch time of the last 60 minutes and 48 hours. An episode is named with its drama",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "drama",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "episode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Views and watch time of the last 60 minutes and 48 hours. An episode is named with its drama",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ends_at",
+                    "state",
+                    "line",
+                    "minutes",
+                    "hours",
+                    "releases",
+                    "followers",
+                    "days"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ends_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "What had arrived before this minute is counted, and nothing after it"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "counted",
+                        "late",
+                        "waiting"
+                      ],
+                      "description": "late: counting is more than 5 minutes behind, and the last good numbers are shown; waiting: not out, or just out and not counted yet"
+                    },
+                    "line": {
+                      "type": "object",
+                      "required": [
+                        "en",
+                        "hi"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "en": {
+                          "type": "string"
+                        },
+                        "hi": {
+                          "type": "string"
+                        }
+                      },
+                      "description": "What stands over the numbers"
+                    },
+                    "minutes": {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "state",
+                        "views",
+                        "watched_ms",
+                        "total",
+                        "best",
+                        "note"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "told",
+                            "few",
+                            "quiet"
+                          ],
+                          "description": "few: fewer than 10 viewers; quiet: nobody at all. Then the note says so, and the total is 0"
+                        },
+                        "views": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "description": "Oldest first. Null: fewer than 10 viewers, or not out yet. 0 only when nobody at all watched"
+                        },
+                        "watched_ms": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "description": "Oldest first. Null: fewer than 10 viewers, or not out yet. 0 only when nobody at all watched"
+                        },
+                        "total": {
+                          "type": "object",
+                          "required": [
+                            "views",
+                            "watched_ms"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "views": {
+                              "type": "integer"
+                            },
+                            "watched_ms": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "best": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "drama_id",
+                              "title",
+                              "episode_id",
+                              "number",
+                              "views",
+                              "watched_ms"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "drama_id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "episode_id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "views": {
+                                "type": "integer"
+                              },
+                              "watched_ms": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "note": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "en",
+                            "hi"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            }
+                          },
+                          "description": "What to show in the place of the bars and of the list"
+                        }
+                      },
+                      "description": "The 60 minutes before ends_at"
+                    },
+                    "hours": {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "state",
+                        "views",
+                        "watched_ms",
+                        "total",
+                        "best",
+                        "note"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "told",
+                            "few",
+                            "quiet"
+                          ],
+                          "description": "few: fewer than 10 viewers; quiet: nobody at all. Then the note says so, and the total is 0"
+                        },
+                        "views": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "description": "Oldest first. Null: fewer than 10 viewers, or not out yet. 0 only when nobody at all watched"
+                        },
+                        "watched_ms": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "description": "Oldest first. Null: fewer than 10 viewers, or not out yet. 0 only when nobody at all watched"
+                        },
+                        "total": {
+                          "type": "object",
+                          "required": [
+                            "views",
+                            "watched_ms"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "views": {
+                              "type": "integer"
+                            },
+                            "watched_ms": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "best": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "drama_id",
+                              "title",
+                              "episode_id",
+                              "number",
+                              "views",
+                              "watched_ms"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "drama_id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "episode_id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "views": {
+                                "type": "integer"
+                              },
+                              "watched_ms": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "note": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "required": [
+                            "en",
+                            "hi"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            }
+                          },
+                          "description": "What to show in the place of the bars and of the list"
+                        }
+                      },
+                      "description": "48 hours of India, the running one last"
+                    },
+                    "releases": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "at",
+                          "drama_id",
+                          "title",
+                          "from",
+                          "to"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "drama_id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "from": {
+                            "type": "integer"
+                          },
+                          "to": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "followers": {
+                      "type": "object",
+                      "required": [
+                        "count",
+                        "as_of"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "as_of": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "day",
+                          "views",
+                          "watched_ms",
+                          "live_views",
+                          "note"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "day": {
+                            "type": "string"
+                          },
+                          "views": {
+                            "type": "integer"
+                          },
+                          "watched_ms": {
+                            "type": "integer"
+                          },
+                          "live_views": {
+                            "type": "integer"
+                          },
+                          "note": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "en",
+                              "hi"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "hi": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "description": "Today and the two days before; the note says why a day has changed since it was live"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/problem+json": {
                 "schema": {
