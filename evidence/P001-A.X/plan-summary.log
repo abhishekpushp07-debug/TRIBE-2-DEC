@@ -1,0 +1,14 @@
+✔ X8 checks fresh text without touching it or requiring workbook support (242.234942ms)
+✔ X8 names stale and absent text without repairing either (207.253342ms)
+✔ X8 checks a workbook without saving and catches formula and sheet edits (4278.086272ms)
+✔ X8 rejects a missing or corrupt workbook and invalid arguments without writes (2596.51517ms)
+✔ X9 counts this ledger and dates the historical budget without changing its inputs (891.592406ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8347.14151
+{"suite_ok":true,"tests":5,"pass":5,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

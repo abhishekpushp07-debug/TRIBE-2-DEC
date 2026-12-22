@@ -3,6 +3,7 @@
   "X8 checks a workbook without saving and catches formula and sheet edits",
   "X8 checks fresh text without touching it or requiring workbook support",
   "X8 names stale and absent text without repairing either",
-  "X8 rejects a missing or corrupt workbook and invalid arguments without writes"
+  "X8 rejects a missing or corrupt workbook and invalid arguments without writes",
+  "X9 counts this ledger and dates the historical budget without changing its inputs"
  ]
 }

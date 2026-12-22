@@ -1,0 +1,32 @@
+✖ X9 counts this ledger and dates the historical budget without changing its inputs (721.421327ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 823.371971
+
+✖ failing tests:
+
+test at scripts/test/builders/plan.test.mjs:102:1
+✖ X9 counts this ledger and dates the historical budget without changing its inputs (721.421327ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'The whole build (3,733 pockets; 16 done)'
+  - 'The whole build (3 pockets; 1 done)'
+                       ^
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/builders/plan.test.mjs:126:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The whole build (3,733 pockets; 16 done)',
+    expected: 'The whole build (3 pockets; 1 done)',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -70,3 +70,9 @@ The unchanged redlog record and output live under `evidence/P001-A.X/`.
 The existing tool was added after the phase base, outside the production paths
 in `gate.config.json`. Its first X8 failure proves the rewrite at the recorded
 parent. It cannot establish the first production edit at the phase base.
+
+## X9 · Refresh after matching IDs
+
+Pin the counts on a small mixed-status ledger first. The generator and fixture
+form one change. Regenerate the CSV, Markdown and workbook together in a
+second commit after checking exact ordered IDs, statuses and historical inputs.

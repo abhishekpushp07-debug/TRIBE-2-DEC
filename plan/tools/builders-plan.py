@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parent.parent.parent
 # Keep Plan 05's historical pricing snapshot stable across checks and regeneration.
 BUDGET, SPENT, PRACTICAL = 10000, 1003.38, 0.5
+SNAPSHOT = "Historical budget snapshot from 12 Dec 2026, superseded by D-230."
 OPUS = "Opus 5.5 (xhigh)"
 K1 = "Sonnet 5.5 code on Opus 5.5 tests (xhigh)"
 K2 = "Sonnet 5.5 (xhigh)"
@@ -404,7 +405,8 @@ def workbook(out, budget, spent, pp):
 
     # Phase wise
     phases = sorted({r["phase"] for r in out})
-    ws_p["A1"] = "Phase wise cost: every phase, in build order"; ws_p["A1"].font = f_title
+    ws_p["A1"] = "Phase costs in build order. " + SNAPSHOT
+    ws_p["A1"].font = f_title
     ws_p["A2"] = "Low = everything goes right the first time. Practical = the most likely cost (Summary C9 sets where it sits between low and cap). Max = every cap reached and the Sonnet trials failed."
     ws_p["A2"].font = f_norm
     ph_h = ["Phase", "Wave", "Units", "Pockets", "Done", "Open", "Opus builds (open)", "Sonnet builds (open)", "Retire candidates",
@@ -443,7 +445,8 @@ def workbook(out, budget, spent, pp):
     def pcol(col): return f"'Phase wise'!${col}${p_first}:${col}${p_last}"
 
     # Wave wise
-    ws_w["A1"] = "Wave wise cost against God's Plan's caps (Rule 21)"; ws_w["A1"].font = f_title
+    ws_w["A1"] = "Wave costs. " + SNAPSHOT
+    ws_w["A1"].font = f_title
     wh = ["Wave", "What it builds", "Phases", "God's Plan cap $", "Low $", "Practical $", "Max $", "Practical ÷ cap", "Cumulative practical $", "Budget left after (practical) $"]
     header(ws_w, 3, wh, [8, 34, 12, 12, 10, 11, 10, 10, 13, 15])
     w_first = 4
@@ -473,11 +476,12 @@ def workbook(out, budget, spent, pp):
     s = ws_s
     s.column_dimensions["A"].width = 3; s.column_dimensions["B"].width = 58; s.column_dimensions["C"].width = 16; s.column_dimensions["D"].width = 70
     s["B1"] = "Tribe: who builds every pocket, and what the whole build costs"; s["B1"].font = f_title
-    s["B2"] = "Plan of 12 Dec 2026, written for the owner. Follows GODS-PLAN.md, the build guide and plan/progress.csv. Blue = input, yellow = key lever."; s["B2"].font = f_norm
+    s["B2"] = SNAPSHOT + " Blue = input, yellow = key lever."
+    s["B2"].font = f_norm
     s["B4"] = "Inputs"; s["B4"].font = f_bold
-    rows_in = [(5, "Total budget $", budget, money, "The owner's budget (GODS-PLAN.md)."),
-               (6, "Spent so far $", spent, money2, "Measured: the session meter at 16:41 IST, 12 Dec 2026, less the 10 Dec starting reading."),
-               (7, "Budget left $", "=C5-C6", money, ""),
+    rows_in = [(5, "Original budget $", budget, money, SNAPSHOT),
+               (6, "Spent by 12 Dec 2026 $", spent, money2, "Measured: the session meter at 16:41 IST, 12 Dec 2026, less the 10 Dec starting reading."),
+               (7, "Balance on 12 Dec 2026 $", "=C5-C6", money, ""),
                (8, "Of which Rule 25's reserve, for defects only $", 1078, money, "D-226's budget stop: ordinary work stops at $8,922 of spend; the reserve is never for a method that wandered."),
                (9, "Practical point (0 = low, 1 = cap)", pp, "0.00", "Inferred: this week nearly every pocket had one major finding and one fix round, so the middle of each band is the honest guess.")]
     for r_, lab, v, fmt, note in rows_in:
@@ -486,7 +490,9 @@ def workbook(out, budget, spent, pp):
         c.font = f_norm if isinstance(v, str) else f_in
         if r_ == 9: c.fill = fill_key
         s.cell(row=r_, column=4, value=note).font = f_norm
-    s["B11"] = "The whole build (3,733 pockets; 16 done)"; s["B11"].font = f_bold
+    done = sum(row["status"] == "done" for row in out)
+    s["B11"] = f"The whole build ({len(out):,} pockets; {done:,} done)"
+    s["B11"].font = f_bold
     tot = [(12, "Minimum: everything right the first time $", f"='Phase wise'!L{tx}", money, "Sum of every low end. Close to God's Plan's own targets."),
            (13, "Practical: the most likely cost $", f"='Phase wise'!M{tx}", money, "Each pocket at the practical point between low and cap."),
            (14, "Maximum: every cap reached, Sonnet trials failed $", f"='Phase wise'!N{tx}", money, "The caps stop any pocket from going past this."),
@@ -552,12 +558,13 @@ def markdown(out, tt, budget, spent, pp, share):
             if run > (left if limit is None else limit): break
             last = t["phase"] + " (" + t["wave"] + ")"
         return last
+    balance = f"The balance at 16:41 IST was ${left:,.0f} (${budget:,.0f} less ${spent:,.2f})."
     L = ["# Who builds every pocket, and what the whole build costs (12 Dec 2026)", "",
          "Written by `plan/tools/builders-plan.py` from `plan/progress.csv`, `plan/crucial-units.csv` and `plan/04-builders-P001-P004.md`.",
          "Do not edit by hand: change a band in the script's rules and run it again. Every row is in `plan/05-builders-all.csv`.",
          "The owner's workbook is the same plan with formulas: `python3 plan/tools/builders-plan.py --xlsx <file>`.", "",
          "## The three numbers",
-         f"- Budget left: ${left:,.0f} (${budget:,.0f} less ${spent:,.2f} measured on the meter at 16:41 IST, 12 Dec).",
+         f"- {SNAPSHOT} {balance}",
          f"- Minimum, everything right the first time: ${lo:,.0f}. It reaches {last_paid('low')} within the budget.",
          f"- Practical, the most likely cost: ${pr:,.0f}. It reaches {last_paid('practical')} within the budget.",
          f"- Maximum, every cap reached and the Sonnet trials failed: ${mx:,.0f}.",

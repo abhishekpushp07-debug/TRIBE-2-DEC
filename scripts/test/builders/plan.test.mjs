@@ -98,3 +98,35 @@ test("X8 rejects a missing or corrupt workbook and invalid arguments without wri
   await f.check([cli, "--chec"], 2);
   await f.check([cli, "--check", "--xlsx"], 2);
 });
+
+test("X9 counts this ledger and dates the historical budget without changing its inputs", async (t) => {
+  const f = await fixture(t);
+  await f.put(
+    "plan/progress.csv",
+    [
+      "id,title,status,commit",
+      "P005-A.B,Test runner,todo,",
+      "P005-A.C,Test harness,done,",
+      "P005-A.D,Test policy,blocked,",
+      "",
+    ].join("\n"),
+  );
+  await f.python([cli, ...xlsx]);
+  const result = await f.python([
+    "-c",
+    [
+      "from openpyxl import load_workbook",
+      "s = load_workbook('prices.xlsx', read_only=True)['Summary']",
+      "for address in ('B11', 'B2', 'B7', 'C5', 'C6', 'C7', 'C8'): print(s[address].value)",
+      "print(open('plan/05-builders-all.md').read())",
+    ].join("\n"),
+  ]);
+  const [title, label, balance, budget, spent, formula, reserve, ...text] =
+    result.stdout.split("\n");
+  assert.equal(title, "The whole build (3 pockets; 1 done)");
+  const snapshot = "Historical budget snapshot from 12 Dec 2026, superseded by D-230.";
+  assert.equal(label, snapshot + " Blue = input, yellow = key lever.");
+  assert.equal(balance, "Balance on 12 Dec 2026 $");
+  assert.deepEqual([budget, spent, formula, reserve], ["10000", "1003.38", "=C5-C6", "1078"]);
+  assert.ok(text.join("\n").includes(snapshot));
+});
