@@ -92,7 +92,7 @@ export const key = (): string => `k-${randomUUID()}`;
 export async function openApi(
   tag: string,
   start: (env: Record<string, string>) => Promise<{ url: string; stop: () => Promise<void> }>,
-): Promise<{ s: Stage; call: Caller; close: () => Promise<void> }> {
+): Promise<{ s: Stage; url: string; call: Caller; close: () => Promise<void> }> {
   const s = await Stage.open(tag);
   const limits = { RATE_LIMIT_IP_PER_MIN: "1000000", RATE_LIMIT_PER_MIN: "100000" };
   const api = await start({ DATABASE_URL: s.url, ...limits });
@@ -100,7 +100,7 @@ export async function openApi(
     await api.stop();
     await s.close();
   };
-  return { s, call: caller(api.url), close };
+  return { s, url: api.url, call: caller(api.url), close };
 }
 
 export const freshHandle = (): string => `c${randomUUID().replaceAll("-", "").slice(0, 16)}`;

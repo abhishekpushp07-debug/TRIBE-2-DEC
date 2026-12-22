@@ -4,6 +4,7 @@ import { after, test } from "node:test";
 import { startApi } from "../dist/test/harness.js";
 import { creator, draft, openApi, released as release } from "../../../db/test/drama-api.ts";
 import { only } from "../../../db/test/drama.ts";
+import { SHARED, newCover } from "../../../db/test/link-page.ts";
 
 const { s, call, close } = await openApi("share", startApi);
 after(close);
@@ -64,6 +65,39 @@ test("VD-120.02 a code of what left the public says why; an unknown and a malfor
   );
   for (const { text } of gone) assert.equal(text.includes("Rang"), false);
   assert.equal((await open(one.page.share)).status, 200, "the drama's own code still leads home");
+});
+
+test("VD-120.02 every link to a drama that was taken back, removed or removed by law says so in one word, with no title and no cover; what never was is one 404", async () => {
+  const [hidden, removed, legal] = [await released(), await released(), await released()];
+  /** @param {string} drama @param {string} change */
+  const platform = (drama, change) =>
+    s.asWorker(`update app.dramas set ${change} where id = $1`, [drama]);
+  for (const { id } of [hidden, removed, legal]) await newCover(s, id, SHARED);
+  await hidden.move("hide");
+  await platform(removed.id, "state = 'removed'");
+  await platform(legal.id, "state = 'removed', by_law = true");
+  /** The answer for the app and the page for link readers. @param {string} code */
+  const both = (code) => Promise.all([open(code), call(`GET /api/v1/public/preview/${code}`)]);
+  for (const [{ page }, word] of /** @type {const} */ ([
+    [hidden, "unavailable"],
+    [removed, "rules"],
+    [legal, "legal"],
+  ])) {
+    const codes = [page.share, ...page.episodes.map((e) => e.share)];
+    for (const { status, body, text } of (await Promise.all(codes.map(both))).flat()) {
+      assert.deepEqual([status, body.reason], [410, word]);
+      assert.doesNotMatch(text, /Rang|\/c\/|\.jpg/u);
+    }
+  }
+  const never = await Promise.all(
+    ["0000000000", "x", "<script>"].map((c) => encodeURIComponent(c)).map(both),
+  );
+  const answers = never.flat().map(({ status, text, headers }) => {
+    const same = [...headers].filter(([name]) => name !== "date");
+    return { status, text, same };
+  });
+  assert.deepEqual([answers.length, answers[0]?.status], [6, 404]);
+  for (const answer of answers) assert.deepEqual(answer, answers[0]);
 });
 
 test("hiding and showing again keeps the code, and no draft has one", async () => {

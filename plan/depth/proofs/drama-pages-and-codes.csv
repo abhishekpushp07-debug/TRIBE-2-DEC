@@ -1,0 +1,13 @@
+id,file,test,open
+VD-119.01,apps/api/test/drama-walk.test.mjs,"VD-119.01 30 drafts move, 2 go out and 1 is removed between the pages: what is public all the time is seen once, nothing twice",
+VD-119.03,apps/api/test/drama-walk.test.mjs,"VD-119.03 an odd page value is a 400 or an empty page, and a malformed one never reaches the database",
+VD-119.04,apps/api/test/drama-walk.test.mjs,"VD-119.04 10,000 readers of ten pages are ten keys with one query each for a refill, and a release changes the page that holds it and the total",
+VD-120.01,apps/api/test/drama-codes.test.mjs,"VD-120.01 50 dramas released at the same moment have one code of 10 letters each, made by the release; one released 50 times at once has one",
+VD-120.01,apps/api/test/drama-codes.test.mjs,"VD-120.01 100,000 codes hold no double and no order against time, and 1 million random tries hit none",
+VD-120.02,apps/api/test/drama-share.test.mjs,"VD-120.02 every link to a drama that was taken back, removed or removed by law says so in one word, with no title and no cover; what never was is one 404","another unit (VD-307.04): the cover address of a withdrawn drama is refused within 60 s; today the takedown moves and purges only the videos (p/), the covers (c/) stay"
+VD-120.04,apps/api/test/drama-preview.test.mjs,"VD-120.04 five link readers get title, episode number, text in the drama's language and the wide and the tall cover, the same bytes for each","another unit (VD-215.08): the 1200 by 630 picture itself and its weight; the page names the pictures that the cover's manifest lists under share, and until then the 1080 by 1920 cover"
+VD-120.04,apps/api/test/drama-preview.test.mjs,"a cover without pictures for links gives its largest size, a UA16 drama none, and a drama that is not listed asks to stay out of a search",
+VD-120.04,benchmarks/drama/links.csv,a sent link at the edge,
+VD-120.05,apps/api/test/drama-titles.test.mjs,"VD-120.05 thirty hostile titles are shown as text: no script runs, no tag breaks, nothing is fetched",
+VD-120.08,apps/api/test/drama-rush.test.mjs,"VD-120.08 100,000 people open one link within 10 s: under 50 calls to API and store together",
+VD-120.08,apps/api/test/drama-rush.test.mjs,VD-120.08 a new title and a new cover are in the previews of every place within 60 s,"another unit (VD-307.04 with VD-215.10): the old cover's address lives on for pages in hand and ends after about 60 s; today nothing takes it away, and the two lines ask for opposite things"
