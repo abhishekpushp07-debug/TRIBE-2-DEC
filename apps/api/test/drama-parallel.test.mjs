@@ -52,7 +52,7 @@ class Drama {
   async stored() {
     const read =
       "select id, number, revision from app.episodes where drama_id = $1 order by number";
-    const rows = await s.seed(read, [this.id]);
+    const rows = await s.as(this.as, read, [this.id]);
     return rows.map(({ id, number, revision }) => ({ id, number, revision }));
   }
   /** @param {string} id @returns {Slot} */

@@ -45,8 +45,9 @@ export async function seedDrama(
     [owner],
   );
   const drama = await admin.query(
-    `insert into app.dramas (channel_id, owner_id, title, language, genres, rating, ai_made, state, published_at)
-    select id, $1, 'Test drama', 'hi', '{family}', $2, false, $3, now() from app.channels where owner_id = $1 returning id`,
+    `insert into app.dramas (channel_id, owner_id, title, language, genres, rating, descriptors, ai_made, state, published_at)
+    select id, $1, 'Test drama', 'hi', '{family}', $2, case when $2 = 'U' then '{}' else '{themes}' end::text[], false, $3, now()
+      from app.channels where owner_id = $1 returning id`,
     [owner, rating, state],
   );
   const id = String(drama.rows[0]?.id);

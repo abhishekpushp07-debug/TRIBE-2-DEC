@@ -150,8 +150,9 @@ async function everyone(dramas) {
 test("VD-112.02 guest, holder, expired, revoked, blocked and owner on episodes 1 to 5 of five dramas: 150 of 150 free", async () => {
   const { plain, twelve, all } = await five();
   const viewers = await everyone(all);
-  const heard = await Promise.all(all.map((id) => words(id, viewers)));
-  assert.deepEqual(heard.flat(), Array(150).fill("free"));
+  const heard = [];
+  for (const id of all) heard.push(...(await words(id, viewers)));
+  assert.deepEqual(heard, Array(150).fill("free"));
   const [guest, holder, expired, revoked, , owner] = await words(plain, viewers, [6]);
   assert.deepEqual(
     [guest, holder, expired, revoked, owner],

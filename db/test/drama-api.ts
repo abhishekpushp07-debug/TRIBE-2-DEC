@@ -4,6 +4,10 @@ import { randomUUID } from "node:crypto";
 import { type Account, Stage } from "./drama.ts";
 
 type Nullable<T> = T | null;
+interface Words {
+  en: string;
+  hi: string;
+}
 /** Every member a drama answer may have; a test reads the ones its route returns. */
 export interface Body {
   id: string;
@@ -32,6 +36,15 @@ export interface Body {
   reason: string;
   released: number;
   total: number;
+  /** The numbers that went out and are away now. */
+  away: { number: number; words: Words }[];
+  wall: { free: number; of: number; words: Words };
+  order: {
+    free: number;
+    released: [number, number][];
+    seasons: [number, number][];
+    next_at: Nullable<string>;
+  };
   channel: { id: string; handle: string; name: string };
   cover: Nullable<object>;
   trailer: Nullable<object>;

@@ -89,19 +89,16 @@ VD-110.11,apps/api/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after releas
 VD-110.11,db/test/drama-limits.test.mjs,"VD-110.06, VD-110.11 after release a rating only rises and a yes to AI stays",
 VD-110.12,apps/api/test/drama-create.test.mjs,"VD-109 no channel, a bad detail or an owner in the body makes no drama","build: the codes have no names in Hindi, English and their own script; case: a release in each of the 14 languages"
 VD-111.01,apps/api/test/drama-episodes.test.mjs,VD-111 twenty parallel inserts get twenty different numbers,
-VD-111.02,apps/api/test/drama-episodes.test.mjs,"VD-111 a slot takes the lowest free number, or the one it asks for; season is only a label",build: the refusal of the 501st slot does not say the limit in words; case: 1 to 7 present gives 8
+VD-111.02,apps/api/test/drama-episodes.test.mjs,"VD-111 a slot takes the lowest free number, or the one it asks for; season is only a label",
 VD-111.02,apps/api/test/drama-episodes.test.mjs,"VD-114 a hundred slots in one call; the same key makes no more; 101, and a 501st slot, are refused",
-VD-111.03,apps/api/test/drama-episodes.test.mjs,"VD-114 many slots are renamed in one call, all or none","build: a season may still go backwards along the numbers, by the API and by a range"
-VD-111.04,,,build: the page leaves a removed episode out and marks no gap
+VD-111.03,apps/api/test/drama-episodes.test.mjs,"VD-114 many slots are renamed in one call, all or none",
 VD-112.01,db/test/drama-free.test.mjs,"no creator can give fewer than five free episodes, and may give more",
 VD-112.02,apps/api/test/drama-access.test.mjs,"free, owner, promo, expired, revoked and another account each get the right word",
 VD-112.02,db/test/drama-free.test.mjs,"one access answer: free for guests, locked, then granted, then locked again when revoked or expired",
-VD-112.03,apps/api/test/drama-access.test.mjs,"a grant for one episode opens that one, and a drama may give more than five","case: 5 raised to 12 on the page and the link preview within 60 s, 501 refused; other lane: the grid (Android), 6 to 12 play for a guest (play)"
+VD-112.03,apps/api/test/drama-access.test.mjs,"a grant for one episode opens that one, and a drama may give more than five",
 VD-112.04,apps/api/test/drama-limits.test.mjs,VD-112.04 lowering the free number names the lowest one still allowed,
 VD-112.04,db/test/drama-limits.test.mjs,VD-112.04 an episode that was free once is never locked again,
-VD-112.05,,,"build: the page has no mark for ""all free""; it only gives planned_episodes and free_episodes"
-VD-112.06,db/test/drama-five.test.mjs,"ruling 55: what the platform takes away or holds never moves the wall, and it may give back","case: each of 1 to 5 held in turn, with the words of 5 and 6 read; build: the page does not name the one that is missing; phone: the play order"
-VD-112.07,,,"build: there is no shared sentence ""first 5 of 40 free"" yet"
+VD-112.06,db/test/drama-five.test.mjs,"ruling 55: what the platform takes away or holds never moves the wall, and it may give back",
 VD-113.01,apps/api/test/drama-episodes.test.mjs,VD-113 drafts change places in one call; a released episode keeps its number,case: 8 episodes with 1 to 5 released (shown: 7 with 1 released)
 VD-113.01,db/test/drama-free.test.mjs,"a released episode keeps its number, a draft may move",
 VD-113.02,apps/api/test/drama-episodes.test.mjs,VD-113 drafts change places in one call; a released episode keeps its number,"plan line: the call takes the drafts that change places, not the full list, and no revision; a repeated id is 400, an unknown one 404, and a missing one is no error"
