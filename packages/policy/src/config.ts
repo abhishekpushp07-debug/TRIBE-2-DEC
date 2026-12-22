@@ -24,6 +24,12 @@ export const REGISTRY = {
   ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
   ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
   ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
+  // VD-201: any S3-type object store. One empty value switches uploads off (503); the API still starts.
+  STORE_ENDPOINT: { scope: "both", default: "" },
+  STORE_REGION: { scope: "both", default: "" },
+  STORE_BUCKET: { scope: "both", default: "" },
+  STORE_KEY_ID: { scope: "both", default: "", secret: true },
+  STORE_SECRET: { scope: "both", default: "", secret: true },
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },
