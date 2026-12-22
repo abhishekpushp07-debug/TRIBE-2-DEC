@@ -143,7 +143,10 @@ const parser = json({
 });
 const hasBody = (req: Request) =>
   Number(req.headers["content-length"] || 0) > 0 || req.headers["transfer-encoding"] !== undefined;
+// VD-217. The one file that comes to the API itself. Its route reads the bytes, after it has looked at who sends them.
+const CAPTION_FILE = /^\/api\/v1\/dramas\/[^/]+\/episodes\/[^/]+\/captions\/[^/]+\/?$/i;
 export const body: Mw = (req, res, next) => {
+  if (req.method === "PUT" && CAPTION_FILE.test(req.path)) return next();
   if (hasBody(req) && !req.is(jsonTypes)) return sendProblem(res, "UNSUPPORTED_MEDIA_TYPE");
   parseJson(req, res, next);
 };
