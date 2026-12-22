@@ -1,0 +1,88 @@
+✖ R an Indian evening is stored at 12:30 UTC and displayed at 18:00 IST (3.181791ms)
+✖ R Indian midnight crosses year and leap-day boundaries (0.571998ms)
+✖ R only exact valid calendar minutes and instants are accepted (0.471679ms)
+✖ Q event time is database time across two session zones (0.568923ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 219.209253
+
+✖ failing tests:
+
+test at db/test/india-time.test.mjs:15:1
+✖ R an Indian evening is stored at 12:30 UTC and displayed at 18:00 IST (3.181791ms)
+  AssertionError [ERR_ASSERTION]: the presentation directory must declare ESM to run its TypeScript source
+      at calendar (file://<repo>/db/test/india-time.test.mjs:8:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/india-time.test.mjs:16:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/india-time.test.mjs:23:1
+✖ R Indian midnight crosses year and leap-day boundaries (0.571998ms)
+  AssertionError [ERR_ASSERTION]: the presentation directory must declare ESM to run its TypeScript source
+      at calendar (file://<repo>/db/test/india-time.test.mjs:8:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/india-time.test.mjs:24:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/india-time.test.mjs:40:1
+✖ R only exact valid calendar minutes and instants are accepted (0.471679ms)
+  AssertionError [ERR_ASSERTION]: the presentation directory must declare ESM to run its TypeScript source
+      at calendar (file://<repo>/db/test/india-time.test.mjs:8:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/india-time.test.mjs:41:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at db/test/india-time.test.mjs:68:1
+✖ Q event time is database time across two session zones (0.568923ms)
+  AssertionError [ERR_ASSERTION]: the presentation directory must declare ESM to run its TypeScript source
+      at calendar (file://<repo>/db/test/india-time.test.mjs:8:10)
+      at TestContext.<anonymous> (file://<repo>/db/test/india-time.test.mjs:69:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -107,3 +107,15 @@ of a new review to return its ID. Verify the shape of pending facts on
 write so retry cannot silently coerce a numeric ID. All three failure
 modes were reproduced before tightening the migration. An old database
 with duplicate historical reviews needs no rewrite.
+
+### A.Q, A.R and A.V · Database and display time
+
+D-183 assigns stored instants to PostgreSQL. JRN-1312 and REQ-1315
+give the 18:00 IST example. Verify a live event against the transaction's
+timestamp and read it back from another session with a different time
+zone. Seed a known timestamp in an isolated fixture, never a process
+clock override. Keep India input and output in an isolated presentation
+module in the policy package. Validate an exact minute by round-tripping
+through Asia/Kolkata. No new dependency or old command implementation.
+A.Q and A.R are L1 with caps of $18 and $24. A.V is the one-page usage
+contract for the new surface. Preserve prior entry points until cutover.

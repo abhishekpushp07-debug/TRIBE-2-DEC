@@ -28,3 +28,8 @@
 - [x] T026 [head] Build `apps/api/src/receipts/intake.ts` for the intake and recovery transaction. Save `evidence/P004/projection.txt` and `evidence/P004/quality.txt`.
 - [x] T027 [head] Register `specs/P004/defects/projection.json` and `evidence/P004.mut-projection/mutations.json`.
 - [x] T028 [head] Reproduce index drift, suppressed review and malformed pending facts in `evidence/redlogs/P004-A.N.r3.json` and `evidence/redlogs/P004-A.N.r3.log`. Tighten 0014 before integration.
+- [x] T029 [head] Prove the new display contract in `db/test/india-time.test.mjs`, `evidence/redlogs/P004-A.R.r1.json` and `evidence/redlogs/P004-A.R.r1.log`.
+- [x] T030 [head] Implement `packages/policy/src/presentation/india.ts` and `packages/policy/src/presentation/package.json`. Verify the database instant and record `evidence/P004/india.txt`.
+- [x] T031 [head] Bind `specs/P004/defects/india.json`, `evidence/P004.mut-india/mutations.json`. Update the crucial registry and card.
+- [x] T032 [head] Describe the new caller contract in `specs/P004/usage.md`.
+- [x] T033 [head] Verify the missing transformations separately in `evidence/redlogs/P004-A.R.r2.json` and `evidence/redlogs/P004-A.R.r2.log`.

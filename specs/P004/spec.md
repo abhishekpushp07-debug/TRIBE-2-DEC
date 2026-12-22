@@ -98,6 +98,17 @@ a populated ledger and be testable without the old command engine.
   retries cannot process the same row. Never use webhook data as proof
   of payment or as authorization for access to a resource.
 
+## A.Q and A.R · Clock and presentation
+
+- R16. Save real delivery times as timestamptz using transaction time.
+  Distinct database time zones must read the same instant. Tests set
+  their own timestamps directly. A route never chooses the server clock.
+- R17. Convert a valid modern Indian wall minute to a UTC instant and
+  project instants back to YYYY-MM-DD HH:mm IST at the display boundary.
+  Handle leap years and date and year changes without local machine
+  defaults. Reject impossible dates, offsets, seconds and invalid instants
+  with a fixed error that includes none of the submitted text.
+
 ## Tests
 
 In db/test/command-keys.test.mjs
@@ -170,3 +181,10 @@ In db/test/inbox-flow.test.mjs
 - R13: O no forged or mismatched event can reach local effects
 - R11: N competing deliveries leave one effect and one review per digest
 - R14: N a missing finish rolls back local changes before retry
+
+In db/test/india-time.test.mjs
+
+- R17: R an Indian evening is stored at 12:30 UTC and displayed at 18:00 IST
+- R17: R Indian midnight crosses year and leap-day boundaries
+- R17: R only exact valid calendar minutes and instants are accepted
+- R16: Q event time is database time across two session zones
