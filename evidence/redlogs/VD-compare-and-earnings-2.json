@@ -1,0 +1,45 @@
+{
+ "pocket": "VD-compare-and-earnings-2",
+ "recorded_at": "2026-12-22T17:58:23.248Z",
+ "head": "12aa8bc95ead693dd64ad911da4811a39b86698f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? db/test/earn-preview.test.mjs",
+  "?? db/test/earn-rights.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-concurrency=1 db/test/earn-preview.test.mjs db/test/earn-rights.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/studio/earnings.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/earnings-contract.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/preview.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/sales.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/studio/sales-file.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/earnings.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-compare-and-earnings-2.log"
+}

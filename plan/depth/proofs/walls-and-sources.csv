@@ -1,0 +1,21 @@
+id,file,test,open
+VD-612.01,apps/api/test/studio-signals.test.mjs,"4,000 sights of a lock, 700 taps, 90 wishes and 50 end cards, each sent twice, count once; an unknown kind is dropped and counted",
+VD-612.02,apps/api/test/studio-signals.test.mjs,"the signals of a batch wait for no row that others read: another transaction holds the drama, its wall and its numbers",
+VD-612.02,,,"5,000 lock taps a second on top of the full load for ten minutes with the same number of requests and p99 within 5%: needs the load driver of VD-904"
+VD-612.03,apps/api/test/studio-walk-persons.test.mjs,"200 people tap 1 to 20 times and the owner 50 times, on a guest phone too: the page says 200",
+VD-612.03,,,the taps of two editors count nowhere: needs the members of a channel (VD-623.01) in the view app.drama_team
+VD-612.04,apps/api/test/studio-signals.test.mjs,"300 taps of guests without a network, each sent twice the next day, are 300 on the day before",
+VD-612.05,apps/api/test/studio-walk-people.test.mjs,"10,000 viewers with known stops over 60 episodes: 60 of 60 counts and 59 of 59 steps are exact, resent records add nothing",
+VD-612.05,apps/worker/test/drama-walk.test.mjs,"the numbers are the same whatever order the records come in, however the steps are cut, and when a guest signs in",
+VD-612.06,apps/api/test/studio-walk-people.test.mjs,"the wall in order: 5,000 finish the last free episode, 3,000 see the lock, 900 tap, 120 open, 20 of them by a code without a tap",
+VD-612.07,apps/api/test/studio-walk-people.test.mjs,"after 5 for 10 days, then after 8: two rows with their dates, 1,000 and 600 finishers, and people of both count once in each",
+VD-612.08,apps/api/test/studio-walk-persons.test.mjs,"500 people, each a guest first and then signed in on two phones, are 500 at every step of the walk and the wall",
+VD-612.08,apps/api/test/studio-walk-persons.test.mjs,"two accounts on one phone are two people, and the guest before them belongs to the first",
+VD-612.09,apps/api/test/studio-walk-people.test.mjs,"300 people watch episodes 1, 3, 2: each counts 300, both steps count 300, whichever record arrives first",
+VD-612.10,apps/api/test/studio-walk-people.test.mjs,"20 dramas: the page names the episode after which the most of 100 stop, and by how many; under 100 people it names none",
+VD-612.10,apps/api/test/studio-walk-people.test.mjs,an episode that came out this week is not why people stop before it,
+VD-612.10,,,"the sentence in Hindi and English on the page, and one tap from it to the leaving curve of that episode: needs the frame of the pages (VD-601.03) and the curve of VD-611.04"
+VD-612.11,apps/api/test/studio-walk-people.test.mjs,"two weeks of starters of whom 60% and 30% go on: 60 and 30, all time 45, and a week with nine starters shows no numbers",
+VD-612.12,apps/api/test/studio-signals.test.mjs,"of 100 who finish the free episodes in a day 30 want episode 6: 30 of 100, and other days stay as planted",
+VD-612.13,apps/api/test/studio-walk-persons.test.mjs,"50 of 1,000 accounts are deleted: no row with their ids is left in the walk, and every number shown stands as before",
+VD-612.13,apps/api/test/studio-walk-persons.test.mjs,"who clears the history or takes the drama out of it is no longer in the walk, the past numbers stay, and old records do not bring him back",

@@ -1,0 +1,36 @@
+{
+ "pocket": "first-start-following-2",
+ "recorded_at": "2026-12-22T17:59:28.479Z",
+ "head": "aa5240c81581aea790c8001123da1addc8372b3f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/api/src/drama/feed/choices.ts",
+  "M  apps/api/src/drama/feed/contract-own.ts",
+  "A  apps/api/src/drama/feed/following-seen.ts",
+  "MM apps/api/src/drama/feed/index.ts",
+  "MM apps/api/src/drama/feed/me-feed.ts",
+  "A  apps/api/test/drama-opening.test.mjs",
+  "A  db/migrations/0310_first_start.down.sql",
+  "A  db/migrations/0310_first_start.sql",
+  "A  db/test/feed-choices-join.test.mjs",
+  "A  db/test/feed-continue-join.test.mjs",
+  "A  db/test/feed-following-seen.test.mjs",
+  "AM db/test/feed-guest.ts",
+  "M  db/test/feed-member.ts",
+  "A  db/test/second-session.ts",
+  "A  evidence/redlogs/first-start-following-1.json",
+  "M  packages/validators/src/feed-own.ts",
+  "?? apps/android/test/first-start.test.mjs",
+  "?? evidence/redlogs/first-start-following-1.log"
+ ],
+ "command": "node --test --test-reporter=spec db/test/feed-following-seen.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/feed/own-parts.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "first-start-following-2.log"
+}

@@ -1,6 +1,12 @@
 // The contract of one viewer's own part of the feed. Every line needs a session; no change needs an Idempotency-Key, because
 // each is an upsert or a delete under its natural key.
-import { ChoicesInput, HIDE_REASONS, HideInput } from "@tribe/validators";
+import {
+  ChoicesInput,
+  FollowingSeenInput,
+  HIDE_REASONS,
+  HideInput,
+  ScreenInput,
+} from "@tribe/validators";
 import { Play } from "../catalogue/contract-public";
 import { bool, int, list, object, operation, orNull, str, time } from "../catalogue/operation";
 import type { Operation } from "../shared";
@@ -19,7 +25,17 @@ const query = (name: string, description: string) => ({
   description,
 });
 const Hidden = object({ hidden: bool });
-const Choices = object({ languages: list(str), genres: list(str), chosen_at: orNull(time) });
+const Choices = object({
+  languages: list(str),
+  genres: list(str),
+  chosen_at: orNull(time),
+  screen: {
+    ...orNull(str),
+    description: `The language of the app, "en" or "hi"; null follows the phone`,
+  },
+  screen_at: orNull(time),
+});
+const Fresh = object({ new: int, seen_at: orNull(time) });
 
 const Order = object({
   fallback: bool,
@@ -141,5 +157,22 @@ export const OWN: readonly Operation[] = [
       "Chosen languages and genres; the newest chosen_at stands, whichever phone sends it last",
     ok: Choices,
     body: ChoicesInput,
+  }),
+  own("put /api/v1/me/choices/screen", {
+    id: "setScreenLanguage",
+    summary: "The language of the app, on every phone of the caller; the newest chosen_at stands",
+    ok: Choices,
+    body: ScreenInput,
+  }),
+  own("get /api/v1/me/following/seen", {
+    id: "getFollowingSeen",
+    summary: "How many cards of the following feed came after the caller last saw it",
+    ok: Fresh,
+  }),
+  own("put /api/v1/me/following/seen", {
+    id: "setFollowingSeen",
+    summary: "The following feed was seen up to this moment; an older one changes nothing",
+    ok: Fresh,
+    body: FollowingSeenInput,
   }),
 ];

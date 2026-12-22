@@ -1114,6 +1114,42 @@ class Api(private val calls: Calls) {
         json(GetChoicesAnswerForm),
     )
 
+    /** The language of the app, on every phone of the caller; the newest chosen_at stands */
+    suspend fun setScreenLanguage(
+        body: SetScreenLanguageBody,
+    ): Answer<GetChoicesAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/choices/screen",
+            Signed.ALWAYS,
+            body = SetScreenLanguageBodyForm.write(body),
+        ),
+        json(GetChoicesAnswerForm),
+    )
+
+    /** How many cards of the following feed came after the caller last saw it */
+    suspend fun getFollowingSeen(): Answer<GetFollowingSeenAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/following/seen",
+            Signed.ALWAYS,
+        ),
+        json(GetFollowingSeenAnswerForm),
+    )
+
+    /** The following feed was seen up to this moment; an older one changes nothing */
+    suspend fun setFollowingSeen(
+        body: SetFollowingSeenBody,
+    ): Answer<GetFollowingSeenAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/following/seen",
+            Signed.ALWAYS,
+            body = SetFollowingSeenBodyForm.write(body),
+        ),
+        json(GetFollowingSeenAnswerForm),
+    )
+
     /** Home of one language: its shelves in order with their first ten cards, and the chips with something behind them */
     suspend fun getHome(
         language: String,
@@ -2724,5 +2760,89 @@ class Api(private val calls: Calls) {
             query = listOf("channel" to channel, "q" to q, "state" to state?.text, "sort" to sort?.text, "after" to after),
         ),
         json(FindInStudioAnswerForm),
+    )
+
+    /** How people walk from episode to episode, all or by the week they began, and what the wall does */
+    suspend fun getDramaWalk(
+        id: String,
+        week: Day? = null,
+    ): Answer<GetDramaWalkAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/walk",
+            Signed.ALWAYS,
+            query = listOf("week" to week?.text),
+        ),
+        json(GetDramaWalkAnswerForm),
+    )
+
+    /** Which locked episodes people tapped or asked for, day by day */
+    suspend fun getDramaInterest(
+        id: String,
+        days: GetDramaInterestDays,
+    ): Answer<GetDramaInterestAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/interest",
+            Signed.ALWAYS,
+            query = listOf("days" to days.text),
+        ),
+        json(GetDramaInterestAnswerForm),
+    )
+
+    /** Two to five dramas or episodes of one channel over the same days, or each from its own release */
+    suspend fun compareDramas(
+        dramas: String? = null,
+        episodes: String? = null,
+        first: CompareDramasFirst? = null,
+        from: Day? = null,
+        to: Day? = null,
+    ): Answer<CompareDramasAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/compare",
+            Signed.ALWAYS,
+            query = listOf("dramas" to dramas, "episodes" to episodes, "first" to first?.text, "from" to from?.text, "to" to to?.text),
+        ),
+        json(CompareDramasAnswerForm),
+    )
+
+    /** Each episode's views beside what is usual for its drama at the same age */
+    suspend fun getUsual(
+        id: String,
+    ): Answer<GetUsualAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/usual",
+            Signed.ALWAYS,
+        ),
+        json(GetUsualAnswerForm),
+    )
+
+    /** What a drama might earn: people who wanted its locked episodes, times a price, times a share. For the owner alone; nothing is stored */
+    suspend fun getEarningsPreview(
+        id: String,
+        price: Long? = null,
+        share: Double? = null,
+    ): Answer<GetEarningsPreviewAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/dramas/${part(id)}/earnings",
+            Signed.ALWAYS,
+            query = listOf("price" to price?.toString(), "share" to share?.toString()),
+        ),
+        json(GetEarningsPreviewAnswerForm),
+    )
+
+    /** The real sales of a channel by the supplier's report, for its owner alone */
+    suspend fun getSales(
+        id: String,
+    ): Answer<GetSalesAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/channels/${part(id)}/sales",
+            Signed.ALWAYS,
+        ),
+        json(GetSalesAnswerForm),
     )
 }
