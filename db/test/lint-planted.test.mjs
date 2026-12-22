@@ -2,23 +2,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { after, test } from "node:test";
-import pg from "pg";
-import { cloneDb, ensureTemplate } from "../testdb.mjs";
+import { test } from "node:test";
+import { ownedDb } from "./owned.ts";
 
-await ensureTemplate();
-const db = await cloneDb("planted");
-const owner = new pg.Client({ connectionString: db.urls.migrator });
-await owner.connect();
-after(async () => {
-  await owner.end();
-  await db.drop();
-});
+const { name, owner } = await ownedDb("planted");
 
 /** The lint as `make dblint` and the pipeline run it. @returns {{ status: number | null, problems: string[] }} */
 function lint() {
   const tool = join(import.meta.dirname, "..", "lint.mjs");
-  const r = spawnSync(process.execPath, [tool, "db", db.name], { encoding: "utf8" });
+  const r = spawnSync(process.execPath, [tool, "db", name], { encoding: "utf8" });
   return { status: r.status, problems: JSON.parse(r.stdout).problems };
 }
 const POLICY = "for all to app_worker using ((select app.worker_id()) is not null)";

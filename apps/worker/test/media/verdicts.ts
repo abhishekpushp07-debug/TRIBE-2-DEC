@@ -1,6 +1,6 @@
 // The doors of 0023 as the worker calls them, and where a file stands afterwards.
 import type { Client, Pool } from "pg";
-import { asWorker, one, type Seeded } from "./kit.ts";
+import { asWorker, doors, finished, one, seed, type Seeded, signedIn } from "./kit.ts";
 
 export const SHA = "a".repeat(64);
 export const OTHER = "b".repeat(64);
@@ -12,13 +12,45 @@ export interface Stand {
 }
 
 /** The first column called "answer" of one worker statement. */
-export const answerOf =
+const answerOf =
   (pool: Pool) =>
   (sql: string, args: unknown[]): Promise<string | undefined> =>
     asWorker(
       pool,
       "w",
     )(async (c) => (await c.query<{ answer: string }>(sql, args)).rows[0]?.answer);
+
+type Doors = Parameters<typeof doors>;
+/** Of db/testdb.mjs, which a compiled file cannot find by itself. */
+interface Databases {
+  ensureTemplate: () => Promise<unknown>;
+  cloneDb: (tag: string) => Promise<Doors[0]>;
+  adminClient: Doors[1];
+}
+/** One private database, and every hand that touches a file in it. */
+export interface Desk {
+  admin: Client;
+  pool: Pool;
+  /** One statement as a signed-in creator; answers with the number of rows. */
+  as: (who: string, sql: string, args: unknown[]) => Promise<number | null>;
+  /** A finished conversion that waits for its verdict. */
+  converted: (file?: Parameters<typeof finished>[1]) => Promise<Seeded>;
+  work: ReturnType<typeof answerOf>;
+  /** Somebody of the staff, whom no other row knows. */
+  staff: () => Promise<string>;
+}
+export async function desk(tag: string, databases: Databases): Promise<Desk> {
+  await databases.ensureTemplate();
+  const { admin, api, pool } = await doors(await databases.cloneDb(tag), databases.adminClient);
+  return {
+    admin,
+    pool,
+    as: (who, sql, args) => signedIn(api, who, [sql, args]),
+    converted: (file) => finished(admin, file),
+    work: answerOf(pool),
+    staff: async () => (await seed(admin)).owner,
+  };
+}
 
 export const settle = (pool: Pool, s: Seeded): Promise<string | undefined> =>
   answerOf(pool)("select app.settle_media($1) as answer", [s.asset]);

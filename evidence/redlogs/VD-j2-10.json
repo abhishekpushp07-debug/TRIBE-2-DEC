@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-j2-10",
+ "recorded_at": "2026-12-22T17:48:36.041Z",
+ "head": "d17df1252d3b46f3d593beb893d454f969074031",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-next.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=60000 apps/api/test/drama-next.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  }
+ ],
+ "log": "VD-j2-10.log"
+}
