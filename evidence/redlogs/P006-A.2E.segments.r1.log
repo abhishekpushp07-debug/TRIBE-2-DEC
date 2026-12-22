@@ -1,0 +1,31 @@
+✔ P006 CLASS keeps practice local while changing the sky (16.059276ms)
+✔ P006 CLASS has the same localized actions and prompts in both scripts (9.137118ms)
+✔ P006 CLASS gives the design button a minimum 48 dp hit area (4.218962ms)
+✖ P006 CLASS outlines pending lessons and fills completed lessons without new speech (40.16169ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 262.99567
+
+✖ failing tests:
+
+test at apps/android/test/lesson.test.mjs:76:1
+✖ P006 CLASS outlines pending lessons and fills completed lessons without new speech (40.16169ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(bar.includes(".background(direction.action, CircleShape)"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/lesson.test.mjs:83:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

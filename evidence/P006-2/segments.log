@@ -1,0 +1,46 @@
+✔ P006 CLASS keeps practice local while changing the sky (78.294128ms)
+✔ P006 CLASS has the same localized actions and prompts in both scripts (23.558912ms)
+✔ P006 CLASS gives the design button a minimum 48 dp hit area (29.662449ms)
+✔ P006 CLASS outlines pending lessons and fills completed lessons without new speech (5.357101ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 372.212197
+{"suite_ok":true,"tests":4,"pass":4,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:testDebugUnitTest --tests dev.tribe.app.glass.DirectionTest.lessonMarksRemainDistinctOnTheBrightestPanel :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 34s
+<testsuite name="dev.tribe.app.glass.DirectionTest" tests="1" skipped="0" failures="0" errors="0">
+  <testcase name="lessonMarksRemainDistinctOnTheBrightestPanel" classname="dev.tribe.app.glass.DirectionTest" time="0.496"/>
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Tribe Demo'
+application-label-hi:'Tribe डेमो'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+    resource 0x7f090026 string/feed_for_you
+      () "For you"
+      (hi) "आपके लिए"
+--
+    resource 0x7f090041 string/paywall_notice
+      () "Demo only. No charge."
+      (hi) "सिर्फ़ डेमो है। कोई शुल्क नहीं लगेगा।"
+    resource 0x7f090042 string/paywall_price
+      () "One-time ₹19"
+      (hi) "एक बार ₹19"
+--
+    resource 0x7f09004c string/player_title
+      () "After the rain"
+      (hi) "बारिश के बाद"
+--
+    resource 0x7f09005a string/scenes_choose
+      () "Choose a screen"
+      (hi) "स्क्रीन चुनें"
+Local demo signature verified.
+8ae3d14141f5bd68277dd42d3ae55f78cef5bde1f09d7f635a8686901a36ec05  Tribe-Design-Demo.apk
+10047157 Tribe-Design-Demo.apk

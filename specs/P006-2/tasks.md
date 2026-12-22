@@ -46,3 +46,6 @@
 - [x] T044 [overview] Verify R5 and R26 after the five-screen build. Inspect the unsigned release manifest, resources and R8 class mapping locally and record the scope in `evidence/P006-2/isolation.log` and `reports/P006-2.md`.
 - [x] T045 [overview] Compare the native captures and record the static results in `design/scorecard.md` and `evidence/P006-2/panel-contrast.log`.
 - [ ] T046 [overview] Add device timing, bundle cost and the final choice in `design/scorecard.md` once measured.
+- [x] T047 [head-band] Distinguish completion by shape in `apps/android/test/lesson.test.mjs`, check worst-case contrast in `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt` and update `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt`.
+- [x] T048 [overview] Refresh the isolated build and progress checks in `evidence/P006-2/segments.log` and `apps/android/test/test-names.json`.
+- [ ] T049 [overview] Recheck `apps/android/app/src/test/screenshots/class/` and `apps/android/app/src/test/screenshots/picker/`. Record the new scope in `reports/P006-2.md` and `evidence/P006-2/segment-captures.log`.

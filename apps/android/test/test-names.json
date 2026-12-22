@@ -40,7 +40,8 @@
  "apps/android/test/lesson.test.mjs": [
   "P006 CLASS gives the design button a minimum 48 dp hit area",
   "P006 CLASS has the same localized actions and prompts in both scripts",
-  "P006 CLASS keeps practice local while changing the sky"
+  "P006 CLASS keeps practice local while changing the sky",
+  "P006 CLASS outlines pending lessons and fills completed lessons without new speech"
  ],
  "apps/android/test/notifications.test.mjs": [
   "P006 notification routing requires a delivery session and an eligibility check"

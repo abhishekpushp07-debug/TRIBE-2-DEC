@@ -209,3 +209,10 @@ evidence level of every column. Include both languages, the dark theme,
 beauty, distinctness, worst-case text contrast, Hindi typography, size cost,
 frame rate and tap response. A static lead cannot win the release decision.
 Keep the owner override window for the documented final selection.
+
+## 2E · Pending lessons
+
+R28. Distinguish the five segments by shape as well as color. Use a
+solid completed step and an outlined empty step. Both must reach at least
+3 to 1 against the brightest possible panel in all ten directions. Keep
+the existing spoken count and the same five positions, spacing and height.

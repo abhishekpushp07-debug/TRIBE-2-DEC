@@ -72,3 +72,17 @@ test("P006 CLASS gives the design button a minimum 48 dp hit area", async () => 
   assert.ok(selector.includes("contentAlignment = Alignment.Center"));
   assert.ok(selector.includes("clearAndSetSemantics { contentDescription = description }"));
 });
+
+test("P006 CLASS outlines pending lessons and fills completed lessons without new speech", async () => {
+  const scene = await text(folder + "ClassScene.kt");
+  const bar = scene.slice(
+    scene.indexOf("repeat(lesson.total)"),
+    scene.indexOf("if (lesson.practicing)"),
+  );
+  assert.ok(bar.includes("if (step < lesson.completed)"));
+  assert.ok(bar.includes(".background(direction.action, CircleShape)"));
+  assert.ok(bar.includes(".border(1.dp, Glass.Muted, CircleShape)"));
+  assert.ok(bar.includes(".height(6.dp)"));
+  assert.doesNotMatch(bar, /direction\.rim|\.clickable|contentDescription|\.semantics/u);
+  assert.equal(scene.match(/R\.string\.lesson_progress/gu)?.length, 1);
+});

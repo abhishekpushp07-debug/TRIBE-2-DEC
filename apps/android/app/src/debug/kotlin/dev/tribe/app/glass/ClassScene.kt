@@ -106,8 +106,14 @@ private fun LessonPanel(direction: Direction, lesson: Lesson, update: (Lesson) -
         )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(lesson.total) { step ->
-                val color = if (step < lesson.completed) direction.action else direction.rim
-                Spacer(Modifier.weight(1f).height(6.dp).background(color, CircleShape))
+                val segment = Modifier.weight(1f).height(6.dp)
+                Spacer(
+                    if (step < lesson.completed) {
+                        segment.background(direction.action, CircleShape)
+                    } else {
+                        segment.border(1.dp, Glass.Muted, CircleShape)
+                    },
+                )
             }
         }
         if (lesson.practicing) {

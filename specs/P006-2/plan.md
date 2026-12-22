@@ -73,3 +73,11 @@ matching content and inspect the smallest view first. Calculate WCAG text
 contrast for opaque foregrounds against the brightest possible composited
 panel. Record subjective judgments separately from measurements. Require
 real phone and bundle evidence before ranking for release.
+
+## Lesson progress follow-up
+
+The design review found the general card rim too faint for the empty
+parts of progress. Keep that rim on cards. Make a hollow segment with
+a 1 dp Muted stroke. Preserve the complete step, description and panel
+height. Compare the changed rows with the original captures. Leave the
+other four scenes alone.
