@@ -1,4 +1,4 @@
-// VD-501: many phones share one commit; nothing that was acknowledged is ever lost, and nobody can flood it.
+// VD-501: many phones share one commit; what was acknowledged is stored, also when the API process is killed; and the bounds.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ticket, beacon, send, state } from "../../../db/test/beacon-lab.ts";
@@ -47,7 +47,7 @@ test("a database that does not answer gives 503 with a wait, and the resend coun
 });
 
 /** A buffer whose writes end when the test says so. */
-async function buffer() {
+async function buffer(patience = 4000) {
   const { Intake } = await built("apps/api/dist/src/drama/watch/intake.js");
   /** @type {{ rows: number, ok: () => void }[]} */
   const writes = [];
@@ -60,7 +60,7 @@ async function buffer() {
     });
     count.open--;
   };
-  const intake = new Intake(write);
+  const intake = new Intake(write, patience);
   const row = Object.freeze({});
   /** @type {(n: number) => Promise<unknown>} */
   const add = (n) => intake.add({ beacons: Array(n).fill(row), signals: [], cards: [] });
@@ -122,6 +122,20 @@ test("one ticket may send 120 records a minute; other phones behind the same add
     429,
     "the day limit is in the ticket",
   );
+});
+
+test("nobody waits in the buffer without end: a call that is too old is turned away and never written", async () => {
+  const { writes, add } = await buffer(100);
+  const full = [add(1000), add(1000)];
+  const late = add(20).then(
+    () => "written",
+    (/** @type {unknown} */ error) => String(error),
+  );
+  await wait(150);
+  for (const w of writes) w.ok();
+  assert.match(await late, /PLAYBACK_UNAVAILABLE/u);
+  await Promise.all(full);
+  assert.equal(writes.length, 2);
 });
 
 /** @param {string} share */

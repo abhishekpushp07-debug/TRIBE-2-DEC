@@ -36,6 +36,10 @@ const ACCESS = `
       from (select now() + make_interval(secs => $5) as ends) t where exists (select from answer where refusal is null and (whole is not null or single is not null)))
   select * from answer order by number`;
 
+// A staff block takes the same lock (0024) before it lists the passes that are out: taken here in a statement of its own, the
+// check below sees the block, or the block sees the pass.
+const LOCK = "select pg_advisory_xact_lock_shared(24, app.pass_lock($1))";
+
 const isOpen = (r: Row): r is Extract<Row, Open> =>
   r.id !== null && (r.whole !== null || r.single !== null);
 function openOf(rows: readonly Row[]): Open[] {
@@ -55,7 +59,10 @@ interface Ask {
 async function read(who: Caller, { drama, number, life }: Ask): Promise<Row[]> {
   if (!isId(drama)) return [];
   const values = [drama, who.grown, number, who.session?.sessionId ?? null, life + FINISH];
-  return asViewer(who, async (c) => (await c.query<Row>(ACCESS, values)).rows);
+  return asViewer(who, async (c) => {
+    await c.query(LOCK, [who.viewer]);
+    return (await c.query<Row>(ACCESS, values)).rows;
+  });
 }
 const startOf = (value: unknown) =>
   typeof value === "string" && /^\d{1,3}$/u.test(value) ? Number(value) : 0;

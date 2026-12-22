@@ -135,6 +135,8 @@ const query = (name: string, required = false, schema: unknown = text) => ({
 
 const AGE = { type: "object", additionalProperties: false, properties: { age_confirmed: flag } };
 
+const MERGED = object({ moved: whole, state: { enum: ["joined", "paused", "taken"] } });
+
 export const OPERATIONS: readonly Operation[] = [
   {
     method: "post",
@@ -162,7 +164,7 @@ export const OPERATIONS: readonly Operation[] = [
     security: [{ session: [] }],
     parameters: [{ ...ticketHeader, required: true }],
     responses: {
-      "200": answer("How many episodes moved", object({ moved: whole })),
+      "200": answer("paused: none, ask again later; taken: the guest is another's", MERGED),
       "401": problem("NOT_AUTHENTICATED, SESSION_EXPIRED or TICKET_INVALID"),
       "429": problem("RATE_LIMITED"),
     },

@@ -1,17 +1,20 @@
 -- VD-506 · A guest signs in: the guest's rows move to the account, the newest place wins, a finished episode stays finished.
 -- The API has proved the guest by the ticket; the account is the bound actor, never an argument. The first account that joins a
--- guest keeps it: anyone else moves nothing. A second call moves what came late. A paused account takes nothing in.
-create function app.viewer_merge(p_guest uuid) returns integer language plpgsql security definer set search_path = '' as $$
+-- guest keeps it: anyone else moves nothing ("taken"). A second call moves what came late. A paused account takes nothing in, and
+-- nothing is thrown away: the phone may ask again when the pause has ended.
+create function app.viewer_merge(p_guest uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_me uuid := (select app.actor_id()); v_now bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint; v_moved integer;
 begin
   if v_me is null or v_me = p_guest then raise exception 'no account to move to' using errcode = '22023'; end if;
+  if exists (select from app.watch_spans where viewer_id = v_me and kind = 'pause' and from_ms <= v_now and until_ms > v_now)
+    and not exists (select from app.watch_joins where guest_id = p_guest and account_id <> v_me) then return '{"moved": 0, "state": "paused"}'; end if;
   insert into app.watch_joins as j values (p_guest, v_me, v_now) on conflict (guest_id) do update set joined_ms = excluded.joined_ms where j.account_id = v_me;
-  if not found then return 0; end if;
+  if not found then return '{"moved": 0, "state": "taken"}'; end if;
   with gone as (delete from app.watch_state where viewer_id = p_guest returning *),
     moved as (insert into app.watch_state as ws (viewer_id, episode_id, position_ms, finished, seq, seen_at)
       select v_me, episode_id, position_ms, finished, seq, seen_at from gone g
-        where not exists (select from app.watch_spans s where s.viewer_id = v_me and ((s.kind = 'pause' and s.until_ms > v_now)
-          or (g.seq >= s.from_ms and g.seq < s.until_ms and (s.episodes is null or g.episode_id = any (s.episodes)))))
+        where not exists (select from app.watch_spans s where s.viewer_id = v_me
+          and g.seq >= s.from_ms and g.seq < s.until_ms and (s.episodes is null or g.episode_id = any (s.episodes)))
         order by episode_id
       on conflict (viewer_id, episode_id) do update set finished = ws.finished or excluded.finished,
         position_ms = case when excluded.seq > ws.seq then excluded.position_ms else ws.position_ms end,
@@ -19,7 +22,7 @@ begin
   select count(*) into v_moved from moved;
   -- What the guest paused, cleared or removed stays so for records that are still on their way.
   update app.watch_spans set viewer_id = v_me, until_ms = least(until_ms, v_now) where viewer_id = p_guest;
-  return v_moved;
+  return jsonb_build_object('moved', v_moved, 'state', 'joined');
 end $$;
 revoke all on function app.viewer_merge(uuid) from public;
 grant execute on function app.viewer_merge(uuid) to app_user;
@@ -55,6 +58,17 @@ create policy counts_owner  on app.day_counts for select to app_user using (exis
 grant select, update on app.watch_rolls to app_worker;
 grant select, insert, update, delete on app.day_counts to app_worker;
 grant select on app.day_counts to app_user;
+
+-- A share code comes from a phone, so only one that the catalogue gave to this drama (0020) may have a line of its own: else one
+-- person could fill the lines of a day with made-up codes. In a tree without that migration every code passes.
+create function app.known_share(p_drama uuid, p_code text) returns boolean language plpgsql stable set search_path = '' as $$
+begin
+  if p_code is null then return false; end if;
+  if to_regclass('app.share_codes') is null then return true; end if;
+  return exists (select from app.share_codes where code = p_code and drama_id = p_drama);
+end $$;
+revoke all on function app.known_share(uuid, text) from public;
+grant execute on function app.known_share(uuid, text) to app_worker;
 
 -- Element by element; the shorter list counts as zeros.
 create function app.add_counts(a integer[], b integer[]) returns integer[] language sql immutable set search_path = '' as $$

@@ -3,7 +3,16 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { creator, now, ep, event, days, counts, rollAll } from "../../../db/test/roll-lab.ts";
+import {
+  creator,
+  now,
+  ep,
+  event,
+  days,
+  counts,
+  rollAll,
+  shareCode,
+} from "../../../db/test/roll-lab.ts";
 import {
   links,
   user,
@@ -34,11 +43,12 @@ test("start time counts failures as the slowest, and a stall is in the numbers",
 
 test("sources, the curve of who is still there, and the breakdowns", async () => {
   const at = [0, 10_000, 20_000, 40_000];
+  const share = await shareCode();
   for (const [i, to] of at.entries())
     await event({
       to,
       ...(i === 0
-        ? { source: "share", cover: 1, share: "Ab3dEf7h" }
+        ? { source: "share", cover: 1, share }
         : { source: "feed", cover: 2, region: "UP" }),
       first: "share",
     });
@@ -55,7 +65,7 @@ test("sources, the curve of who is still there, and the breakdowns", async () =>
     ["1", 1, 1],
     ["2", 3, 3],
   ]);
-  assert.deepEqual(await counts("share"), [["Ab3dEf7h", 1, 1]]);
+  assert.deepEqual(await counts("share"), [[share, 1, 1]]);
   assert.deepEqual(
     await counts("first"),
     [["share", 4, 4]],
@@ -112,17 +122,18 @@ test("cards shown: how often and to how many, by cover; one call sent twice coun
   ]);
 });
 
-test("share links made up by the thousand cannot fill the day table", async () => {
+test("share links made up by the thousand get no line, and take no line away from a real one", async () => {
   await admin.query(
     `insert into app.watch_events (day, happened, at, id, viewer_id, episode_id, play, watched_ms, played_ms, from_ms, to_ms, start_ms, stall_ms, source, outcome, share)
     select (now() at time zone 'Asia/Kolkata')::date, now(), now() - interval '1 hour', gen_random_uuid(), gen_random_uuid(), $1, n, 5000, 5000, 0, 5000, 100, 0, 'share', 'playing', 'x' || n from generate_series(1, 1500) n`,
     [ep(1)],
   );
   await rollAll();
-  await event({ share: "late" });
+  const share = await shareCode(ep(1));
+  await event({ share });
   await rollAll();
-  assert.equal((await counts("share")).length, 500);
-  assert.equal((await days())[0].starts, 1501);
+  assert.deepEqual(await counts("share"), [[share, 1, 1]]);
+  assert.equal((await days())[0].starts, 1501, "the plays themselves count");
 });
 
 test("a flood from one viewer can neither overflow a number nor stop the rollup", async () => {

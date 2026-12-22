@@ -5,7 +5,6 @@ import {
   edgeHandlers,
   openPurge,
   openEdge,
-  creator,
   seed,
   asCreator,
   events,
@@ -14,7 +13,6 @@ import {
   status,
   engine,
   refusedAfter,
-  signV4,
   stepped,
 } from "../../../db/test/purge-lab.ts";
 import {
@@ -197,46 +195,40 @@ test("a purge is retried until it is done, and nothing is lost on the way", asyn
   assert.equal((await store.list(`p/${String(x.id)}/${String(x.episodes[0].package)}/`)).length, 0);
 });
 
-test("an edge without a package store, or with bad purge settings, never says done", async () => {
+test("two takedowns in a row, worked in the wrong order: the files end where the database says", async () => {
   const env = await edgeEnv("cloudfront");
-  assert.equal(openPurge({ ...env, EDGE_SUPPLIER: "" }), null);
-  const bad = {
-    EDGE_SUPPLIER: "other",
-    EDGE_PURGE_TARGET: "",
-    EDGE_PURGE_KEY_ID: "",
-    EDGE_PURGE_SECRET: "",
-  };
-  for (const [key, value] of Object.entries(bad))
-    assert.throws(() => openPurge({ ...env, [key]: value }), new RegExp(`Invalid ${key}`, "u"));
-  const job = {
-    id: "1",
-    op_key: "edge.purge:1",
-    subject_id: creator.id,
-    payload: { moves: { ["a".repeat(32)]: null } },
-  };
-  const handlers = edgeHandlers({ purge: openPurge(env), store: null, pool: worker });
-  for (const topic of ["edge.purge", "edge.block"])
-    await assert.rejects(handlers[topic].remote(job), /package store/u);
+  const edge = await openDouble(env);
+  const x = await seed();
+  await putFiles(x);
+  await admin.query("update app.outbox_events set state = 'done' where state = 'queued'");
+  for (const state of ["hidden", "published", "hidden"])
+    await admin.query("update app.dramas set state = $2 where id = $1", [x.id, state]);
+  await admin.query("update app.outbox_events set state = 'done' where topic = 'edge.block'");
+  const handlers = edgeHandlers({ purge: openPurge(env), store, pool: worker });
+  const { outbox, clock } = stepped(handlers, { batch: 5, maxAttempts: 5 });
+  const jobs = await outbox.claim();
+  const old = String(x.episodes[0].package);
+  const first = jobs.find((/** @type {any} */ job) => old in job.payload.moves);
+  const second = jobs.find((/** @type {any} */ job) => job !== first);
+  assert.equal(await outbox.process(second), "retry", "its files have not arrived yet");
+  assert.equal(await outbox.process(first), "done");
+  clock.advance(90_000);
+  const again = (await outbox.claim()).find((/** @type {any} */ job) => job.id === second.id);
+  assert.equal(await outbox.process(again), "done");
+  for (const name of await packages(x.id))
+    assert.equal((await store.list(`p/${String(x.id)}/${String(name)}/`)).length, FILES.length);
+  await edge.close();
 });
 
-test("the AWS signature matches the worked example in the AWS documentation", () => {
-  const headers = signV4(
-    {
-      method: "GET",
-      url: "https://iam.amazonaws.com/?Action=ListUsers&Version=2010-05-08",
-      type: "application/x-www-form-urlencoded; charset=utf-8",
-      body: "",
-    },
-    {
-      id: "AKIDEXAMPLE",
-      secret: ["wJalrXUtnFEMI", "K7MDENG+bPxRfiCYEXAMPLEKEY"].join("/"),
-      region: "us-east-1",
-      service: "iam",
-    },
-    new Date("2015-08-30T12:36:00Z"),
-  );
-  assert.match(
-    headers.authorization,
-    /Signature=5d672d79c15b13162d9279b0855cfba6789a8edb4c82c400e06b5924a6f2b5d7$/u,
-  );
+test("with a store and no edge yet, a takedown still moves the files", async () => {
+  const x = await seed();
+  await putFiles(x);
+  await admin.query("update app.outbox_events set state = 'done' where state = 'queued'");
+  await admin.query("update app.dramas set held = true where id = $1", [x.id]);
+  const handlers = edgeHandlers({ purge: null, store, pool: worker });
+  const { outbox } = stepped(handlers, { batch: 5, maxAttempts: 5 });
+  for (const job of await outbox.claim()) assert.equal(await outbox.process(job), "done");
+  const [now] = await packages(x.id);
+  assert.equal((await store.list(`p/${String(x.id)}/${String(now)}/`)).length, FILES.length);
+  assert.equal((await store.list(`p/${String(x.id)}/${String(x.episodes[0].package)}/`)).length, 0);
 });

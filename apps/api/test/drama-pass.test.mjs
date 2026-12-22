@@ -16,7 +16,7 @@ import {
   code,
 } from "../../../db/test/play-lab.ts";
 import { get } from "../../../db/test/edge-lab.ts";
-import { user, admin, ms, rowsOf, read } from "../../../db/test/drama-lab.ts";
+import { user, admin, ms, wait, rowsOf, read } from "../../../db/test/drama-lab.ts";
 
 test("a pass lives 30 minutes to 2 hours, is renewed well before its end, and never after a revoke", async () => {
   const site = sites.cloudfront;
@@ -113,6 +113,20 @@ test("a blocked viewer gets no new pass, for one drama or for all", async () => 
     { code: "23502" },
     "no cut without a case",
   );
+});
+
+test("a pass asked for in the moment of the block waits for it and is refused", async () => {
+  const site = sites.cloudfront;
+  const { who } = await granted(site, dramaA.id);
+  await admin.query("begin");
+  await admin.query(
+    "insert into app.pass_blocks (viewer_id, case_ref, reason) values ($1, 'CASE-2', 'SHARED_PASS')",
+    [who.id],
+  );
+  const asked = pass(site.api, dramaA.id, who);
+  await wait(200);
+  await admin.query("commit");
+  assert.equal((await asked).status, 403);
 });
 
 test("a download pass ends at the earlier of 7 days and the end of the grant", async () => {

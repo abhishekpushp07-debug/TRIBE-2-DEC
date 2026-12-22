@@ -1,7 +1,16 @@
 // VD-502 and VD-507: raw watch records become starts, views and engaged views, each counted once.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { creator, now, plays, event, days, counts, rollAll } from "../../../db/test/roll-lab.ts";
+import {
+  creator,
+  now,
+  plays,
+  event,
+  days,
+  counts,
+  rollAll,
+  shareCode,
+} from "../../../db/test/roll-lab.ts";
 import { HOUR, admin, newDrama, uuid, rowOf } from "../../../db/test/drama-lab.ts";
 
 /** One line of numbers in all, with these starts, views and time watched. @param {number[]} want */
@@ -88,12 +97,16 @@ test("resends, unknown and unreleased episodes and the creator's own plays add n
   await event({ viewer: creator.id });
   const draft = await newDrama(creator.id, { released: 6, drafts: 1 });
   await event({ episode: draft.episodes[6].id });
+  const never = await newDrama(creator.id, { released: 6, state: "draft" });
+  await admin.query("update app.dramas set published_at = null where id = $1", [never.id]);
+  await event({ episode: never.episodes[0].id });
   await rollAll();
   await oneDay([1, 1, 5000]);
 });
 
 test("a rerun and a full rebuild give the same rows; two workers at once count once", async () => {
   const people = Array.from({ length: 40 }, () => uuid());
+  const share = await shareCode();
   for (const [i, viewer] of people.entries())
     for (const ago of [170, 100, 30])
       await event({
@@ -106,7 +119,7 @@ test("a rerun and a full rebuild give the same rows; two workers at once count o
         source: i % 2 === 1 ? "feed" : "search",
         region: i % 3 > 0 ? "UP" : "MH",
         cover: i % 2,
-        share: i % 5 > 0 ? null : "abcd1234",
+        share: i % 5 > 0 ? null : share,
       });
   await Promise.all([rollAll(), rollAll(), rollAll()]);
   const first = [

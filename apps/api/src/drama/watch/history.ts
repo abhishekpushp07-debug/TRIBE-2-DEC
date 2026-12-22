@@ -144,7 +144,7 @@ export class HistoryController {
     });
   }
 
-  /** An episode, or a whole drama. An id that is nothing answers the same 204 and stores nothing. */
+  /** An episode, or a whole drama. An id that is neither, or that this viewer may not know, is not found. */
   @Delete("history/:id")
   remove(@Req() req: Request, @Param("id") id: string, @Res() res: Response): Promise<void> {
     return forViewer(req, res, async (c, viewer) => {
@@ -153,13 +153,9 @@ export class HistoryController {
         "select id from app.episodes where id = $2 or drama_id = $2 union select episode_id from app.watch_state where viewer_id = $1 and episode_id = $2",
         [viewer, id],
       );
-      if (rows.length > 0)
-        await cover(c, viewer, {
-          kind: "remove",
-          from: 0,
-          until: now() + 1,
-          episodes: rows.map((row) => row.id),
-        });
+      if (rows.length === 0) throw new Refusal("NOT_FOUND");
+      const episodes = rows.map((row) => row.id);
+      await cover(c, viewer, { kind: "remove", from: 0, until: now() + 1, episodes });
     });
   }
 

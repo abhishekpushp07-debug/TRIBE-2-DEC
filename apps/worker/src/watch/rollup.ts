@@ -22,7 +22,7 @@ with raw as materialized (
   known as materialized (
     select e.id, e.drama_id, d.owner_id, coalesce(m.duration_ms, 0)::bigint as dur
     from app.episodes e join app.dramas d on d.id = e.drama_id left join app.media_assets m on m.id = e.media_id
-    where e.id in (select e from raw) and e.published_at is not null),
+    where e.id in (select e from raw) and e.published_at is not null and d.published_at is not null),
   placed as (
     select r.*, k.drama_id, k.dur, min(coalesce((select n.day from app.watch_viewers n where r.near is not null and n.day = r.near and n.viewer_id = r.v
         and n.subject_id = r.e and n.kind = 'play' and n.key = '' and r.play = any (n.plays) limit 1), r.day)) over (partition by r.v, r.e, r.play) as on_day
@@ -57,7 +57,7 @@ with raw as materialized (
     select day, v, e, 'play', starts, f1, w1, y1, r1, plays, ids[1:500] from per
     on conflict (day, viewer_id, subject_id, kind, key) do update set n = s.n + excluded.n, finishes = excluded.finishes, watched_ms = excluded.watched_ms,
       played_ms = excluded.played_ms, reached = excluded.reached, plays = s.plays || excluded.plays, seen = (s.seen || excluded.seen)[1:500] returning 1),
-  opened as materialized (select on_day as day, v, e, drama_id, source, first, share, cover, region,
+  opened as materialized (select on_day as day, v, e, drama_id, source, first, case when app.known_share(drama_id, share) then share end as share, cover, region,
       case when never then 210 when start_ms <= 10000 then (start_ms + 99) / 100 else 100 + (start_ms - 10000 + 999) / 1000 end as bucket
     from ranked where pos is null and nth <= 10),
   marks as materialized (
@@ -73,7 +73,7 @@ with raw as materialized (
     select p.*, exists (select from app.day_counts c where c.day = p.day and c.drama_id = p.drama_id and c.kind = p.kind and c.key = p.key) as there
     from (select day, drama_id, kind, key, sum(n) as n, count(*) filter (where cardinality(had) <= 200 and kind || ':' || key <> all (had)) as viewers
       from marks join put_marks using (day, v, drama_id) group by 1, 2, 3, 4) p),
-  -- Share ids come from phones: at most 500 a day for one drama get a line of their own.
+  -- At most 500 share codes a day get a line of their own for one drama; a drama has one code for itself and one an episode.
   counted as (
     insert into app.day_counts as c (day, drama_id, kind, key, n, viewers) select day, drama_id, kind, key, n, viewers
       from (select *, row_number() over (partition by day, drama_id, kind, there order by n desc, key) as place from keys) k

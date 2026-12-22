@@ -1664,18 +1664,26 @@
         ],
         "responses": {
           "200": {
-            "description": "How many episodes moved",
+            "description": "paused: none, ask again later; taken: the guest is another's",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "moved"
+                    "moved",
+                    "state"
                   ],
                   "additionalProperties": false,
                   "properties": {
                     "moved": {
                       "type": "integer"
+                    },
+                    "state": {
+                      "enum": [
+                        "joined",
+                        "paused",
+                        "taken"
+                      ]
                     }
                   }
                 }

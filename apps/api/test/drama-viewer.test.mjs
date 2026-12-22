@@ -117,16 +117,13 @@ test("the ticket's answer says whether history is paused, and the ticket holds n
   ]);
 });
 
-test("one address mints 3,000 new guests an hour, then waits; whoever has a ticket is not touched", async () => {
-  const { ticket } = await ticketFor();
-  const own = await boot();
+test("one person cannot use up an address for everybody behind it: after 3,000 new guests in an hour the next ones get a small budget, not a refusal", async () => {
   const { Mint } = await built("apps/api/dist/src/drama/watch/viewer.js");
   const mint = new Mint();
-  for (let i = 0; i < 3000; i++) assert.equal(mint.take("one address"), 0);
-  const wait = mint.take("one address");
-  assert.ok(wait > 0 && wait <= 3600, `${String(wait)} s`);
-  assert.equal(mint.take("another"), 0);
-  assert.equal(open((await ticketFor({ ticket }, own)).ticket).viewer, open(ticket).viewer);
+  for (let i = 0; i < 3000; i++) assert.equal(mint.records("one address"), 8000);
+  assert.equal(mint.records("one address"), 500, "four hours of watching a day");
+  assert.equal(mint.records("another"), 8000);
+  assert.equal(open((await ticketFor()).ticket).beacons, 8000);
 });
 
 const adult = await newDrama(creator.id, { released: 7, rating: "UA16" });

@@ -113,9 +113,13 @@ create table app.pass_blocks (
 create index pass_blocks_viewer_idx on app.pass_blocks (viewer_id);
 create index pass_blocks_drama_idx on app.pass_blocks (drama_id);
 
--- The API gives a blocked viewer nothing new; the passes already out go on the list here, and come off when the block ends.
+-- The API gives a blocked viewer nothing new; the passes already out go on the list here, and come off when the block ends. The
+-- lock is the one the API takes before it looks for a block, so a pass given in this very moment is on the list or is not given.
+-- It is one of 1,024, so that a block of many viewers at once cannot fill the lock table.
+create function app.pass_lock(p_viewer uuid) returns integer language sql immutable set search_path = '' as $$ select uuid_hash(p_viewer) & 1023 $$;
 create function app.pass_blocked() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  perform pg_advisory_xact_lock(24, app.pass_lock(new.viewer_id));
   if new.until > now() then
     insert into app.edge_blocks select 'pass', number, least(ends_at, new.until) from app.passes
       where viewer_id = new.viewer_id and (new.drama_id is null or drama_id = new.drama_id) and ends_at > now() on conflict (kind, name) do nothing;
@@ -166,5 +170,7 @@ create policy lines_trigger    on app.edge_blocks  for all to owner_migrator usi
 create policy passes_trigger   on app.passes       for select to owner_migrator using (pg_trigger_depth() > 0);
 create policy blocks_trigger   on app.pass_blocks  for select to owner_migrator using (pg_trigger_depth() > 0);
 create policy outbox_edge on app.outbox_events for insert to owner_migrator with check (topic in ('edge.purge', 'edge.block') and pg_trigger_depth() > 0);
+revoke all on function app.pass_lock(uuid) from public;
+grant execute on function app.pass_lock(uuid) to app_user;
 revoke all on function app.reseal(uuid, uuid), app.episode_left(), app.drama_left(), app.asset_left(), app.edge_purge(uuid, jsonb), app.edge_blocks_changed(),
   app.free_changed(), app.pass_blocked(), app.session_passes_end() from public;

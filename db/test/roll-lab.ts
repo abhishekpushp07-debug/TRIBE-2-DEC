@@ -31,6 +31,25 @@ beforeEach(async () => {
   now.drama = await newDrama(creator.id, { released: 6, durationMs: 40_000 });
 });
 
+// The catalogue's table of share codes (0020), as far as the rollup reads it, while that migration is not in this tree.
+await admin.query(`do $$ begin if to_regclass('app.share_codes') is null then
+  create table app.share_codes (code text primary key default left(replace(gen_random_uuid()::text, '-', ''), 10), drama_id uuid not null, episode_id uuid,
+    unique nulls not distinct (drama_id, episode_id));
+  grant select on app.share_codes to app_worker; end if; end $$`);
+/** The share code of the drama of this test, or of one of its episodes. */
+export async function shareCode(episode: string | null = null): Promise<string> {
+  const values = [now.drama.id, episode];
+  await admin.query(
+    "insert into app.share_codes (drama_id, episode_id) values ($1, $2) on conflict do nothing",
+    values,
+  );
+  const [row] = await rowsOf(
+    "select code from app.share_codes where drama_id = $1 and episode_id is not distinct from $2",
+    values,
+  );
+  return String(row.code);
+}
+
 /** The number of the last play; each event is a play of its own unless it says otherwise. */
 export const plays = { last: 0 };
 const PLAIN = {

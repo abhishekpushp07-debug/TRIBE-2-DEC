@@ -45,7 +45,7 @@ test("guest history joins the account once: the newest position wins, nothing is
   await row(guest, onlyGuest, { position: 150, seq: now + 1000 });
   assert.deepEqual(
     await merge(who, ticket),
-    { moved: 1 },
+    { moved: 1, state: "joined" },
     "what came late may be moved by a second call",
   );
   assert.deepEqual((await rows(who.id))[onlyGuest], [150, false]);
@@ -76,14 +76,14 @@ test("200 random pairs of guest and account: every joined place equals the writt
   assert.deepEqual(await rows(guest), {});
 });
 
-test("a guest history joins one account only; a joined ticket comes back as a new guest; a paused account takes nothing", async () => {
+test("a guest history joins one account only; a joined ticket comes back as a new guest; a paused account takes nothing until the pause ends", async () => {
   const [a, b, paused] = [await newAccount(), await newAccount(), await newAccount()];
   const { ticket } = await ticketFor();
   const guest = open(ticket).viewer;
   await row(guest, uuid(), { position: 1, seq: Date.now() });
-  assert.deepEqual(await merge(a, ticket), { moved: 1 });
+  assert.deepEqual(await merge(a, ticket), { moved: 1, state: "joined" });
   await row(guest, uuid(), { position: 1, seq: Date.now() });
-  assert.deepEqual(await merge(b, ticket), { moved: 0 });
+  assert.deepEqual(await merge(b, ticket), { moved: 0, state: "taken" });
   assert.equal(Object.keys(await rows(b.id)).length, 0);
   assert.notEqual(
     open((await ticketFor({ ticket })).ticket).viewer,
@@ -93,8 +93,12 @@ test("a guest history joins one account only; a joined ticket comes back as a ne
   const other = await ticketFor();
   await row(open(other.ticket).viewer, uuid(), { position: 1, seq: Date.now() });
   await span(paused.id, "pause", [0, FOREVER]);
-  assert.deepEqual(await merge(paused, other.ticket), { moved: 0 });
+  assert.deepEqual(await merge(paused, other.ticket), { moved: 0, state: "paused" });
   assert.equal(Object.keys(await rows(paused.id)).length, 0);
+  const { viewer } = open(other.ticket);
+  assert.equal(Object.keys(await rows(viewer)).length, 1, "nothing is thrown away");
+  await admin.query("update app.watch_spans set until_ms = 1 where viewer_id = $1", [paused.id]);
+  assert.deepEqual(await merge(paused, other.ticket), { moved: 1, state: "joined" });
 });
 
 test("a merge needs a live session and a real guest ticket, and takes nobody else's history", async () => {

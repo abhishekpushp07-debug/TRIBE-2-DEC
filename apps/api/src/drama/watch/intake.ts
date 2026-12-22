@@ -1,5 +1,6 @@
 // VD-501: many phones share one commit. Calls wait in one buffer until 1,000 rows or 100 ms are together; at most two writes are
-// under way; a phone hears 200 only after the commit of its own rows. When the buffer is full, phones keep their records.
+// under way; a phone hears 200 only after the commit of its own rows. When the buffer is full, or a call has waited too long, the
+// phone keeps its records and comes back.
 import { randomInt } from "node:crypto";
 import { db } from "../../db";
 import { databaseAway, Refusal } from "./answer";
@@ -11,6 +12,8 @@ const WAIT = 100;
 const WRITES = 2;
 /** Rows held by this process, those being written included. */
 const BOUND = 8_000;
+/** Nobody waits longer than this for a write to begin. */
+const PATIENCE = 4_000;
 
 interface Waiting {
   batch: Batch;
@@ -31,14 +34,16 @@ const join = (calls: readonly Waiting[]): Batch => ({
 
 export class Intake {
   private readonly write: Write;
+  private readonly patience: number;
   private readonly queue: Waiting[] = [];
   private waiting = 0;
   private held = 0;
   private writes = 0;
   private timer: NodeJS.Timeout | null = null;
 
-  constructor(write: Write) {
+  constructor(write: Write, patience = PATIENCE) {
     this.write = write;
+    this.patience = patience;
   }
 
   add(batch: Batch): Promise<void> {
@@ -53,6 +58,7 @@ export class Intake {
   }
 
   private next(): void {
+    this.turnAway();
     while (this.writes < WRITES && this.queue[0]) {
       const left = this.queue[0].since + WAIT - now();
       if (this.waiting < FULL && left > 0) {
@@ -63,6 +69,15 @@ export class Intake {
         return;
       }
       this.start(this.cut());
+    }
+  }
+  private turnAway(): void {
+    const old = this.queue.filter((call) => now() - call.since > this.patience);
+    this.queue.splice(0, old.length); // the oldest stand first
+    for (const { rows, failed } of old) {
+      this.waiting -= rows;
+      this.held -= rows;
+      failed(busy());
     }
   }
   /** The oldest calls, whole, up to about 1,000 rows. */

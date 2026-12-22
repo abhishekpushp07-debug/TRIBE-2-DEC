@@ -89,10 +89,22 @@ const blockList = (pool: Pool): Promise<string> =>
     return rows[0]?.list ?? "{}";
   });
 
+// A drama that is hidden, shown and hidden again has two events: the files of the later one are still on their way until the
+// earlier one is done, whichever a worker takes first.
+const EARLIER = `select exists (select from app.outbox_events o, jsonb_each_text(o.payload -> 'moves') m
+  where o.topic = 'edge.purge' and o.subject_id = $1 and o.state <> 'done' and m.value = any ($2)) as moving`;
+async function waitTurn(pool: Pool, job: Job, from: readonly string[]): Promise<void> {
+  const { rows } = await asWorker(pool, "edge-purge", (c) =>
+    c.query<{ moving: boolean }>(EARLIER, [job.subject_id, from]),
+  );
+  if (rows[0]?.moving !== false) throw new Error("an earlier move of these files is not done");
+}
+
 /** Two workers may write at once: whoever writes last looks again, so the file ends as the database says. */
-async function writeBlocks(store: PackageStore, pool: Pool): Promise<void> {
+async function writeBlocks(store: PackageStore, pool: Pool, signal?: AbortSignal): Promise<void> {
   let list = await blockList(pool);
   for (let last = ""; list !== last; list = await blockList(pool)) {
+    signal?.throwIfAborted(); // a change that is missed here has an event of its own
     await store.put(BLOCKED, list);
     last = list;
   }
@@ -107,21 +119,27 @@ export function edgeHandlers({ purge, store, pool }: Parts): Record<string, Hand
     "edge.purge": {
       persistent: true,
       remote: async (job, signal) => {
-        if (!purge) return;
-        await writeBlocks(ready(), pool); // the order counts: refused at the edge, closed in the store, then out of the cache
+        if (!purge && !store) return; // no files and no edge: nothing was ever public
+        const moves = movesOf(job);
+        if (purge) await writeBlocks(ready(), pool, signal); // the order counts: refused at the edge, closed in the store, then out of the cache
+        await waitTurn(
+          pool,
+          job,
+          moves.map(([from]) => from),
+        );
         const old: string[] = [];
-        for (const one of movesOf(job)) {
+        for (const one of moves) {
           signal?.throwIfAborted();
           old.push(await move(ready(), job.subject_id ?? "", one));
         }
-        await purge(old, job.op_key, signal);
+        await purge?.(old, job.op_key, signal);
       },
       apply: again,
     },
     "edge.block": {
       persistent: true,
-      remote: async () => {
-        if (purge) await writeBlocks(ready(), pool);
+      remote: async (_job, signal) => {
+        if (purge) await writeBlocks(ready(), pool, signal);
       },
       apply: () => Promise.resolve(),
     },

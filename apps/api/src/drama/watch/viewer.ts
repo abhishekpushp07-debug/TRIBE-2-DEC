@@ -19,14 +19,19 @@ import {
 const LIFE = 86_400;
 /** A phone sends a record every 30 seconds, 2,880 in a whole day, and signals beside them. */
 const RECORDS_A_DAY = 8_000;
+/** Four hours of watching. */
+const FEW = 500;
 
-/** New guests per address and hour. A mobile network puts thousands of people behind one address; whoever has a ticket is not asked. */
+/**
+ * New guests per address and hour. A mobile network puts thousands of people behind one address, so nobody is refused here:
+ * after 3,000 the next new guests may say less in a day, until they renew.
+ */
 export class Mint {
   private readonly budget = new Budget(3_600, 100_000);
-  /** 0, or the seconds to wait. An IPv6 line owns a whole /64, so that is one address here. */
-  take(address: string): number {
+  /** The records a new guest may send in a day. An IPv6 line owns a whole /64, so that is one address here. */
+  records(address: string): number {
     const line = address.includes(".") ? address : address.split(":").slice(0, 4).join(":");
-    return this.budget.take(line, 1, 3_000);
+    return this.budget.take(line, 1, 3_000) === 0 ? RECORDS_A_DAY : FEW;
   }
 }
 const mint = new Mint();
@@ -50,11 +55,6 @@ async function standingOf(who: Parameters<typeof asViewer>[0]): Promise<Standing
   );
   return rows[0] ?? { paused: false, joined: false };
 }
-function newGuest(req: Request): string {
-  const wait = mint.take(req.ip ?? "");
-  if (wait > 0) throw new Refusal("RATE_LIMITED", wait);
-  return randomUUID();
-}
 
 /** Whom this phone is known as: the account of its session, else the guest of its ticket. */
 function knownAs(guest: Claims | null, res: Response): Parameters<typeof asViewer>[0] | null {
@@ -67,11 +67,12 @@ async function claimsFor(desk: TicketDesk, req: Request, res: Response) {
   const text = ticketText(req);
   const who = knownAs(desk.guest(text), res);
   const { paused, joined } = who ? await standingOf(who) : { paused: false, joined: false };
+  const known = joined ? null : who;
   const claims: Claims = {
-    viewer: who && !joined ? who.viewer : newGuest(req),
+    viewer: known?.viewer ?? randomUUID(),
     member: sessionOf(res) !== undefined,
     grown: desk.read(text)?.grown === true, // the step belongs to the device, so any ticket of this phone carries it on
-    beacons: RECORDS_A_DAY,
+    beacons: known ? RECORDS_A_DAY : mint.records(req.ip ?? ""),
     expires: Math.floor(now() / 1000) + LIFE,
   };
   return { claims, paused };
@@ -108,9 +109,9 @@ export class ViewerController {
       const guest = tickets()?.guest(ticketText(req));
       if (!guest) throw new Refusal("TICKET_INVALID");
       const { rows } = await withActor(db(), session.ctx, (c) =>
-        c.query<{ moved: number }>("select app.viewer_merge($1) as moved", [guest.viewer]),
+        c.query<{ done: object }>("select app.viewer_merge($1) as done", [guest.viewer]),
       );
-      return { moved: rows[0]?.moved ?? 0 };
+      return rows[0]?.done;
     });
   }
 }

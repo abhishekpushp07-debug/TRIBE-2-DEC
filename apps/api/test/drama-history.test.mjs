@@ -118,7 +118,8 @@ test("remove an episode or a drama: late records bring nothing back, watching ag
   await wait(5);
   await send(text, [beacon({ episode: b.id })]);
   assert.deepEqual(await list(text), [2]);
-  assert.equal((await call("DELETE history/x", { ticket: text })).status, 404);
+  for (const id of ["x", uuid()])
+    assert.equal((await call(`DELETE history/${id}`, { ticket: text })).status, 404);
 });
 
 test("clear the last hour, the last day or everything: exactly that span goes and stays gone", async () => {
