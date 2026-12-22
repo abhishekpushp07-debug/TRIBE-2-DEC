@@ -34,7 +34,7 @@ export class Stage {
   private constructor(database: Awaited<ReturnType<typeof cloneDb>>, admin: pg.Client) {
     this.name = database.name;
     this.url = database.urls.app_user;
-    this.api = new pg.Pool({ connectionString: database.urls.app_user, max: 25 });
+    this.api = new pg.Pool({ connectionString: database.urls.app_user, max: 10 });
     this.worker = new pg.Pool({ connectionString: database.urls.app_worker, max: 2 });
     this.admin = admin;
     this.drop = database.drop;

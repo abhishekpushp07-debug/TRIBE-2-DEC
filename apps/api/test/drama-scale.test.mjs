@@ -22,7 +22,8 @@ before(async () => {
 });
 after(() => s.close());
 
-/** One channel to ten dramas; every episode released with a finished video. Triggers are off, so codes are added here. */
+/** One channel to ten dramas, the oldest of them hidden; every episode released with a finished video. Triggers are off, so
+ * codes and departures are added here. */
 async function fill() {
   await s.seed("set session_replication_role = replica");
   await s.seed("set synchronous_commit = off");
@@ -34,7 +35,7 @@ async function fill() {
     `insert into app.handles (handle, channel_id) select 'c' || regexp_replace(translate((row_number() over (order by id))::text,
        '0123456789', 'abcdefghij'), '(.)', '\\1x', 'g'), id from app.channels -- no two look the same`,
     `insert into app.dramas (channel_id, owner_id, title, language, genres, rating, ai_made, state, published_at)
-     select id, owner_id, 'D', 'hi', '{family}', 'U', false, 'published', now() - n * interval '1 hour'
+     select id, owner_id, 'D', 'hi', '{family}', 'U', false, case n when 10 then 'hidden' else 'published' end, now() - n * interval '1 hour'
      from app.channels, generate_series(1, 10) n`,
     `insert into app.episodes (drama_id, owner_id, number, state, published_at, media_id)
      select id, owner_id, n, 'published', now(), uuidv7() from app.dramas, generate_series(1, 40) n`,
@@ -44,6 +45,8 @@ async function fill() {
        replace(gen_random_uuid()::text, '-', ''), repeat('b', 64), '{"card":"card.jpg"}' from app.episodes`,
     `insert into app.share_codes (drama_id, episode_id) select id, null from app.dramas
      union all select drama_id, id from app.episodes`,
+    `insert into app.departures (id, drama_id, reason) select id, id, 'unavailable' from app.dramas where state = 'hidden'
+     union all select e.id, d.id, 'unavailable' from app.dramas d join app.episodes e on e.drama_id = d.id where d.state = 'hidden'`,
     "vacuum analyze",
   ])
     await s.seed(sql);
@@ -69,18 +72,27 @@ async function explain(sql, values) {
   }
 }
 
-test("no public page reads a table from end to end", async (t) => {
-  const { id } = only(await s.seed("select id from app.dramas offset 77 limit 1"));
-  const { code } = only(
+/** A drama in this state and the code of one of its episodes. @param {string} state */
+const one = async (state) =>
+  only(
     await s.seed(
-      "select code from app.share_codes where episode_id is not null offset 777 limit 1",
+      `select d.id, c.code from app.dramas d join app.share_codes c on c.drama_id = d.id and c.episode_id is not null
+       where d.state = $1 order by d.id offset 77 limit 1`,
+      [state],
     ),
   );
+
+test("no public page reads a table from end to end", async (t) => {
+  const [shown, away] = [await one("published"), await one("hidden")];
   for (const [name, sql, values] of /** @type {const} */ ([
-    ["drama", pages.DRAMA, [id, 0]],
-    ["episodes", pages.EPISODES, [id, 20]],
+    ["drama", pages.DRAMA, [shown.id, 0]],
+    ["episodes", pages.EPISODES, [shown.id, 20]],
     ["channel", pages.CHANNEL, ["chx", null, null]],
-    ["share", pages.SHARE, [code]],
+    ["share", pages.SHARE, [shown.code]],
+    ["drama away", pages.DRAMA, [away.id, 0]],
+    ["its reason", pages.AWAY, [away.id]],
+    ["share away", pages.SHARE, [away.code]],
+    ["its reason by code", pages.AWAY_CODE, [away.code]],
   ])) {
     await explain(sql, [...values]);
     const plan = await explain(sql, [...values]);
@@ -97,7 +109,7 @@ test("no public page reads a table from end to end", async (t) => {
 });
 
 test("a drama of 100 episodes, measured", async (t) => {
-  const { id } = only(await s.seed("select id from app.dramas offset 99 limit 1"));
+  const { id } = await one("published");
   await s.seed("set session_replication_role = replica");
   await s.seed(
     `insert into app.episodes (drama_id, owner_id, number, state, published_at)

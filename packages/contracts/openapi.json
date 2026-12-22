@@ -6235,6 +6235,9 @@
                     "ai_made",
                     "free_episodes",
                     "completed",
+                    "planned_episodes",
+                    "age_step",
+                    "next_drama_id",
                     "published_at",
                     "channel",
                     "cover",
@@ -6282,6 +6285,22 @@
                     },
                     "completed": {
                       "type": "boolean"
+                    },
+                    "planned_episodes": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "age_step": {
+                      "type": "boolean",
+                      "description": "True: nothing here plays; ask for a pass after the age step"
+                    },
+                    "next_drama_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "published_at": {
                       "type": "string",
@@ -6451,6 +6470,12 @@
                               "null"
                             ]
                           },
+                          "synopsis": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "poster": {
                             "type": [
                               "string",
@@ -6487,7 +6512,7 @@
                             }
                           }
                         },
-                        "description": "A free episode has the member play; a locked one never does"
+                        "description": "A free episode has the members synopsis and play; a locked one has neither"
                       }
                     },
                     "next": {
@@ -6503,6 +6528,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6614,6 +6649,12 @@
                               "null"
                             ]
                           },
+                          "synopsis": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "poster": {
                             "type": [
                               "string",
@@ -6650,7 +6691,7 @@
                             }
                           }
                         },
-                        "description": "A free episode has the member play; a locked one never does"
+                        "description": "A free episode has the members synopsis and play; a locked one has neither"
                       }
                     },
                     "next": {
@@ -6676,6 +6717,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6841,6 +6892,16 @@
           },
           "404": {
             "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "GONE",
             "content": {
               "application/problem+json": {
                 "schema": {

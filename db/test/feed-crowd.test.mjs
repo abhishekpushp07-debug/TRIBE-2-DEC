@@ -12,7 +12,7 @@ const FRESH_S = 2; // a process asks again after at least this long
 /** @type {import("./wire.ts").Wire} */
 let line;
 const { call, close } = await openApi("feed_crowd", async (env) => {
-  line = await wire(env.DATABASE_URL ?? "");
+  line = await wire(env.DATABASE_URL ?? "", "feed_lists");
   return startApi({ ...env, DATABASE_URL: line.url });
 });
 after(async () => {

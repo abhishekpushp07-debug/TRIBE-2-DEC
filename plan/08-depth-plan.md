@@ -11,7 +11,7 @@ The owner's order of 22 December 2026, verbatim: "मैं चाह रहा 
 | `plan/depth/pockets.csv` | the 2,525 pockets: what, proof, checks, needs, where, risk, status, commit |
 | `plan/depth/checks.csv` | 1,193 checks: 100 points for each parameter, how each is measured, what it needs |
 | `plan/depth/parameters.csv` | the 180 parameters: YouTube today with its source, the most we can prove alone, what 90 hangs on |
-| `plan/depth/rulings.md` | 53 decisions that bind every pocket |
+| `plan/depth/rulings.md` | 55 decisions that bind every pocket |
 | `plan/08b-yardstick-180.md` | the same 180 lines, readable |
 | `plan/tools/depth.py` | `check`, `score`, `unit VD-112` (a builder's sheet), `done VD-112.01 --commit <sha>` |
 

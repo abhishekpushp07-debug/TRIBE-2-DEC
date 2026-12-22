@@ -53,18 +53,77 @@ test("VD-104 a public answer carries its rule's header and a strong ETag; a matc
   assert.equal((await get("a", { "if-none-match": '"old"' })).status, 200);
 });
 
-test("VD-306 every rule keeps a copy at most 60 s at the edge and names all four times", () => {
+test("VD-104.05 without a purge no answer is older than 60 s from the change to the phone", () => {
   /** @type {(keyof typeof edge.RULES)[]} */
   const names = ["channel", "drama", "episodes", "share", "feed", "missing"];
   assert.deepEqual(Object.keys(edge.RULES), names);
   for (const name of names) {
-    const rule = edge.RULES[name];
-    assert.ok(rule.edge <= 60 && rule.phone <= rule.edge, name);
+    const { phone, edge: shared, refill, error } = edge.RULES[name];
+    assert.ok(phone + shared + refill + edge.PROCESS_MS / 1000 <= 55, name);
+    assert.equal(
+      error,
+      name === "missing" ? 60 : 86_400,
+      "a dead server: the edge goes on for a day",
+    );
     assert.equal(
       edge.cacheControl(name),
-      `public, max-age=${rule.phone}, s-maxage=${rule.edge}, stale-while-revalidate=${rule.refill}, stale-if-error=${rule.error}`,
+      `public, max-age=${phone}, s-maxage=${shared}, stale-while-revalidate=${refill}, stale-if-error=${error}`,
     );
   }
+});
+
+test("an answer ends at the drama's next release, everywhere", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
+  let version = 0;
+  const get = await serve(t, () => {
+    version += 1;
+    return Promise.resolve(new edge.Page({ version }, { until: new Date(1_012_000) }));
+  });
+  const first = await get("soon");
+  assert.equal(
+    first.headers.get("cache-control"),
+    "public, max-age=0, s-maxage=12, stale-while-revalidate=0, stale-if-error=86400",
+  );
+  t.mock.timers.setTime(1_011_500);
+  assert.match((await get("soon")).headers.get("cache-control") ?? "", /s-maxage=1,/u);
+  t.mock.timers.setTime(1_012_000);
+  const before = version;
+  await (await get("soon")).text();
+  assert.equal(version, before + 1, "nothing made before the release is served after it");
+  const far = await serve(t, () =>
+    Promise.resolve(new edge.Page({}, { until: new Date(9_000_000) })),
+  );
+  assert.equal((await far("far")).headers.get("cache-control"), edge.cacheControl("drama"));
+});
+
+test("rulings 20 and 43: what was public is gone with its reason and nothing else", async (t) => {
+  const get = await serve(t, () => Promise.resolve(new edge.Gone("legal", ["d1"])));
+  const answer = await get("gone");
+  assert.equal(answer.status, 410);
+  assert.equal(answer.headers.get("cache-control"), edge.cacheControl("missing"));
+  assert.deepEqual(await answer.json(), {
+    type: "https://tribe.invalid/problems/gone",
+    title: "This is no longer available",
+    status: 410,
+    code: "GONE",
+    correlationId: "public",
+    reason: "legal",
+  });
+});
+
+test("VD-104.03 the same bytes for every caller, and nothing about the caller", async (t) => {
+  const get = await serve(t, () => Promise.resolve({ title: "One" }));
+  const callers = [
+    {},
+    { authorization: "Bearer x", "user-agent": "phone" },
+    { cookie: "a=b", "accept-language": "hi" },
+    { "accept-language": "en-IN,en;q=0.9", origin: "https://other.example" },
+  ];
+  const answers = await Promise.all(callers.map((headers) => get("same", headers)));
+  assert.equal(new Set(await Promise.all(answers.map((a) => a.text()))).size, 1);
+  for (const { headers } of answers)
+    for (const name of ["set-cookie", "vary", "x-correlation-id"])
+      assert.equal(headers.get(name), null, name);
 });
 
 test("VD-104 not found is the same bytes for every reason and is kept for a short time", async (t) => {
@@ -88,37 +147,6 @@ test("VD-105 500 callers on a cold key cause one load and get the same bytes", a
   assert.equal(loads, 1);
 });
 
-test("VD-105 an expired copy is served during its one refill, and an old one is never served as fresh", async (t) => {
-  t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
-  const store = new edge.Snapshots(10);
-  let version = 0;
-  /** @type {((value?: unknown) => void)[]} */
-  const gates = [];
-  const load = async () => {
-    version += 1;
-    const mine = version;
-    if (mine > 1) await new Promise((open) => gates.push(open));
-    return { version: mine };
-  };
-  const text = async () => (await store.get("k", load)).bytes.toString();
-  assert.equal(await text(), '{"version":1}');
-  t.mock.timers.setTime(1_000_000 + edge.FRESH_MS * 2);
-  assert.deepEqual(await Promise.all([text(), text()]), ['{"version":1}', '{"version":1}']);
-  assert.equal(version, 2, "one refill for both");
-  gates.shift()?.();
-  await new Promise((done) => setImmediate(done));
-  assert.equal(await text(), '{"version":2}');
-  t.mock.timers.setTime(1_000_000 + 60_000);
-  const late = text();
-  await new Promise((done) => setImmediate(done));
-  gates.shift()?.();
-  assert.equal(
-    await late,
-    '{"version":3}',
-    "past the refill window the caller waits for the new copy",
-  );
-});
-
 test("VD-105 a failed load serves the last copy for up to an hour; with no copy it is 503 and never cached", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
   let down = false;
@@ -139,26 +167,11 @@ test("VD-105 a failed load serves the last copy for up to an hour; with no copy 
   const cold = await get("never");
   assert.equal(cold.status, 503);
   assert.equal(cold.headers.get("cache-control"), "no-store");
-  assert.equal(cold.headers.get("retry-after"), "5");
+  assert.match(
+    cold.headers.get("retry-after") ?? "",
+    /^[2-8]$/u,
+    "spread, so nobody comes back together",
+  );
   t.mock.timers.setTime(1_000_000 + 61 * 60_000);
   assert.equal((await get("warm")).status, 503);
-});
-
-test("VD-105 the store is bounded, the least used key goes first, and copies do not expire together", async (t) => {
-  t.mock.timers.enable({ apis: ["Date"], now: 1_000_000 });
-  const store = new edge.Snapshots(3);
-  /** @type {string[]} */
-  const loaded = [];
-  /** @param {string} key */
-  const read = (key) =>
-    store.get(key, () => {
-      loaded.push(key);
-      return Promise.resolve({ key });
-    });
-  for (const key of ["a", "b", "c", "a", "d", "a", "b"]) await read(key);
-  assert.deepEqual(loaded, ["a", "b", "c", "d", "b"]);
-  assert.equal(store.size, 3);
-  const lives = new Set(Array.from({ length: 50 }, () => edge.freshFor()));
-  assert.ok(lives.size > 25);
-  assert.ok([...lives].every((ms) => ms >= edge.FRESH_MS && ms <= edge.FRESH_MS * 1.5));
 });

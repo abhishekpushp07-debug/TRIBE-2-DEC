@@ -37,6 +37,7 @@ export const ERROR_CODES = {
   VIDEO_NOT_READY: { status: 409, title: "The video is not ready" },
   MOVE_REFUSED: { status: 409, title: "This cannot be done in its present state" },
   REMOVED_BY_PLATFORM: { status: 403, title: "The platform removed this" },
+  GONE: { status: 410, title: "This is no longer available" },
   CHANNEL_SUSPENDED: { status: 403, title: "This channel is suspended and cannot change anything" },
   DECLARATION_FINAL: { status: 403, title: "After release this cannot be taken back" },
   EPISODES_STAY_FREE: { status: 409, title: "An episode that was free once stays free" },

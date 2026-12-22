@@ -68,7 +68,7 @@ test("VD-424.09 a new process without a database says it is busy and never that 
     const answer = await fetch(`${lost.url}/api/v1/public/feed?language=hi`);
     assert.equal(answer.status, 503);
     assert.equal(answer.headers.get("cache-control"), "no-store");
-    assert.equal(answer.headers.get("retry-after"), "5");
+    assert.ok(Number(answer.headers.get("retry-after")) > 0);
   } finally {
     await lost.stop();
   }

@@ -27,6 +27,9 @@ export interface Body {
   share: string;
   free: boolean;
   poster: Nullable<string>;
+  play: Nullable<object>;
+  age_step: boolean;
+  reason: string;
   released: number;
   total: number;
   channel: { id: string; handle: string; name: string };
@@ -51,18 +54,20 @@ export interface Call {
   key?: string;
   match?: number;
   ifNone?: string;
+  origin?: string | undefined;
   body?: object;
 }
 export type Caller = (route: string, call?: Call) => Promise<Answer>;
 
 const isBody = (value: unknown): value is Body => typeof value === "object" && value !== null;
 
-function headersOf({ as, key: once, match, ifNone, body }: Call): Headers {
+function headersOf({ as, key: once, match, ifNone, origin, body }: Call): Headers {
   const headers = new Headers();
   if (as) headers.set("authorization", `Bearer ${as.token}`);
   if (once !== undefined) headers.set("idempotency-key", once);
   if (match !== undefined) headers.set("if-match", `"${match}"`);
   if (ifNone !== undefined) headers.set("if-none-match", ifNone);
+  if (origin !== undefined) headers.set("origin", origin);
   if (body) headers.set("content-type", "application/json");
   return headers;
 }

@@ -5,7 +5,7 @@ import { FeedQuery, validate } from "@tribe/validators";
 import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
-import { publicJson } from "../edge";
+import { Page, publicJson } from "../edge";
 import { type Play, freePlay } from "../playback/play";
 
 const CARDS = 20;
@@ -40,6 +40,7 @@ interface File {
 }
 interface Card {
   id: string;
+  channel: { id: string };
   cover: File;
   episode: { package: string | null };
 }
@@ -68,18 +69,21 @@ const TRIAL = { places: [4, 9, 16], of: 20 };
 /** A list nobody has built yet is an empty one: version 0, and its end. */
 const NONE: List = { version: 0, total: 0, dramas: [] };
 
-async function feedPage({ list, language, genre, version, page }: FeedQuery): Promise<object> {
+async function feedPage({ list, language, genre, version, page }: FeedQuery): Promise<Page> {
   const last = page * CARDS;
   const values = [list, language, genre ?? "", version ?? null, last - CARDS + 1, last];
   const { rows } = await db().query<List>(PAGE, values);
   const found = rows[0] ?? NONE;
-  return {
+  const body = {
     version: found.version,
     total: found.total,
     next: last < found.total ? page + 1 : null,
     trial: list === "feed" ? TRIAL : null,
     dramas: found.dramas.map(shown),
   };
+  // A change of a drama or its channel drops this process's copy at once.
+  const about = found.dramas.flatMap(({ id, channel }) => [id, channel.id]);
+  return new Page(body, { about });
 }
 
 @Controller("api/v1/public")

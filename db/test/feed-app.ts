@@ -58,7 +58,7 @@ export class FeedApp {
   static async open(tag: string, start: Start, make: Build): Promise<FeedApp> {
     const lines: Wire[] = [];
     const app = await openApi(tag, async (env) => {
-      const made = await wire(env.DATABASE_URL ?? "");
+      const made = await wire(env.DATABASE_URL ?? "", "feed_lists");
       lines.push(made);
       return start({ ...env, DATABASE_URL: made.url });
     });

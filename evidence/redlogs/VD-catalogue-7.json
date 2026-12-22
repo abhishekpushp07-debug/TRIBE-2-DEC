@@ -1,0 +1,32 @@
+{
+ "pocket": "VD-catalogue-7",
+ "recorded_at": "2026-12-22T12:40:15.864Z",
+ "head": "73ddbc4827e76406756b69470439f97a7a76ab82",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/drama-edge.test.mjs",
+  " M apps/api/test/drama-page.test.mjs",
+  " M apps/api/test/drama-share.test.mjs",
+  " M apps/worker/test/release.test.mjs",
+  " M db/test/drama-api.ts",
+  "?? .venv-lint",
+  "?? apps/api/test/drama-away.test.mjs",
+  "?? apps/api/test/drama-copies.test.mjs",
+  "?? db/test/drama-changes.test.mjs"
+ ],
+ "command": "node --test --test-timeout=30000 --test-reporter=spec apps/api/test/drama-edge.test.mjs apps/api/test/drama-copies.test.mjs apps/api/test/drama-page.test.mjs apps/api/test/drama-away.test.mjs apps/api/test/drama-share.test.mjs db/test/drama-changes.test.mjs apps/worker/test/release.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/changes.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/drama-events.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-catalogue-7.log"
+}
