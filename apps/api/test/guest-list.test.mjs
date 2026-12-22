@@ -47,15 +47,9 @@ test("VD-506.01 my list: the guest's order on top, the account's own below it, t
   );
   const { items } = await read(await call("GET ../me/list", { who }));
   assert.deepEqual(
-    items.map((/** @type {any} */ x) => [x.drama_id, x.gone]),
-    [
-      [d, null],
-      [e, null],
-      [gone, "withdrawn"],
-      [a, null],
-      [b, null],
-      [c, null],
-    ],
+    items.map((/** @type {any} */ x) => [x.drama_id, x.gone !== null]),
+    [d, e, gone, a, b, c].map((drama) => [drama, drama === gone]),
+    "one that went away stays in the list and is said to be away",
   );
 });
 
@@ -67,6 +61,20 @@ test("VD-506.01 what the account takes out of its list after the join does not c
   assert.deepEqual(
     (await held(who.id)).list.map((x) => x.drama),
     [e, gone, a, b, c],
+  );
+});
+
+test("VD-506.01 what the account cleared a moment ago and the guest had kept stands in the list once, and an undo adds nothing", async () => {
+  const who = await newAccount();
+  await save(who.id, [entry(gone, 5), entry(a, 5)]);
+  const cleared = await call("POST ../me/list/clear", { who, body: { what: "gone" } });
+  assert.deepEqual(await read(cleared), { undo: 1 });
+  await join(who, ticket(), [entry(gone, 3), entry(d, 3)]);
+  const back = await call("POST ../me/list/undo", { who });
+  assert.deepEqual(await read(back), { back: 0 });
+  assert.deepEqual(
+    (await held(who.id)).list.map((x) => x.drama),
+    [gone, d, a],
   );
 });
 

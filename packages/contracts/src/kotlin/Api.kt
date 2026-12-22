@@ -272,6 +272,18 @@ class Api(private val calls: Calls) {
         json(GetMyChannelAnswerForm),
     )
 
+    /** Whether the caller may have this handle, and never why not; 30 questions a minute */
+    suspend fun askHandle(
+        handle: String,
+    ): Answer<AskHandleAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/handles/${part(handle)}",
+            Signed.ALWAYS,
+        ),
+        json(AskHandleAnswerForm),
+    )
+
     /** Make a draft */
     suspend fun createDrama(
         retryKey: RetryKey,
@@ -312,7 +324,7 @@ class Api(private val calls: Calls) {
         json(CreateDramaAnswerForm),
     )
 
-    /** Change the details named in the body */
+    /** Change the details named in the body; a 412 holds the newer drama as `current` */
     suspend fun editDrama(
         id: String,
         ifMatch: String,
@@ -403,11 +415,13 @@ class Api(private val calls: Calls) {
     /** What the caller may play of a released drama, in ranges of episode numbers */
     suspend fun getDramaAccess(
         id: String,
+        wait: Long? = null,
     ): Answer<GetDramaAccessAnswer> = calls.ask(
         Ask(
             "GET",
             "/api/v1/dramas/${part(id)}/access",
             Signed.ALWAYS,
+            query = listOf("wait" to wait?.toString()),
         ),
         json(GetDramaAccessAnswerForm),
     )
@@ -424,7 +438,7 @@ class Api(private val calls: Calls) {
         json(ListEpisodesAnswerForm),
     )
 
-    /** Make 1 to 100 slots; one without a number gets the lowest free number */
+    /** Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it */
     suspend fun addEpisodes(
         id: String,
         retryKey: RetryKey,
@@ -456,7 +470,7 @@ class Api(private val calls: Calls) {
         json(ListEpisodesAnswerForm),
     )
 
-    /** Give the named drafts, in this order, the numbers they hold between them */
+    /** Give the named drafts, in this order, the numbers they hold between them, each with its season */
     suspend fun orderEpisodes(
         id: String,
         retryKey: RetryKey,
@@ -669,6 +683,29 @@ class Api(private val calls: Calls) {
             Signed.ALWAYS,
         ),
         json(StartUploadUploadForm),
+    )
+
+    /** Whether the next episode starts by itself; chosen_at is null before the first tap */
+    suspend fun getPlayerChoice(): Answer<GetPlayerChoiceAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/player",
+            Signed.ALWAYS,
+        ),
+        json(GetPlayerChoiceAnswerForm),
+    )
+
+    /** The caller's tap; the newest chosen_at stands, whichever phone sends it last */
+    suspend fun setPlayerChoice(
+        body: SetPlayerChoiceBody,
+    ): Answer<GetPlayerChoiceAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/player",
+            Signed.ALWAYS,
+            body = SetPlayerChoiceBodyForm.write(body),
+        ),
+        json(GetPlayerChoiceAnswerForm),
     )
 
     /** Signed addresses for the episodes the caller may play; ask again after renew_after */
@@ -1284,15 +1321,16 @@ class Api(private val calls: Calls) {
         json(PublicCountsAnswerForm),
     )
 
-    /** My saved dramas in my order */
+    /** My saved dramas in my own order, by when they were added or by when they were last watched; new: an episode came out since the drama was last opened */
     suspend fun myList(
         after: String? = null,
+        sort: String? = null,
     ): Answer<MyListAnswer> = calls.ask(
         Ask(
             "GET",
             "/api/v1/me/list",
             Signed.ALWAYS,
-            query = listOf("after" to after),
+            query = listOf("after" to after, "sort" to sort),
         ),
         json(MyListAnswerForm),
     )
@@ -1309,6 +1347,41 @@ class Api(private val calls: Calls) {
             body = PlaceInMyListBodyForm.write(body),
         ),
         json(PutMarkAnswerForm),
+    )
+
+    /** A saved drama was opened: its New mark goes on every phone */
+    suspend fun openedFromMyList(
+        id: String,
+    ): Answer<PutMarkAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/list/${part(id)}/opened",
+            Signed.ALWAYS,
+        ),
+        json(PutMarkAnswerForm),
+    )
+
+    /** Take out every finished drama, or every one that went away; undo is how many come back */
+    suspend fun clearMyList(
+        body: ClearMyListBody,
+    ): Answer<ClearMyListAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/list/clear",
+            Signed.ALWAYS,
+            body = ClearMyListBodyForm.write(body),
+        ),
+        json(ClearMyListAnswerForm),
+    )
+
+    /** Bring back what the last clearing took out, to its old places; for 30 seconds */
+    suspend fun undoMyList(): Answer<UndoMyListAnswer> = calls.ask(
+        Ask(
+            "POST",
+            "/api/v1/me/list/undo",
+            Signed.ALWAYS,
+        ),
+        json(UndoMyListAnswerForm),
     )
 
     /** My playlists, newest first */
@@ -1347,49 +1420,64 @@ class Api(private val calls: Calls) {
         json(PutMarkAnswerForm),
     )
 
-    /** The dramas in my playlist */
+    /** My playlist: its words, how much is in it, and its items page by page */
     suspend fun playlistItems(
         id: String,
         after: String? = null,
-    ): Answer<MyListAnswer> = calls.ask(
+    ): Answer<PlaylistItemsAnswer> = calls.ask(
         Ask(
             "GET",
             "/api/v1/me/playlists/${part(id)}/items",
             Signed.ALWAYS,
             query = listOf("after" to after),
         ),
-        json(MyListAnswerForm),
+        json(PlaylistItemsAnswerForm),
     )
 
-    /** Add a drama at the end, or place it */
-    suspend fun putPlaylistItem(
+    /** Add a drama, or one episode, at the end */
+    suspend fun addPlaylistItem(
         id: String,
-        drama: String,
-        body: PutPlaylistItemBody,
-    ): Answer<PutMarkAnswer> = calls.ask(
+        item: String,
+    ): Answer<AddPlaylistItemAnswer> = calls.ask(
         Ask(
             "PUT",
-            "/api/v1/me/playlists/${part(id)}/items/${part(drama)}",
+            "/api/v1/me/playlists/${part(id)}/items/${part(item)}",
             Signed.ALWAYS,
-            body = PutPlaylistItemBodyForm.write(body),
         ),
-        json(PutMarkAnswerForm),
+        json(AddPlaylistItemAnswerForm),
     )
 
-    /** Take a drama out of my playlist */
+    /** Take a drama or an episode out of my playlist */
     suspend fun removePlaylistItem(
         id: String,
-        drama: String,
-    ): Answer<PutMarkAnswer> = calls.ask(
+        item: String,
+    ): Answer<AddPlaylistItemAnswer> = calls.ask(
         Ask(
             "DELETE",
-            "/api/v1/me/playlists/${part(id)}/items/${part(drama)}",
+            "/api/v1/me/playlists/${part(id)}/items/${part(item)}",
             Signed.ALWAYS,
         ),
-        json(PutMarkAnswerForm),
+        json(AddPlaylistItemAnswerForm),
     )
 
-    /** A public or unlisted playlist by its code */
+    /** Move an item behind another one, or on top with null */
+    suspend fun placePlaylistItem(
+        id: String,
+        item: String,
+        ifMatch: String,
+        body: PlaceInMyListBody,
+    ): Answer<AddPlaylistItemAnswer> = calls.ask(
+        Ask(
+            "PUT",
+            "/api/v1/me/playlists/${part(id)}/items/${part(item)}/place",
+            Signed.ALWAYS,
+            headers = listOf("If-Match" to ifMatch),
+            body = PlaceInMyListBodyForm.write(body),
+        ),
+        json(AddPlaylistItemAnswerForm),
+    )
+
+    /** A public or unlisted playlist by its code; what is away is counted, not shown */
     suspend fun publicPlaylist(
         code: String,
         after: String? = null,
@@ -2232,6 +2320,18 @@ class Api(private val calls: Calls) {
         json(GetMonthlyReportAnswerForm),
     )
 
+    /** Staff: what the person behind a case was given, watched and lost; every opening is written down */
+    suspend fun getCaseAccess(
+        id: String,
+    ): Answer<GetCaseAccessAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/staff/cases/${part(id)}/access",
+            Signed.ALWAYS,
+        ),
+        json(GetCaseAccessAnswerForm),
+    )
+
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */
     suspend fun listMyNotices(): Answer<ListMyNoticesAnswer> = calls.ask(
         Ask(
@@ -2242,18 +2342,30 @@ class Api(private val calls: Calls) {
         json(ListMyNoticesAnswerForm),
     )
 
-    /** One appeal against a removal, within a year; another person decides */
+    /** One notice with everything it is about; an inbox entry of kind strike or decision has its id */
+    suspend fun getMyNotice(
+        id: String,
+    ): Answer<GetMyNoticeAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/notices/${part(id)}",
+            Signed.ALWAYS,
+        ),
+        json(GetMyNoticeAnswerForm),
+    )
+
+    /** One appeal against a decision, for one line of the notice or for all; another person decides */
     suspend fun appealNotice(
         id: String,
-        body: EditCommentBody,
-    ): Answer<KeepDeviceAnswer> = calls.ask(
+        body: AppealNoticeBody,
+    ): Answer<AppealNoticeAnswer> = calls.ask(
         Ask(
             "POST",
             "/api/v1/me/notices/${part(id)}/appeal",
             Signed.ALWAYS,
-            body = EditCommentBodyForm.write(body),
+            body = AppealNoticeBodyForm.write(body),
         ),
-        json(KeepDeviceAnswerForm),
+        json(AppealNoticeAnswerForm),
     )
 
     /** The caller's strikes that still count, a pause, and how many uploads a day are open */
@@ -2480,5 +2592,35 @@ class Api(private val calls: Calls) {
             body = DeclareDramaRightsBodyForm.write(body),
         ),
         json(GetDramaRightsAnswerForm),
+    )
+
+    /** Every drama of the channel with its state and the first open item its creator can mend */
+    suspend fun getStudioHome(
+        channel: String? = null,
+    ): Answer<GetStudioHomeAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/home",
+            Signed.ALWAYS,
+            query = listOf("channel" to channel),
+        ),
+        json(GetStudioHomeAnswerForm),
+    )
+
+    /** The channel's dramas and episodes by title or number, 50 to a page */
+    suspend fun findInStudio(
+        channel: String? = null,
+        q: String? = null,
+        state: FindInStudioState? = null,
+        sort: FindInStudioSort? = null,
+        after: String? = null,
+    ): Answer<FindInStudioAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/studio/find",
+            Signed.ALWAYS,
+            query = listOf("channel" to channel, "q" to q, "state" to state?.text, "sort" to sort?.text, "after" to after),
+        ),
+        json(FindInStudioAnswerForm),
     )
 }

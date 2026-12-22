@@ -4,21 +4,23 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
+import dev.tribe.app.OffMain
 import dev.tribe.app.net.Login
 import dev.tribe.app.net.Vault
 import java.io.File
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** The sealed record of this phone as the place where a login is kept. */
 internal class PhoneVault(private val context: Context) : Vault {
-    override suspend fun read(): Login? = withContext(Dispatchers.IO) { PhoneStore.read(context)?.login }
+    private val disk = OffMain.lanes(1)
+
+    override suspend fun read(): Login? = withContext(disk) { PhoneStore.read(context)?.login }
 
     override suspend fun write(login: Login?) {
-        withContext(Dispatchers.IO) {
+        withContext(disk) {
             PhoneStore.update(context) { if (login == null) it.signOut() else it.personal(login) }
         }
     }

@@ -30,6 +30,11 @@ const place = (/** @type {number} */ ago) => ({
 });
 const entries = (/** @type {number[]} */ ...which) =>
   which.map((n) => ({ drama: shelf[n]?.id ?? "", at: Date.now() - n * HOUR }));
+/** Where each episode stands. When it was watched is worked out anew from every call, so a repeated one moves that by its way. */
+const standing = async (/** @type {string} */ viewer) =>
+  Object.entries((await held(viewer)).places)
+    .map(([episode, { position, finished }]) => [episode, position, finished])
+    .toSorted();
 /** Starts and viewers of every episode that was counted. */
 const counted = async () => (await days()).map((/** @type {any} */ d) => [d.starts, d.views]);
 const once = (/** @type {number} */ n) => Array(n).fill([1, 1]);
@@ -48,18 +53,17 @@ test("VD-506.04 20 records made as a guest and sent an hour after the join are 2
   );
   assert.equal((await read(await send(text, records))).accepted, 20);
   await countNow();
-  const { places } = await held(who.id);
-  assert.deepEqual(
-    episodes.map((/** @type {{ id: string }} */ { id }) => places[id]?.position),
-    records.map((/** @type {any} */ record) => record.to),
-  );
+  const want = records
+    .map((/** @type {any} */ record) => [record.episode, record.to, false])
+    .toSorted();
+  assert.deepEqual(await standing(who.id), want);
   assert.equal((await read(await call("GET history", { who }))).items.length, 20);
   assert.deepEqual(await held(guest), NOTHING);
   assert.deepEqual(await counted(), once(20));
 
   assert.equal((await read(await send(text, records))).accepted, 20);
   await countNow();
-  assert.deepEqual((await held(who.id)).places, places);
+  assert.deepEqual(await standing(who.id), want);
   assert.deepEqual(await held(guest), NOTHING);
   assert.deepEqual(await counted(), once(20));
 });

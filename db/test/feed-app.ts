@@ -28,7 +28,8 @@ export type Page = Omit<Answer, "body"> & { body: Feed };
 type Start = (env: Record<string, string>) => Promise<{ url: string; stop: () => Promise<void> }>;
 type Build = (desk: { pool: Stage["worker"]; worker: string }, now: Date) => Promise<number>;
 
-const isFeed = (value: unknown): value is Feed => typeof value === "object" && value !== null;
+export const isFeed = (value: unknown): value is Feed =>
+  typeof value === "object" && value !== null;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const START = Date.now();
 

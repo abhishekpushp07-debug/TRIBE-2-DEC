@@ -6,18 +6,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import dev.tribe.app.shell.Galaxy
 
-/** Debug comparison only. The shell retains its original static palette. */
+/** Debug comparison only. The app has its own colours in `ui/Galaxy.kt`. */
 internal object Glass {
-    val Void = Galaxy.Void
-    val Deep = Galaxy.Deep
-    val Nebula = Galaxy.Nebula
-    val Star = Galaxy.Star
-    val Muted = Galaxy.Muted
-    val Warm = Galaxy.Sunrise
-    val Cloud = Galaxy.Cloud
-    val Blue = Galaxy.Blue
+    val Void = Color(0xFF05060F)
+    val Deep = Color(0xFF0A0D24)
+    val Nebula = Color(0xFF1B1F4B)
+    val Star = Color(0xFFF5F7FF)
+    val Muted = Color(0xFFB7C3E8)
+    val Warm = Color(0xFFFCA3A4)
+    val Cloud = Color(0xFFB7CAFA)
+    val Blue = Color(0xFF59BEFD)
     val Sky = Color(0xFF64C5FC)
     val Ocean = Color(0xFF489EF4)
     val Dawn = Color(0xFFFDD2C7)

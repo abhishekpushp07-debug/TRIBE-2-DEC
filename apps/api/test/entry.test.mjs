@@ -20,7 +20,13 @@ test("P002-A.K ordinary config omits the legacy probe setting", () => {
 });
 
 test("P002-A.K limits and time-outs are settings of the API alone", () => {
-  const own = [...Object.keys(tuning), "DB_POOL_MAX", "DB_QUERY_TIMEOUT_MS", "ACCESS_TOKEN_KEYS"];
+  const own = [
+    ...Object.keys(tuning),
+    "DB_POOL_MAX",
+    "DB_STUDIO_POOL_MAX",
+    "DB_QUERY_TIMEOUT_MS",
+    "ACCESS_TOKEN_KEYS",
+  ];
   const [api, worker] = [loadConfig("api", retired), loadConfig("worker", retired)];
   for (const key of own) {
     assert.equal(Object.hasOwn(api, key), true, key);

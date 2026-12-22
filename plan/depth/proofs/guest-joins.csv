@@ -3,6 +3,7 @@ VD-506.01,apps/api/test/guest-joins.test.mjs,"VD-506.01 1,000 random guests sign
 VD-506.01,apps/api/test/guest-joins.test.mjs,VD-506.01 what the guest cleared or took out hides nothing that the account watched itself,
 VD-506.01,apps/api/test/guest-list.test.mjs,"VD-506.01 my list: the guest's order on top, the account's own below it, the earliest day, each drama once",
 VD-506.01,apps/api/test/guest-list.test.mjs,VD-506.01 what the account takes out of its list after the join does not come back with a repeated call,
+VD-506.01,apps/api/test/guest-list.test.mjs,"VD-506.01 what the account cleared a moment ago and the guest had kept stands in the list once, and an undo adds nothing",
 VD-506.01,apps/api/test/guest-list.test.mjs,"VD-506.01 each new entry counts as one save, one that the account had counts no second time, and no shared number is written",
 VD-506.01,apps/api/test/guest-list.test.mjs,VD-506.01 a list that is nearly full takes the guest's first entries and refuses nobody,
 VD-506.01,apps/api/test/guest-list.test.mjs,"VD-506.01 a wrong field is refused by its name, nobody without a session joins anything, and a clock that is far off loses no list",
