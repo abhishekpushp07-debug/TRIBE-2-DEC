@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { only } from "./drama.ts";
 import { FeedApp } from "./feed-app.ts";
-import { plant, times } from "./feed-world.ts";
+import { force, plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { RULES, cacheControl } from "../../apps/api/dist/src/drama/edge.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
@@ -22,7 +22,7 @@ test("VD-401.03 guest, member, stranger and an ended session get one answer, wit
     ended.id,
   ]);
   await app.page("language=en");
-  const before = app.line.sent();
+  const [before, lookups] = [app.line.sent(), app.line.sent("session_actor")];
   const callers = [undefined, one, two, ended];
   const tags = new Set();
   for (let done = 0; done < 1000; done += 100) {
@@ -38,16 +38,22 @@ test("VD-401.03 guest, member, stranger and an ended session get one answer, wit
   assert.ok([...tags].every((tag) => String(tag).includes(cacheControl("feed"))));
   const spent = app.line.sent() - before;
   assert.ok(spent <= 10, `${spent} statements for 1,000 reads`);
+  assert.equal(app.line.sent("session_actor"), lookups, "nobody looked who asks");
+  await app.call("GET /api/v1/me", { as: one });
+  assert.equal(app.line.sent("session_actor"), lookups + 1, "a look would have been seen");
+});
+
+test("VD-401.03 a card holds what a list shows, and nobody's account", async () => {
   const card = only((await app.page("language=en&version=1&page=3")).body.dramas.slice(0, 1));
   assert.deepEqual(
     Object.keys(card).toSorted().join(" "),
     "ai_made channel completed cover episode genres id language published_at rating title",
   );
   assert.deepEqual([card.episode.number, card.episode.poster], [1, "card.jpg"]);
-  assert.equal(
-    [one.id, two.id].some((id) => JSON.stringify(card).includes(id)),
-    false,
+  const owner = only(
+    await app.s.seed("select owner_id as id from app.dramas where id = $1", [card.id]),
   );
+  assert.equal(JSON.stringify(card).includes(owner.id), false);
 });
 
 test("VD-401.05 25 pages stay in one version while 1,000 dramas come and 100 go", async () => {
@@ -67,16 +73,18 @@ test("VD-401.05 25 pages stay in one version while 1,000 dramas come and 100 go"
       app.s,
       times(42, (i) => ({ channel: app.channel(i), minutes: i / 42 })),
     );
-    for (const id of start.filter((_, i) => i % 125 === next)) gone.add(id);
-    await app.s.asWorker("update app.dramas set held = true where id = any ($1) and not held", [
-      [...gone],
-    ]);
+    const now = start.filter((_, i) => i % 120 === next);
+    for (const id of now) gone.add(id);
+    if (next % 2 === 0)
+      await app.s.asWorker("update app.dramas set held = true where id = any ($1)", [now]);
+    else await force(app.s, "update app.dramas set state = 'removed' where id = any ($1)", [now]);
     await app.build(next * 4);
     const { status, body } = await app.page(`language=hi&version=1&page=${next}`);
     assert.deepEqual([status, body.version, body.next], [200, 1, next === 25 ? null : next + 1]);
     wrong.push(...body.dramas.map((card) => card.id).filter((id) => gone.has(id)));
     read.push(...body.dramas.map((card) => card.id));
   }
+  assert.ok(gone.size >= 100);
   assert.deepEqual(wrong, [], "no removed drama");
   assert.equal(new Set(read).size, read.length, "no repeat");
   const seen = new Set(read);
@@ -150,7 +158,9 @@ test("VD-401.10 a small language says how many it has and where it ends; one wit
 
 test("VD-401.11 an unknown word, language or genre is refused before the store and the database", async () => {
   await app.page("language=te");
-  const before = app.line.sent();
+  // The process reads the news of changed dramas every few seconds by itself; that is nobody's request.
+  const asked = () => app.line.sent("app.") - app.line.sent("outbox_events");
+  const before = asked();
   const wrong = [
     "",
     "language=xx",
@@ -174,7 +184,7 @@ test("VD-401.11 an unknown word, language or genre is refused before the store a
     const answers = await Promise.all(times(250, (i) => app.page(`language=te&x${done + i}=${i}`)));
     assert.deepEqual(new Set(answers.map((a) => a.status)), new Set([400]));
   }
-  assert.equal(app.line.sent(), before);
+  assert.equal(asked(), before, "no statement at all");
   const { body } = await app.page("language=te&utm=1");
   assert.equal(body.code, "VALIDATION_FAILED");
 });

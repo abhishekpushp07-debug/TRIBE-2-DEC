@@ -97,9 +97,10 @@ test("VD-411.13 a drama that changes its genre leaves the old chip at once and c
   await new Promise((done) => setTimeout(done, 5200));
   await app.ids("language=hi&genre=romance");
   assert.ok(!(await app.ids("language=hi&genre=romance")).includes(drama));
-  await app.build(11);
+  await app.build(10);
   await new Promise((done) => setTimeout(done, 5200));
   assert.ok((await app.ids("language=hi&genre=crime")).includes(drama));
+  assert.ok(!(await app.ids("language=hi&genre=romance")).includes(drama), "not in both");
 });
 
 test("VD-411.02, VD-423.01 a genre with nine playable dramas has no shelf and no chip; with ten it is back", async () => {

@@ -76,6 +76,17 @@ test("VD-401.01 one row per language and genre, and nobody but the worker writes
   }
 });
 
+/** Where a new drama of two genres stands. */
+const THEIRS = /** @type {const} */ ([
+  ["feed", ""],
+  ["feed", "crime"],
+  ["feed", "youth"],
+  ["fresh", ""],
+  ["trending", ""],
+  ["trending", "crime"],
+  ["trending", "youth"],
+  ["trial", ""],
+]);
 test("VD-401.02 only what a guest can start now is in a list", async () => {
   const good = await plant(
     s,
@@ -105,12 +116,7 @@ test("VD-401.02 only what a guest can start now is in a list", async () => {
     bad.filter((id) => seen.has(id)),
     [],
   );
-  for (const [kind, genre] of /** @type {const} */ ([
-    ["feed", ""],
-    ["feed", "crime"],
-    ["feed", "youth"],
-    ["fresh", ""],
-  ])) {
+  for (const [kind, genre] of THEIRS) {
     const list = made.find((l) => l.kind === kind && l.genre === genre);
     assert.deepEqual(list?.dramas.toSorted(), good.toSorted(), `${kind} ${genre}`);
   }

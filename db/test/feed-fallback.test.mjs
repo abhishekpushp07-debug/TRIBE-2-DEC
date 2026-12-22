@@ -2,13 +2,13 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { FeedApp } from "./feed-app.ts";
-import { timing } from "./feed-scale.ts";
+import { p95, timing } from "./feed-scale.ts";
 import { Member } from "./feed-member.ts";
 import { plant, times } from "./feed-world.ts";
 import { startApi } from "../../apps/api/dist/test/harness.js";
 import { buildFeed } from "../../apps/worker/dist/src/feed/build.js";
 
-const READS = Number(process.env.FALLBACK_READS ?? 300);
+const READS = Number(process.env.FALLBACK_READS ?? 1000);
 const app = await FeedApp.open("feed_fallback", startApi, buildFeed);
 after(() => app.close());
 await plant(
@@ -34,19 +34,19 @@ for (const [name, [fault = "", cure = ""]] of Object.entries(FAULTS))
     const who = await Member.join(app);
     await who.mine();
     await app.s.seed(fault);
+    /** @type {number[]} */
     const took = [];
+    const read = async () => {
+      const from = performance.now();
+      const { status, body } = await who.ask("GET /api/v1/me/feed?language=hi");
+      took.push(performance.now() - from);
+      assert.equal(status, 200);
+      assert.deepEqual([body.fallback, body.places.length], [true, 100]);
+      const [{ list, language, version } = {}, ...more] = body.lists;
+      assert.deepEqual([list, language, version, more], ["trending", "hi", null, []]);
+    };
     try {
-      for (let i = 0; i < READS; i += 1) {
-        const from = performance.now();
-        const { status, body } = await who.ask("GET /api/v1/me/feed?language=hi");
-        took.push(performance.now() - from);
-        assert.equal(status, 200);
-        assert.deepEqual([body.fallback, body.places.length], [true, 100]);
-        assert.deepEqual(
-          body.lists.map(({ list, language, version }) => [list, language, version]),
-          [["trending", "hi", null]],
-        );
-      }
+      for (let done = 0; done < READS; done += 10) await Promise.all(times(10, read));
     } finally {
       await app.s.seed(cure);
     }
@@ -54,6 +54,7 @@ for (const [name, [fault = "", cure = ""]] of Object.entries(FAULTS))
     await who.mine();
     const away = performance.now() - back;
     assert.ok(away < 60_000);
+    assert.ok(p95(took) < 100, timing(took));
     t.diagnostic(`${name}: ${READS} reads, ${timing(took)}, back after ${Math.round(away)} ms`);
   });
 

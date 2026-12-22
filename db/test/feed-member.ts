@@ -51,6 +51,8 @@ interface Shelf {
   dramas: { id: string }[];
 }
 interface Shared {
+  language: string;
+  dramas: { id: string; language: string }[];
   shelves: Shelf[];
   chips: { genres: string[]; languages: string[] };
   revision: number;

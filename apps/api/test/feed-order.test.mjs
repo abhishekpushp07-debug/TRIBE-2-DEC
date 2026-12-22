@@ -143,7 +143,8 @@ test("VD-422.01 the first 20 cards fit what was chosen: every pair of 5 language
       }
 });
 
-test("VD-407.09 three hides of one kind lower that kind by 30% or more in the next 100 places", () => {
+test("VD-407.09 three hides of one kind lower that kind by 30% or more in the next 100 places, three seen before lower nothing", () => {
+  let [before, after] = [0, 0];
   for (let i = 0; i < 200; i += 1) {
     const roll = dice(i * 31);
     const genre = GENRES[roll(14)] ?? "";
@@ -165,7 +166,11 @@ test("VD-407.09 three hides of one kind lower that kind by 30% or more in the ne
         .filter((c) => c.genres.includes(genre)).length;
     const [was, now] = [share({}), share({ lowered: new Map([[`hi ${genre}`, 3]]) })];
     assert.ok(now <= was * 0.7, `viewer ${i}: ${genre} went from ${was} to ${now}`);
+    const three = feed({ ...taste }).cards.filter((c) => c.genres.includes(genre));
+    before += was;
+    after += share({ hidden: new Set(three.slice(0, 3).map((c) => c.id)) });
   }
+  assert.ok(Math.abs(after / before - 1) < 0.05, `seen before: from ${before} to ${after}`);
 });
 
 test("VD-406.03 what was seen stands behind everything unseen, the longest unseen first", () => {

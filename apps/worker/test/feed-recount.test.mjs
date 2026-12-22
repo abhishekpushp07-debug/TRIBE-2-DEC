@@ -1,4 +1,4 @@
-// VD-420.01, VD-403.05 (plan 07): the ranking's inputs against a recount of the raw watch records, through the real view.
+// VD-420.01, VD-403.03, VD-403.05 (plan 07): the ranking's inputs against a recount of the raw watch records, through the real view.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { Stage, only, outcome } from "../../../db/test/drama.ts";
@@ -10,7 +10,7 @@ after(() => s.close());
 const many = await channels(s, 20);
 const dramas = await plant(
   s,
-  times(20, (i) => ({ channel: many[i] ?? "", minutes: 60 * 24 * 30 + i })),
+  times(1000, (i) => ({ channel: many[i % 20] ?? "", minutes: 60 * 24 * 30 + i })),
 );
 const refresh = () => refreshInputs({ pool: s.worker, worker: "w-1" }, new Date());
 
@@ -24,11 +24,11 @@ const add = (rows) =>
     [JSON.stringify(rows)],
   );
 const viewers = times(60, (i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
-/** 60 viewers who were all there six days ago, so none is a stranger, and 2,940 records of the last three days. @type {Watch[]} */
-const raw = times(3000, (i) => ({
+/** 60 viewers who were all there six days ago, so none is a stranger, and 20,000 records of the last three days. @type {Watch[]} */
+const raw = times(20_060, (i) => ({
   day: i < 60 ? 6 : i % 3,
   viewer: viewers[i % 60] ?? "",
-  drama: dramas[(i * 7) % 20] ?? "",
+  drama: dramas[(i * 7) % 1000] ?? "",
   watched: i < 60 ? 60_000 : (i * 977) % 95_000,
 }));
 
@@ -77,4 +77,21 @@ test("the ranking's tables are closed to every caller of the API", async () => {
   for (const who of [null, await s.account(), await s.account()])
     for (const table of ["rank_days", "rank_inputs"])
       assert.equal(await outcome(s.as(who, `select * from app.${table}`)), "42501", table);
+});
+
+test("VD-403.03 10,000 full plays of one viewer on one day move a drama exactly as far as one play", async () => {
+  const [often = "", once = ""] = await plant(
+    s,
+    times(2, (i) => ({ channel: many[i] ?? "" })),
+  );
+  const play = { day: 0, viewer: viewers[1] ?? "", watched: 90_000 };
+  await add(times(10_000, () => ({ ...play, drama: often })));
+  await add([{ ...play, drama: once }]);
+  assert.equal(await refresh(), 2);
+  const found = await s.seed(
+    "select to_jsonb(r) - 'drama_id' as inputs from app.rank_inputs r where drama_id = any ($1)",
+    [[often, once]],
+  );
+  assert.equal(found[0]?.inputs.viewers_7, 1);
+  assert.deepEqual(found[0].inputs, found[1]?.inputs);
 });
