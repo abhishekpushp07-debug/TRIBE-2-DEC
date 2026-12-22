@@ -16,7 +16,7 @@ export interface Offers {
 /** A send that nobody confirmed goes again after this, under the same tag. */
 const AGAIN = "$1::timestamptz + interval '2 minutes'";
 /** Things a person hears about beside his three places a day. */
-const APART = "('sign_in', 'held', 'failed')";
+const APART = "('sign_in', 'held', 'failed', 'decision', 'strike')";
 const TAG = "case kind when 'episode' then 'release:' else 'notice:' end";
 /** More things wait for a person; the oldest 200 are counted. */
 const WAITS = `waiting = (l.waiting || excluded.waiting)[:200], since = coalesce(l.since, excluded.since),

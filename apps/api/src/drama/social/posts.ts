@@ -5,7 +5,7 @@ import type { Response } from "express";
 import { plain, signOf } from "@tribe/policy";
 import { PostInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
-import { after, caller, paged, reply, sentBody, written } from "./input";
+import { pageEnd, caller, paged, reply, sentBody, written } from "./input";
 import { face, FACE, type Face, UNTIL } from "./post-face";
 import { keepPictures, ownPicture } from "./post-pictures";
 
@@ -34,7 +34,7 @@ export class PostsController {
   @Get()
   async mine(@Query("after") key: unknown, @Res() res: Response): Promise<void> {
     const session = caller(res);
-    const from = session && after(res, key, "time");
+    const from = session && pageEnd(res, key, "time");
     if (!from) return;
     const values = [session.accountId, ...from, null];
     const { rows } = await withActor(db(), session.ctx, (c) => c.query<Face>(MINE, values));

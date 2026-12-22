@@ -29,14 +29,14 @@ export const AlertSettingsInput = z
 
 const id = z.uuid().toLowerCase();
 // PostgreSQL text cannot hold NUL, and a lone surrogate is not text.
-const line = (max: number) =>
+const words = (max: number) =>
   z
     .string()
     .trim()
-    .min(1)
     .max(max)
     .regex(/^\P{Cs}*$/u)
     .refine((value) => !value.includes("\0"));
+const line = (max: number) => words(max).min(1);
 
 const comment = line(1000);
 /** The phone makes the id, so a resend is the same comment. */
@@ -55,10 +55,15 @@ export const WordsInput = z.object({ words: z.array(line(60)).max(1000) }).stric
 
 /** Where an item goes: behind another one, or on top with null. */
 export const PlaceInput = z.object({ after: id.nullable() }).strict();
-/** Adding to a playlist without a place puts the drama at the end. */
-export const ItemInput = z.object({ after: id.nullable().optional() }).strict();
+export const ListQuery = z.object({ sort: z.enum(["own", "added", "watched"]).default("own") });
+/** Which dramas leave my list in one call. */
+export const ClearInput = z.object({ what: z.enum(["finished", "gone"]) }).strict();
 export const PlaylistInput = z
-  .object({ title: line(100), visibility: z.enum(["public", "unlisted", "private"]) })
+  .object({
+    title: line(100),
+    description: words(1000).default(""),
+    visibility: z.enum(["public", "unlisted", "private"]),
+  })
   .strict();
 
 /** The phone makes the link's id: ten signs without i, l, o and u. */

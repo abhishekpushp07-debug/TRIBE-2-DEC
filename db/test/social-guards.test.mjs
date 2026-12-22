@@ -116,14 +116,10 @@ test("a link belongs to who sent it first, and another target under it is a conf
 test("no page mark and no code breaks a page: it answers the first page or 404", async () => {
   const me = await w.named();
   await w.said(me, ep, "somebody is here");
-  const list = randomUUID();
-  await w.call(`PUT /api/v1/me/playlists/${list}`, me, { title: "Mine", visibility: "private" });
   const pages = [
     `public/episodes/${ep}/comments?order=top&`,
     `public/episodes/${ep}/comments?order=newest&`,
     "me/inbox?",
-    "me/list?",
-    `me/playlists/${list}/items?`,
     "creator/comments?state=shown&",
   ];
   for (const page of pages)

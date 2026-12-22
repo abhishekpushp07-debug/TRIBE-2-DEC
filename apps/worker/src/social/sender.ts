@@ -22,6 +22,8 @@ export type PushData =
       comment_id: string;
     }
   | { kind: "sign_in" }
+  /** Something was decided about the creator's work. What and why is read in the app: the supplier learns neither. */
+  | { kind: "decision" | "strike"; notice_id: string }
   /** All that waited, in one line: up to three dramas by name, and how many events of each kind. */
   | { kind: "digest"; dramas: Named[]; counts: Record<string, number> };
 

@@ -25,3 +25,17 @@ begin
 end $$;
 revoke all on function app.note_live() from public;
 create trigger release_told after insert on app.releases for each row execute function app.note_live();
+
+-- A decision and a strike ring as a held release does (0210 writes their entry with ring_at): beside the three a day, and at
+-- night only in the morning. The message names the notice alone. Two functions of 0148 learn both kinds.
+do $$ declare f record; v_text text; begin
+  for f in select * from (values
+      ('app.push_item(uuid, uuid)', $q$x.kind in ('sign_in', 'held', 'failed')$q$, $q$x.kind in ('sign_in', 'held', 'failed', 'decision', 'strike')$q$),
+      ('app.push_data(uuid[], text)', $q$select w.n, coalesce(i.kind, 'episode')$q$, $q$select w.n, w.item, coalesce(i.kind, 'episode')$q$),
+      ('app.push_data(uuid[], text)', $q$when kind = 'episode' then named$q$,
+        $q$when kind in ('decision', 'strike') then jsonb_build_object('notice_id', item) when kind = 'episode' then named$q$)) x(name, was, now) loop
+    v_text := pg_get_functiondef(f.name::regprocedure);
+    if position(f.was in v_text) = 0 then raise exception 'not found in %: %', f.name, f.was; end if;
+    execute replace(v_text, f.was, f.now);
+  end loop;
+end $$;

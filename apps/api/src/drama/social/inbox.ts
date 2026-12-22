@@ -29,11 +29,12 @@ const UNREAD = `select count(*)::int as n from ${ENTRIES} and ${FRESH("i.created
 const READ = `insert into app.inbox_seen as s (account_id, seen_at) values ($1, least(now(), $2::timestamptz))
   on conflict (account_id) do update set seen_at = greatest(s.seen_at, excluded.seen_at)`;
 
-// The bell of a drama counts before the bell of its channel. "all" tells what came out together (one hour), "some" one line a day.
-// Nothing comes from a creator I blocked.
+// The bell of a drama counts before the bell of its channel; a drama in my list that I do not follow rings like "all" (VD-512.06).
+// "all" tells what came out together (one hour), "some" one line a day. Nothing comes from a creator I blocked.
 const unblocked =
   "not exists (select from app.blocks b where b.owner_id = $1 and b.account_id = d.owner_id)";
-const ALERTS = `with bells as (select target_id, alerts, created_at from app.marks where account_id = $1 and kind = 'follow'),
+const ALERTS = `with bells as (select target_id, coalesce(max(alerts), 'all') as alerts, min(created_at) as created_at
+      from app.marks where account_id = $1 and kind in ('follow', 'save') group by target_id),
     mine as (select d.id, d.title, b.alerts, b.created_at from bells b join app.dramas d on d.id = b.target_id where ${unblocked}
       union all select d.id, d.title, b.alerts, b.created_at from bells b join app.dramas d on d.channel_id = b.target_id
         where not exists (select from bells own where own.target_id = d.id) and ${unblocked})

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { again, Clock, EDGE, enter, past, wall } from "./push-lab.ts";
-import { india, Phones } from "./social-phones.ts";
+import { india, Phones, said } from "./social-phones.ts";
 
 /** @type {Phones} */
 let p;
@@ -156,14 +156,11 @@ const COVER = "a".repeat(32);
 const FILE = `with file as (insert into app.media_assets (owner_id, drama_id, kind, state, bytes, checksums, object_key, package, digest, manifest, sha256)
     values ($2, $1, 'cover', 'ready', 1, '{}', 'cover/' || $3::text, $3::text, repeat('0', 64), '{}', repeat('0', 64)) returning id)
   update app.dramas set cover_id = (select id from file) where id = $1`;
-/** What the last message of a kind says, without what the phone checks first. @param {Clock} clock @param {string} kind */
+/** What the last message of a kind says. @param {Clock} clock @param {string} kind */
 function one(clock, kind) {
   const message = clock.sent.findLast(({ data }) => data.kind === kind);
   assert.ok(message);
-  const envelope = ["to", "tag", "until"];
-  return Object.fromEntries(
-    Object.entries(message.data).filter(([name]) => !envelope.includes(name)),
-  );
+  return said(message);
 }
 
 test("a message names drama, number and cover, and holds no person, no text and no address", async () => {

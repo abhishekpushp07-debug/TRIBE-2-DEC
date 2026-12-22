@@ -25,6 +25,11 @@ export function supplier(ms = 0): { sent: PushMessage[]; send: PushSender } {
   return { sent, send };
 }
 
+const ENVELOPE = ["to", "tag", "until"];
+/** What a message says to the person, without what the phone checks before it shows it. */
+export const said = ({ data }: PushMessage): Record<string, string | number | object | null> =>
+  Object.fromEntries(Object.entries(data).filter(([name]) => !ENVELOPE.includes(name)));
+
 export class Phones {
   readonly w: World;
   readonly creator: Person;

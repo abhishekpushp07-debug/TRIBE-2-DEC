@@ -80,8 +80,10 @@ async function walk(c: PoolClient, now: Date, size: number): Promise<Going | nul
   const people = page.rows.map((row) => row.account_id);
   const last = people[size - 1] ?? null; // a page that is not full is the last one
   const push = last === null && push_to === "channel" ? "done" : "sending";
+  // Before the release moves on: what is done is no news any more, and the last page would wait for the evening.
+  const going = await offer(c, { people, items: people.map(() => episode_id) }, now);
   await c.query(ADVANCE, [episode_id, push, last === null ? "channel" : push_to, last, now]);
-  return await offer(c, { people, items: people.map(() => episode_id) }, now);
+  return going;
 }
 
 // A person whose line comes within the second is worth waiting for: at 08:00 the lines then leave evenly, not once a second.

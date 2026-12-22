@@ -3,7 +3,7 @@
 import { Controller, Get, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { db, withActor } from "../../db";
-import { after, caller, paged, reply } from "./input";
+import { pageEnd, caller, paged, reply } from "./input";
 import { FRESH } from "./mine";
 import { face, FACE, type Face, SHOWN, UNTIL } from "./post-face";
 
@@ -31,7 +31,7 @@ export class FollowedPostsController {
   @Get("following/posts")
   async posts(@Query("after") key: unknown, @Res() res: Response): Promise<void> {
     const session = caller(res);
-    const from = session && after(res, key, "time");
+    const from = session && pageEnd(res, key, "time");
     if (!from) return;
     const values = [session.accountId, ...from];
     const { rows } = await withActor(db(), session.ctx, (c) => c.query<Face>(FOLLOWED, values));
