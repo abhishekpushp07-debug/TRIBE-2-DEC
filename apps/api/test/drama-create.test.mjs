@@ -1,6 +1,5 @@
 // VD-109, VD-110, VD-112 (plan 07): a drama's details: made, edited under a revision, listed and deleted by its owner alone.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { only } from "../../../db/test/drama.ts";
 import { creator, detailRoutes, draft, key, openApi } from "../../../db/test/drama-api.ts";
@@ -19,7 +18,7 @@ const routes = (id) => ({
     key: key(),
     body: { episodes: [{ id, title: "x" }] },
   },
-  [`POST ${DRAMAS}/${id}/episodes/order`]: { key: key(), body: { ids: [id, randomUUID()] } },
+  [`POST ${DRAMAS}/${id}/episodes/order`]: { key: key(), body: { ids: [id, crypto.randomUUID()] } },
   [`PATCH ${DRAMAS}/${id}/episodes/${id}`]: { match: 1, body: { title: "x" } },
   [`POST ${DRAMAS}/${id}/release`]: { key: key() },
   [`POST ${DRAMAS}/${id}/schedule`]: { key: key(), body: { release_at: null } },

@@ -6,6 +6,7 @@ import { PlaylistInput } from "@tribe/validators";
 import { db, withActor } from "../../db";
 import { type Cover, THERE, covers, pictures } from "./cards";
 import { caller, reply, sentBody, written } from "./input";
+import { myRows } from "./mine";
 import { mayOpen } from "./names";
 
 const WORDS = "p.id, p.title, p.description, p.visibility, p.code, p.revision";
@@ -20,12 +21,9 @@ const MINE = `select ${WORDS}, (select count(*)::int from app.playlist_items i w
 export class PlaylistsController {
   @Get()
   async mine(@Res() res: Response): Promise<void> {
-    const session = caller(res);
-    if (!session) return;
-    const { rows } = await withActor(db(), session.ctx, (c) =>
-      c.query<{ covers: Cover[] }>(MINE, [session.accountId]),
-    );
-    res.json({ items: rows.map((list) => ({ ...list, covers: pictures(list.covers) })) });
+    const lists = await myRows<{ covers: Cover[] }>(res, MINE);
+    if (!lists) return;
+    res.json({ items: lists.map((list) => ({ ...list, covers: pictures(list.covers) })) });
   }
 
   @Put(":id")

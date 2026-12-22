@@ -1,28 +1,7 @@
-// VD-419.06, VD-417.12 (plan 07): what staff do with typed words. Until staff have a login of their own (VD-721) an operator
-// runs both from ops.ts.
+// VD-417.12 (plan 07): the words with which people found nothing. Until there is a page of numbers (phase 9) an operator asks
+// for them from ops.ts.
 import { signOf } from "@tribe/policy";
 import { type Desk, inWorker } from "./tx";
-
-interface TakeOut {
-  readonly text: string;
-  readonly by: string;
-  readonly reason: string;
-}
-/** Out of both lists, in every spelling and language, from the next answer on. One line of the log for each. */
-export function takeOut(desk: Desk, { text, by, reason }: TakeOut): Promise<void> {
-  return inWorker(desk, async (client) => {
-    await client.query(
-      `insert into app.words_out (word, typed, by_ref, reason) values (app.search_key($1), $1, $2, $3)
-       on conflict (word) do update set typed = excluded.typed, by_ref = excluded.by_ref, reason = excluded.reason, at = now()`,
-      [text, by, reason],
-    );
-    await client.query(
-      `insert into app.audit_log (actor_kind, actor_ref, action, subject, detail)
-       values ('operator', $2, 'word.take_out', $1, jsonb_build_object('reason', $3::text))`,
-      [text, by, reason],
-    );
-  });
-}
 
 export interface EmptyWord {
   readonly word: string;

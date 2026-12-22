@@ -2,7 +2,11 @@
 import { WallMember, Words } from "../wall";
 import { bool, int, list, object, operation, orNull, str, time } from "./operation";
 
-const Play = object({ base: str, file: str, query: str, expires_at: time });
+const spare = {
+  ...orNull(object({ base: str, query: str })),
+  description: "The same package at a second supplier, for when base does not answer",
+};
+export const Play = object({ base: str, file: str, query: str, expires_at: time, spare });
 const Shown = object({ manifest: { type: "object" }, play: orNull(Play) });
 const DramaCard = object({
   id: str,
@@ -39,10 +43,11 @@ const card = {
   synopsis: orNull(str),
   poster: { ...orNull(str), description: "A file of the package; null for a locked episode" },
 };
-const EpisodeCard = {
+export const EpisodeCard = {
   ...object({ ...card, play: orNull(Play) }),
   required: Object.keys(card).filter((name) => name !== "synopsis"),
-  description: "A free episode has the members synopsis and play; a locked one has neither",
+  description:
+    "A free episode has the members synopsis and play; a locked one has neither. A play of null: ask for a pass after the age step",
 };
 const episodes = { episodes: list(EpisodeCard), next: orNull(int) };
 const DramaPage = object({

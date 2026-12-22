@@ -5,16 +5,19 @@ import { db } from "../../db";
 import type { Session } from "../../session";
 import type { Card, Deck, Taste } from "./decks";
 import { asMember } from "./member";
+import { keyRules } from "./search-key";
 
 /**
  * $1 is the account. Choices and hides always count. What he watched, liked, followed or searched counts only after his yes
- * (ruling 25), and an act weighs half after two weeks. A hidden drama steers nothing and is never named. The cost is bounded:
- * the 2,000 newest places tell what was seen, for the phone remembers older ones itself (VD-406.01), and a new episode is
- * looked for in the 200 dramas watched last.
+ * (ruling 25), and an act weighs half after two weeks. A hidden drama steers nothing and is never named, nor is one of a channel
+ * whose owner and he are apart by a block. The cost is bounded:
+ * the 2,000 newest places tell what was seen, for the phone remembers older ones itself (VD-406.01), a new episode is
+ * looked for in the 200 dramas watched last, and of his searches those count that stand in his own list (VD-418.02).
  */
 export const TASTE = `
 with allowed as materialized (select app.history_allowed() as yes),
-  hid as materialized (select target_id, kind, reason, created_at from app.hides where account_id = $1),
+  hid as materialized (
+    select target_id, kind, reason, created_at from app.hides where account_id = $1 union all select id, 'channel', null, null from app.apart() id),
   places as materialized (
     select e.drama_id, max(w.seq) as seq, count(*) filter (where w.finished) as finished, max(e.number) filter (where w.finished) as done
     from (select episode_id, finished, seq from app.viewer_places where viewer_id = $1 and (select yes from allowed) order by seq desc limit 2000) w
@@ -46,7 +49,9 @@ select coalesce(c.languages, '{}') as languages, coalesce(c.genres, '{}') as gen
     select genre, sum(weight) as weight from recent, unnest(genres) genre group by 1) g) as liked,
   (select coalesce(jsonb_object_agg(genre, title), '{}') from (
     select distinct on (genre) genre, title from recent, unnest(genres) genre where seen order by genre, at desc) g) as because,
-  array(select distinct channel_id from signals where kind = 'follow' and channel_id is not null) as followed
+  array(select distinct channel_id from signals where kind = 'follow' and channel_id is not null) as followed,
+  (select coalesce(jsonb_agg(jsonb_build_object('word', word, 'weight', 0.5 ^ (extract(epoch from now() - at)::float / 1209600))), '[]') from (
+    select word, at from app.searches where account_id = $1 and word is not null and (select yes from allowed) order by at desc, word limit 20) s) as searched
 from (select 1) one left join app.choices c on c.account_id = $1`;
 
 interface Row {
@@ -59,6 +64,17 @@ interface Row {
   liked: Record<string, number>;
   because: Record<string, string>;
   followed: string[];
+  searched: { word: string; weight: number }[];
+}
+/** What he watched and liked, and one point for each genre that a search of his names (VD-418.10). */
+async function likedBy({ liked, searched }: Row): Promise<ReadonlyMap<string, number>> {
+  const points = new Map(Object.entries(liked));
+  if (searched.length === 0) return points;
+  const [rule] = await keyRules();
+  for (const { word, weight } of searched)
+    for (const genre of rule?.genres(word) ?? [])
+      points.set(genre, (points.get(genre) ?? 0) + weight);
+  return points;
 }
 /** The taste, and for each genre the drama that brought it in. */
 export type Known = Taste & { readonly because: ReadonlyMap<string, string> };
@@ -71,7 +87,7 @@ export async function readTaste(me: Session, limit: number): Promise<Known> {
     ...row,
     hidden: new Set(row.hidden),
     lowered: new Map(Object.entries(row.lowered)),
-    liked: new Map(Object.entries(row.liked)),
+    liked: await likedBy(row),
     because: new Map(Object.entries(row.because)),
     followed: new Set(row.followed),
   };
