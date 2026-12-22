@@ -1,0 +1,19 @@
+{
+ "pocket": "VD-ground-2",
+ "recorded_at": "2026-12-22T17:35:56.669Z",
+ "head": "e3f76d9eb89b657727075ce0a605b351c251c199",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/build.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/build.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/gradle/verification-metadata.xml",
+   "at_base": null,
+   "at_record": "0ce1961ac94b42f894ae0e375ccceb70f914529a"
+  }
+ ],
+ "log": "VD-ground-2.log"
+}
