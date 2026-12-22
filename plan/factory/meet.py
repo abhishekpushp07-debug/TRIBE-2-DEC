@@ -2,7 +2,8 @@
 
 meet.py     writes and stages: generated files (either side, the next step makes them anew), lists with one entry a line
             (both entries stay), tables (.csv, by whole rows), the sentences of the errors (by key), the checksum list
-            (by component), the imports of code (by name), and what two works add at one place of a program's start file.
+            (by component), the protected tables of the database lint and the imports of code (by name), and what two
+            works add at one place of a program's start file.
             The factory's own tools stay as the base has them.
             Prints the files that a head must solve; exit 3 when there are any.
 meet.py base    the same, where a machine's branch is merged into the base and not the base into a branch
@@ -13,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
@@ -22,7 +24,7 @@ MADE = re.compile(
     r"|/src/kotlin/(Api|Types|ProblemCode|IdempotencyKey)\.kt$"
 )
 LISTS = re.compile(
-    r"^(db/lint\.mjs|packages/(policy|validators)/src/index\.ts|\.do/app\.yaml"
+    r"^(packages/(policy|validators)/src/index\.ts|\.do/app\.yaml"
     r"|apps/api/src/drama/[^/]+/index\.ts)$"
 )
 STARTS = re.compile(r"^apps/(api/src/main|worker/src/(main|ops))\.ts$")
@@ -31,6 +33,7 @@ HUNK = re.compile(
     r"^<{7} ours\n(.*?)^\|{7} base\n(.*?)^={7}\n(.*?)^>{7} theirs\n", re.DOTALL | re.MULTILINE
 )
 NAMED = re.compile(r'^(import (?:type )?)\{ ([^{}]+) \} from ("[^"]+";?)$')
+GUARDED = re.compile(r"(?<=const REQUIRED = Object\.freeze\(\[\n).*?(?=\]\);\n)", re.DOTALL)
 COMPONENT = re.compile(r"      (<component [^>]+>).*?</component>\n", re.DOTALL)
 
 Three = tuple[str, str, str]
@@ -95,6 +98,15 @@ def merged(three: Three, *, union: bool) -> str:
 def lines(three: Three) -> str:
     """Keep the lines of both sides where they meet."""
     return merged(three, union=True)
+
+
+def guarded(three: Three) -> str:
+    """Join the protected tables by name, in order, and the rest of the database lint by lines."""
+    base, ours, theirs = (re.findall(r'"[\w.]+"', "".join(GUARDED.findall(t))) for t in three)
+    tables = ", ".join(sorted(set(both(base, ours, theirs)))) + ","
+    listed = "".join(f"  {line}\n" for line in textwrap.wrap(tables, 118))
+    was, one, other = (GUARDED.sub("", t, count=1) for t in three)
+    return GUARDED.sub(lambda _: listed, lines((was, one, other)), count=1)
 
 
 def names(text: str) -> dict[str, list[str]]:
@@ -165,6 +177,7 @@ def way(file: str) -> Callable[[Three], str] | None:
         (file.endswith(".csv"), rows),
         (file.endswith("/words/problems.json"), sentences),
         (file.endswith("/verification-metadata.xml"), checksums),
+        (file == "db/lint.mjs", guarded),
         (LISTS.search(file) is not None, lines),
         (STARTS.search(file) is not None, partial(code, start=True)),
         (file.endswith((".ts", ".mjs", ".kt")), code),
