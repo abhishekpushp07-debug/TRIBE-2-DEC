@@ -1,0 +1,21 @@
+✔ P006 normal debug and release installs keep their own launcher (16.920256ms)
+✔ P006 the local picker preserves the lesson and needs no stored identity (12.567203ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 207.805864
+{"suite_ok":true,"tests":2,"pass":2,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+release dev.tribe.local dev.tribe.app.MainActivity
+debug dev.tribe.local dev.tribe.app.MainActivity
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Tribe Demo'
+application-label-hi:'Tribe डेमो'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+Local demo signature verified.
+90e301ff24b7f853e07f91f3006685b369884afc020c83ca2fab1b1d08c298e7  Tribe-Class-Demo.apk
+9861560 Tribe-Class-Demo.apk

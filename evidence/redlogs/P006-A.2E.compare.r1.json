@@ -1,0 +1,43 @@
+{
+ "pocket": "P006-A.2E.compare.r1",
+ "recorded_at": "2026-12-22T00:01:11.617Z",
+ "head": "6bc4211c80556e5994100675e12f52f61b6dde1a",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/test/comparison.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/comparison.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/build.gradle.kts",
+   "at_base": null,
+   "at_record": "966a33a5433a3cabae03406b5cfae910e8bd4e88"
+  },
+  {
+   "path": "apps/android/app/src/debug/compare/AndroidManifest.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/compare.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/compare.xml",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.2E.compare.r1.log"
+}

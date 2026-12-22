@@ -27,3 +27,11 @@ The background and text treatments use Direction and Glass. Give the
 progress count its own spoken label, without announcing each segment.
 Use a short exercise with a check-off action. Nothing plays or records.
 Keep the shared navigation and capture host for the next slice.
+
+## Separate demo install
+
+Build the comparison locally via `./gradlew -PtribeCompare=true :app:assembleDebug`.
+The debug-only manifest replaces the launcher for that invocation. Inspect
+the packaged manifests of both builds and verify the APK signatures.
+Use only in-memory state and debug resources. This APK exercises CLASS
+only. Leave the normal public launcher separate and publish neither APK.

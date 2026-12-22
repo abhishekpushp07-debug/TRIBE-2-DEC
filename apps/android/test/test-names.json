@@ -11,6 +11,10 @@
   "P006 binds one session owner to the app across activity recreation",
   "P006 query records use evictable app storage and their own Keystore alias"
  ],
+ "apps/android/test/comparison.test.mjs": [
+  "P006 normal debug and release installs keep their own launcher",
+  "P006 the local picker preserves the lesson and needs no stored identity"
+ ],
  "apps/android/test/directions.test.mjs": [
   "P006 debug directions match the ten written recipes",
   "P006 static skies cache every direction without frame scheduling"

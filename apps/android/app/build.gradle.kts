@@ -25,6 +25,12 @@ android {
         }
     }
 
+    // Only the explicit offline comparison gets a separate identity and launcher.
+    if (providers.gradleProperty("tribeCompare").orNull == "true") {
+        buildTypes.getByName("debug").applicationIdSuffix = ".compare"
+        sourceSets.getByName("debug").manifest.srcFile("src/debug/compare/AndroidManifest.xml")
+    }
+
     buildFeatures { compose = true }
 
     lint {

@@ -2,7 +2,16 @@
 
 Music lesson ke 10 design ab Hindi aur English mein dekh sakte hain.
 Sabhi mein paanch mein se do paath poore hain. Yeh sample data hai.
-Offline Home APK mein abhi yeh demo screen nahi khulti.
+Tribe Demo aur Home alag install hote hain. Demo bina internet ke chalega.
+
+1. Chat se `Tribe-Class-Demo.apk` apne Android test phone par download karein.
+2. File kholein, zaroorat ho to sirf isi installer ko permission dein aur install karein.
+3. Tribe Demo kholein. Agar install permission di thi to use wapas hata dein.
+
+Upar design ka naam dabakar Hindi, English ya koi doosra design chunein.
+Next lesson ya Agla paath se exercise khulti hai. Progress sirf demo mein
+rahegi. Demo band karne ke baad aap do poore paathon se phir shuru karenge.
+Yeh local debug build hai. Koi public release upload nahi hua hai.
 
 [Sabhi 40 screenshots aur capture details](reports/P006-2.md)
 

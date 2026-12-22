@@ -123,3 +123,16 @@ the two resource sets and the absence of any release call into the demo.
 R14. The design control has a minimum 48 dp interactive height independent
 of the font metrics. Center its text vertically and provide one localized
 spoken name. Changing the selection must not restart the exercise.
+
+## 2E · Local comparison APK
+
+R15. The comparison requires the exact Gradle option `-PtribeCompare=true`
+on a debug build. Give it a separate application ID and one launcher.
+Leave the normal debug and release launchers unchanged. Remove the network
+state permission from this offline fixture. No URL, external data, account
+initialization, saved preference or navigation argument.
+
+R16. Open the design selector to see all ten names. Let the owner switch
+between English and Hindi. A selection preserves the current exercise
+and closes the dialog. The system back action dismisses the dialog before
+leaving the activity. All choices have a minimum 48 dp target.
