@@ -111,7 +111,7 @@ backend/exports/
 /spikes/
 /apps/api/dist-prod/
 /.run/
-# P001-A.LINT: the lint tools venv (make lint-tools), and lint.mk's lock stamps and generated tsc project
+# P001-A.LINT: the lint tools venv (make lint-tools), and lint.mk's generated tsc projects
 /.venv-lint
 /.lint/
 # VD: a red log's entry is committed, its output is not.

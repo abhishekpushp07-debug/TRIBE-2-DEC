@@ -15,12 +15,14 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 const SCAN = join(import.meta.dirname, "..", "secret-scan.sh");
-const KEY = `AKIA${"QWERTYUIOPASDFGH"}`;
+const KEY = ["AKIA", "QWERTYUIOPASDFGH"].join("");
 
 /** @param {import("node:test").TestContext} t */
 function repo(t) {
   const dir = mkdtempSync(join(tmpdir(), "secret-scan-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.after(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
   /** @param {string} path @param {string | Buffer} text */
   const put = (path, text) => {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
@@ -51,13 +53,13 @@ function repo(t) {
 
 test("secret-scan refuses an unknown option, a missing path and a path beside --staged", (t) => {
   const { scan } = repo(t);
-  const cases = [
-    [["--stagde"], "unknown option --stagde"],
-    [["scripts", "gone.txt"], "no such path: gone.txt"],
-    [["--staged", "scripts"], "--staged takes no path"],
-  ];
-  for (const [args, message] of cases) {
-    const r = scan(...args);
+  const cases = {
+    "--stagde": "unknown option --stagde",
+    "scripts gone.txt": "no such path: gone.txt",
+    "--staged scripts": "--staged takes no path",
+  };
+  for (const [args, message] of Object.entries(cases)) {
+    const r = scan(...args.split(" "));
     assert.equal(r.status, 2, r.out);
     assert.equal(r.err, `secret-scan: ${message}\n`);
   }

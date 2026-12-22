@@ -2,7 +2,7 @@
 // once per migration-file hash; each test file clones it with CREATE DATABASE … TEMPLATE and drops the clone afterwards.
 //   node db/testdb.mjs template      build (or reuse) the template
 //   node db/testdb.mjs bench [n]     Q-1204: ms to provide a clone, n runs (default 20)
-//   node db/testdb.mjs sweep         drop leftover t_* clones
+//   node db/testdb.mjs sweep         drop the leftover clones of this template (TESTDB_TEMPLATE), never another lane's
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
@@ -62,10 +62,13 @@ export function migrationsHash() {
 export function migrate(db, args) {
   return execFileSync(process.execPath, [join(ROOT, "db", "migrate.mjs"), ...args], { env: { ...process.env, DATABASE_URL: urls(db).migrator }, encoding: "utf8" });
 }
+/** A new database that names the template of its lane in its comment, so a sweep finds only its own (VD-103).
+ * @param {string} name @param {string} from */
+const create = (name, from) => admin(async (c) => { await c.query(`create database ${name} ${from}`); await c.query(`comment on database ${name} is '${TEMPLATE}'`); await c.query(`grant create on database ${name} to owner_migrator`); });
 /** An empty database (no migrations) that owner_migrator may build in. */
 export async function emptyDb(tag = "x") {
   const name = `t_${tag}_${randomBytes(4).toString("hex")}`;
-  await admin(async (c) => { await c.query(`create database ${name}`); await c.query(`grant create on database ${name} to owner_migrator`); });
+  await create(name, "");
   await grantPublic(name);
   return { name, urls: urls(name), drop: () => dropDb(name) };
 }
@@ -99,7 +102,7 @@ export async function ensureTemplate() {
 /** A disposable migrated database cloned from the template. */
 export async function cloneDb(tag = "t") {
   const name = `t_${tag}_${randomBytes(4).toString("hex")}`;
-  await admin(async (c) => { await c.query(`create database ${name} template ${TEMPLATE}`); await c.query(`grant create on database ${name} to owner_migrator`); });
+  await create(name, `template ${TEMPLATE}`);
   return { name, urls: urls(name), drop: () => dropDb(name) };
 }
 /** @param {string} [value] */
@@ -123,4 +126,4 @@ if (cmd === "bench") (async () => {
   const sorted = ms.sort((a, b) => a - b).map(Math.round);
   console.log(JSON.stringify({ runs: n, median_ms: sorted[Math.floor(n / 2)], min_ms: sorted[0], max_ms: sorted[n - 1] }));
 })();
-if (cmd === "sweep") admin(async (c) => { const r = await c.query("select datname from pg_database where datname ~ '^t_[a-z0-9_]+$'"); for (const { datname } of r.rows) await c.query(`drop database ${datname} with (force)`); console.log(JSON.stringify({ dropped: r.rowCount })); });
+if (cmd === "sweep") admin(async (c) => { const r = await c.query("select datname from pg_database where datname ~ '^t_[a-z0-9_]+$' and shobj_description(oid, 'pg_database') = $1", [TEMPLATE]); for (const { datname } of r.rows) await c.query(`drop database ${datname} with (force)`); console.log(JSON.stringify({ dropped: r.rowCount })); });

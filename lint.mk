@@ -1,7 +1,7 @@
 # P001-A.LINT 1a (D-200; specs/P001-A.LINT/spec.md R1-R4): `make lint` runs every check on one own-file list, each
 # tool from node_modules/.bin or .venv-lint with its config passed by path (M13); `make lint-tools` installs the pinned
-# tools once per checkout and does nothing while both locks' stamps match. 1a1: TS and JS with the shared scope;
-# 1a2: the Python and shell tools and budget.sh (M14); 1b: the hooks path and the preflight.
+# tools and does nothing while the pinned versions are there, linked or not. 1a1: TS and JS with the shared scope;
+# 1a2: the Python and shell tools and budget.sh (M14); 1b: the preflight. VD-103 (D-239): `lint-staged` is the hook's part.
 # Only BASE may be set from outside (`make lint BASE=<commit>`): a command-line or MAKEFLAGS value overrides any other
 # variable unless it is `override`, SHELL among them (T010). BASE is never HEAD by default: the recipe fails when git
 # cannot resolve it.
@@ -49,18 +49,15 @@ override NEW_JS := $(filter-out %.test.mjs scripts/test/%.mjs $(L)/eslint.config
 # Exits 1 unless the package.json it is given has "type": "module" (L8E-1: tsc reads .ts below it as ES modules).
 override MODULE_TYPE := import json, sys; sys.exit(json.load(open(sys.argv[1])).get("type") != "module")
 
-# D-200 choices 16, 18-20. Check installed versions as well as stamps: a deleted
-# executable or a different local install can leave a correct stamp behind.
+# D-200 choices 16, 18-20: each tool is there, in the version its lock pins.
 override NPM_PINS := @eslint/js eslint eslint-plugin-import-x eslint-plugin-sonarjs eslint-plugin-unicorn \
   globals jscpd prettier typescript typescript-eslint
-override NPM_OK = cmp -s <(sha256sum package-lock.json) .lint/npm.stamp && \
-  test -x $(BIN)/tsc && test -x $(BIN)/eslint && test -x $(BIN)/prettier && test -x $(BIN)/jscpd && \
+override NPM_OK = test -x $(BIN)/tsc && test -x $(BIN)/eslint && test -x $(BIN)/prettier && test -x $(BIN)/jscpd && \
   node -e 'const pins = require("./package.json").devDependencies, lock = require("./package-lock.json").packages; \
     for (const p of process.argv.slice(1)) { const path = "node_modules/" + p; \
       if (!pins[p] || lock[path]?.version !== pins[p] || require("./" + path + "/package.json").version !== pins[p]) \
         process.exit(1); }' $(NPM_PINS)
-override PY_OK = cmp -s <(sha256sum $(L)/requirements.txt) .lint/pip.stamp && \
-  test -x $(VENV)/ruff && test -x $(VENV)/mypy && test -x $(VENV)/shellcheck && test -x $(VENV)/shfmt && \
+override PY_OK = test -x $(VENV)/ruff && test -x $(VENV)/mypy && test -x $(VENV)/shellcheck && test -x $(VENV)/shfmt && \
   $(VENV)/python -c 'import importlib.metadata as m, re, sys; \
     pins = dict(re.findall(r"^([\w-]+)==([\d.]+)", open("$(L)/requirements.txt").read(), re.M)); \
     sys.exit(not all(p in pins and m.version(p) == pins[p] for p in ("ruff","mypy","shellcheck-py","shfmt-py")))'
@@ -122,10 +119,26 @@ if "plan/02-decision-register.md" not in changed:
 endef
 export POLICY
 
+# The tsc project .lint/$(2) that names the files $(1), and ESLint and prettier on them; a failure sets rc.
+override TS_PROJECT = mkdir -p .lint; { printf '{"extends":"../$(L)/tsconfig.json","files":['; \
+  printf '"../%s",' $(1) | sed 's/,$$//'; echo ']}'; } > .lint/$(2); echo '{}' > .lint/no-suppressions.json
+override TS_LINT = NODE_COMPILE_CACHE=.lint/node LINT_TSCONFIG=.lint/$(2) $(BIN)/eslint -c $(L)/eslint.config.mjs \
+  -f ./$(L)/agent-format.ts --max-warnings 0 --suppressions-location .lint/no-suppressions.json $(1) || rc=1; \
+  $(BIN)/prettier --check --config $(L)/prettier.json --ignore-path $(L)/prettierignore \
+  --no-editorconfig --log-level warn $(1) || rc=1
+
+# VD-103: the staged own TS and JS files. ESLint reads the working copy, so a file staged in part is refused.
+override STAGED := $(filter $(OWN_TS_JS),$(shell git diff --cached --name-only --no-renames --diff-filter=ACMT))
+.PHONY: lint-staged
+lint-staged:
+	@if [[ -n "$(strip $(STAGED))" ]]; then rc=0; \
+	  for f in $$(git diff --name-only -- $(STAGED)); do rc=1; \
+	    echo "$$f: the staged version differs from the working copy. Fix: stage the rest of it, or stash it."; done; \
+	  $(call TS_PROJECT,$(STAGED),staged.json); $(call TS_LINT,$(STAGED),staged.json); exit $$rc; fi
+
 .PHONY: lint-policy
 lint-policy:
-	@{ [[ "$$(git config --get core.hooksPath)" == .githooks ]] && $(NPM_OK) && $(PY_OK); } || \
-	  { echo 'Lint tools or hook path out of date. Fix: run `make lint-tools`, then `git commit`.'; exit 1; }
+	@{ $(NPM_OK) && $(PY_OK); } || { echo 'Lint tools out of date. Fix: run `make lint-tools`.'; exit 1; }
 	@if git rev-parse --verify --quiet "$(BASE)^{commit}" >/dev/null; then \
 	  $(VENV)/python -c "$$POLICY" "$(BASE)" "$(EXPLICIT)" $(NPM_PINS); fi
 
@@ -146,13 +159,8 @@ lint: lint-policy
 	  "not read (choice 7). Fix: delete it; a file failing at the base has a skip.txt line instead."; done; \
 	bash $(L)/budget.sh $(OWN) || rc=1; \
 	if [[ -n "$(strip $(OWN_TS_JS))" ]]; then \
-	  { printf '{"extends":"../$(L)/tsconfig.json","files":['; printf '"../%s",' $(OWN_TS_JS) | sed 's/,$$//'; \
-	    echo ']}'; } > .lint/tsconfig.json; \
-	  echo '{}' > .lint/no-suppressions.json; $(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1; \
-	  LINT_TSCONFIG=.lint/tsconfig.json $(BIN)/eslint -c $(L)/eslint.config.mjs -f ./$(L)/agent-format.ts \
-	    --max-warnings 0 --suppressions-location .lint/no-suppressions.json $(OWN_TS_JS) || rc=1; \
-	  $(BIN)/prettier --check --config $(L)/prettier.json --ignore-path $(L)/prettierignore \
-	    --no-editorconfig --log-level warn $(OWN_TS_JS) || rc=1; \
+	  $(call TS_PROJECT,$(OWN_TS_JS),tsconfig.json); \
+	  $(BIN)/tsc -p .lint/tsconfig.json --pretty false || rc=1; $(call TS_LINT,$(OWN_TS_JS),tsconfig.json); \
 	fi; \
 	if [[ -n "$(strip $(OWN_PY))" ]]; then \
 	  $(VENV)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml --output-format concise $(OWN_PY) || rc=1; \
@@ -166,13 +174,11 @@ lint: lint-policy
 	$(BIN)/jscpd -c $(L)/jscpd.json $(OWN_TS_JS) $(OWN_PY) $(OWN_SH) || rc=1; \
 	exit $$rc
 
+# VD-103: a linked folder belongs to another checkout, so it is never deleted or installed into. No git config is written.
+override LINKED = if [[ -L $(1) ]]; then echo "$(1) is a link and its tools are not the pinned versions." \
+  "Fix: run make lint-tools where it points, or replace the link with a copy and run it here."; exit 1; fi
 lint-tools:
-	@mkdir -p .lint
-	@if ! { $(NPM_OK); }; then \
-	  if [[ -L node_modules ]]; then rm node_modules; fi; \
-	  npm ci --no-audit --no-fund --loglevel=error && sha256sum package-lock.json > .lint/npm.stamp; fi
-	@if ! { $(PY_OK); }; then \
-	  if [[ -L .venv-lint ]]; then unlink .venv-lint; fi; \
+	@if ! { $(NPM_OK); }; then $(call LINKED,node_modules); npm ci --no-audit --no-fund --loglevel=error; fi
+	@if ! { $(PY_OK); }; then $(call LINKED,.venv-lint); \
 	  python3 -m venv --clear .venv-lint && $(VENV)/pip install -q --disable-pip-version-check \
-	    --require-hashes -r $(L)/requirements.txt && sha256sum $(L)/requirements.txt > .lint/pip.stamp; fi
-	@git config core.hooksPath .githooks
+	    --require-hashes -r $(L)/requirements.txt; fi

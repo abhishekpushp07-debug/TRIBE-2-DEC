@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# P001 (REQ-1022, JRN-1014), VD-103: scan text files for secrets. It prints file names and counts, never a matched value.
-#   bash scripts/secret-scan.sh             every file a commit can hold: tracked, or untracked and not ignored
-#   bash scripts/secret-scan.sh --staged    the staged content of the files the next commit adds or changes
+# P001 (REQ-1022, JRN-1014), VD-103: scan text files for secrets. It prints file names and
+# counts, never a matched value.
+#   bash scripts/secret-scan.sh             every file a commit can hold: tracked, or not ignored
+#   bash scripts/secret-scan.sh --staged    the staged content of what the next commit changes
 #   bash scripts/secret-scan.sh <path>...   these files and folders, from the repository's root
 #   bash scripts/secret-scan.sh --selftest  prove that planted secrets are found
 # Exit 0: no hit. Exit 1: a hit. Exit 2: a wrong call, or something that could not be read.
@@ -24,25 +25,36 @@ if [[ "${1:-}" = --selftest ]]; then # P005 U
   exit
 fi
 
-# Every role password, from the env file scripts/pg-bootstrap.sh writes beside the main checkout's data dir (P001-A.E).
-PGDATA=${PGDATA:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")/.pgdata}
+# Every role password, from the env file scripts/pg-bootstrap.sh writes beside the main
+# checkout's data dir (P001-A.E).
+common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+PGDATA=${PGDATA:-$(dirname "$common")/.pgdata}
 ENVF=${PGAPP_ENV:-$(dirname "$PGDATA")/.pgdata-app.env}
 
-# The files to read, each ended by a NUL byte; a link is not read, and a tracked file that is deleted is not there.
-files() { while IFS= read -r -d '' f; do [[ -f "$f" ]] && [[ ! -L "$f" ]] && printf '%s\0' "$f"; done || true; }
+# Of the paths given, each ended by a NUL byte, the files that are there; a link is not read.
+files() {
+  while IFS= read -r -d '' f; do
+    if [[ -f "$f" && ! -L "$f" ]]; then printf '%s\0' "$f"; fi
+  done
+}
 case ${1:-} in
-"") git ls-files -z --cached --others --exclude-standard | files >"$tmp/list" || stop "git could not list the files" ;;
+"")
+  git ls-files -z --cached --others --exclude-standard | files >"$tmp/list" ||
+    stop "git could not list the files"
+  ;;
 --staged)
   [[ $# -eq 1 ]] || stop "--staged takes no path"
   git diff --cached --name-only -z --no-renames --diff-filter=ACMT |
-    git checkout-index -z --stdin --prefix="$tmp/staged/" || stop "git could not read the staged files"
+    git checkout-index -z --stdin --prefix="$tmp/staged/" ||
+    stop "git could not read the staged files"
   mkdir -p "$tmp/staged" && cd "$tmp/staged" || exit 2
   find . -type f -printf '%P\0' >"$tmp/list"
   ;;
 -*) stop "unknown option $1" ;;
 *)
   for p in "$@"; do [[ -e "$p" ]] || stop "no such path: $p"; done
-  find "$@" \( -name node_modules -o -name .git \) -prune -o -type f -print0 >"$tmp/list" || stop "find failed"
+  find "$@" \( -name node_modules -o -name .git \) -prune -o -type f -print0 >"$tmp/list" ||
+    stop "find failed"
   ;;
 esac
 
@@ -75,7 +87,9 @@ scan "private key block" -E -e 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'
 scan "JWT-shaped token" -E -e 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.'
 scan "postgres URL with a password" -E -e 'postgres(ql)?://[^:/ ]+:[^@/ ]{6,}@'
 scan "AWS-style access key" -E -e 'AKIA[0-9A-Z]{16}'
-scan "provider token" -E -e '(gh[pousr]_[A-Za-z0-9]{30,}|xox[abposr]-[A-Za-z0-9-]{10,}|sk[-_](live_|test_)?[A-Za-z0-9]{20,})'
+token='gh[pousr]_[A-Za-z0-9]{30,}|xox[abposr]-[A-Za-z0-9-]{10,}'
+token+='|sk[-_](live_|test_)?[A-Za-z0-9]{20,}'
+scan "provider token" -E -e "$token"
 echo "total hits: $hits"
 [[ ! -s "$tmp/errors" ]] || stop "$(head -n 1 "$tmp/errors")"
 [[ "$hits" -eq 0 ]]
