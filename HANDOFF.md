@@ -42,10 +42,10 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 | Unit | Local work | Next |
 |---|---|---|
 | P001 | p001-platform at c5c5c3d records the five Plan 05 checks. The existing X row points to f83a099. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
-| P002 | p002-health at d8b4512a retires a specific public photo at origin before requesting its path purge. Reconcile any uncertain remote result. A.L at c36cfa94 starts one timer on the public API pool and drains it on shutdown. | Bind committed actor and revision claims, durable recovery and the real SDKs only with the approved supplier. Retain D-234 and D-235 at integration. Install 0015 before starting this loop. |
+| P002 | p002-health at 2825cdbd rejects GET inputs the generated health client cannot send. Public contract and Kotlin output are unchanged. A.L at c36cfa94 shares the API pool. A.STORE at d8b4512a retires one public copy. | Bind committed claims and the real SDKs only with the approved supplier. Keep D-234 and D-235. Install 0015 before starting the loop. |
 | P003 | p003-pg18 at c7899c7 rejects ambiguous migration arguments before database access. The session resolver reads only exact data fields. Local rehearsal and event counts work without a worker login. | Keep 0008 from p003-epoch at 92976a8 before 0009 and 0010. Use fresh roles only for new installs. Reconcile P002 db.ts and migrate.mjs and refresh their proofs. Keep the older API and worker command tests separate until D-234 replacement. |
 | P004 | p004-commands at 778339dc builds on p003-pg18 at c7899c7. Migrations 0011 to 0016 add command receipts, event recovery, a 500-key audited sweep and role checks. The 0016 policies resolve both lint findings recorded at b9b75642. | Read specs/P004/usage.md. Wire the real session lookup, audit and revoke ordering. Keep raw verified events separate from ordinary JSON. Only trusted server adapters may register recovery. No provider in production yet. |
-| P006-1 | p006-android at 227f7800 retains the newest route status across callback bursts. A captive or suspended network stays offline. A denied listener falls back to a foreground snapshot. See evidence/P006-1/offline. | Check live transitions including Android 26 and 27, keyboard focus, process death, startup, TalkBack, key storage and generated client integration on devices. Keep android-copy and android-contrast. P012 owns transfers. |
+| P006-1 | p006-android at d3437d9b decodes the health body with no new dependency. The generated client on the Android host recognizes readiness and maps the two declared problem statuses. The shipped local Home remains offline. | Replay apps/android/test/HealthBodyCases.kt with P002 on the host. Keep T038 open for the actual transport and CI emulator. Check live routes, keyboard, process death, startup, TalkBack and key storage on devices. |
 | P006-2 | p006-glass at bfafb04 adds a bilingual upload example to the five Home states. The host verified 28 upload states, 48 Home observations and 18 mini player gestures. | Use design/galaxy-glass.md. Recheck width flags, focus, feedback, TalkBack and performance on physical devices before choosing a direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
 
@@ -97,6 +97,16 @@ the evidence write. A 200 confirms durable evidence only. Reconcile
 payments using authoritative records before any grant. Keep the live
 adapter and shared JSON route separate until integration. Clock storage
 uses PostgreSQL time. Display Indian minutes at the boundary only.
+
+For P006-A.1O, use the generated HealthClient. Bound uncompressed
+responses to 16 KiB during reading and again in the Android decoder.
+Unknown-length input may consume one more byte to detect overflow.
+Reject duplicate headers before building a HealthResponse. Never send
+server text directly to the failure screen. In an isolated host the
+JVM transport, Android reader and generated client worked together
+for an exact-limit body, invalid input, a typed 503 and an overflow.
+The app has no new networking dependency. The Android library itself
+needs the D1 decision and a manifest review before integration.
 
 The Settings host now exercises XML preferences. See evidence/P006-1/settings.
 The selected PNG prefix identifies the starting phone language. The local
