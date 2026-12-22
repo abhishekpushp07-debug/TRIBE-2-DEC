@@ -1,0 +1,211 @@
+{
+ "id": "P004.mut-inbox",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/inbox.test.mjs"
+ ],
+ "binds": [
+  "db/testdb.mjs"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "original-index",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "create unique index event_original",
+   "replace": "create index event_original",
+   "covers": "R11 one original for any digest"
+  },
+  {
+   "id": "merchant",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "index event_original on app.provider_inbox(channel,merchant,event_id)",
+   "replace": "index event_original on app.provider_inbox(channel,event_id)",
+   "covers": "R11 merchant scope"
+  },
+  {
+   "id": "channel",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "index event_original on app.provider_inbox(channel,merchant,event_id)",
+   "replace": "index event_original on app.provider_inbox(merchant,event_id)",
+   "covers": "R11 channel scope"
+  },
+  {
+   "id": "scoped-event",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "index event_original on app.provider_inbox(channel,merchant,event_id)",
+   "replace": "index event_original on app.provider_inbox(channel,merchant)",
+   "covers": "R11 independent event IDs"
+  },
+  {
+   "id": "bad-field",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "if field is null or",
+   "replace": "if false or",
+   "covers": "R11 missing metadata"
+  },
+  {
+   "id": "empty",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "if field is null or field collate \"C\" !~ '^[A-Za-z0-9_.:-]{1,128}",
+   "replace": "if field is null or field collate \"C\" !~ '^[A-Za-z0-9_.:-]{0,128}",
+   "covers": "R11 blank metadata"
+  },
+  {
+   "id": "too-long",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "if field is null or field collate \"C\" !~ '^[A-Za-z0-9_.:-]{1,128}",
+   "replace": "if field is null or field collate \"C\" !~ '^[A-Za-z0-9_.:-]{1,129}",
+   "covers": "R11 oversize fields"
+  },
+  {
+   "id": "case",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "p_digest collate \"C\" !~",
+   "replace": "p_digest collate \"C\" !~*",
+   "covers": "R11 canonical digest"
+  },
+  {
+   "id": "duplicate",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "'duplicate'::text,null::uuid",
+   "replace": "'accepted'::text,null::uuid",
+   "covers": "R11 duplicate never accepted"
+  },
+  {
+   "id": "leak",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "'review'::text,null::uuid",
+   "replace": "'review'::text,gen_random_uuid()",
+   "covers": "R11 no ID for a review"
+  },
+  {
+   "id": "review-key",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "and digest=p_digest and state='review'",
+   "replace": "and state='review'",
+   "covers": "R11 each conflicting digest once"
+  },
+  {
+   "id": "repeat-review",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "and digest=p_digest and state='review'",
+   "replace": "and false",
+   "covers": "R11 repeated conflict"
+  },
+  {
+   "id": "facts",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "'kind',p_kind,'ref',p_ref",
+   "replace": "'ref',p_kind,'kind',p_ref",
+   "covers": "R11 precise fact mapping"
+  },
+  {
+   "id": "no-force",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "force row level security",
+   "replace": "no force row level security",
+   "covers": "R12 forced RLS"
+  },
+  {
+   "id": "public",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "from public;",
+   "replace": "from app_guest;",
+   "covers": "R12 public function access"
+  },
+  {
+   "id": "worker",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "to app_user,app_worker",
+   "replace": "to app_user",
+   "covers": "R12 multiple historical grantees"
+  },
+  {
+   "id": "permissive",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "using(false) with check(false)",
+   "replace": "using(true) with check(true)",
+   "covers": "R12 older grants cannot override"
+  },
+  {
+   "id": "legacy",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "pending_since is not null and state='accepted'",
+   "replace": "state='accepted'",
+   "covers": "R15 old pending entries must remain excluded"
+  },
+  {
+   "id": "skip",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "for update skip locked",
+   "replace": "for update",
+   "covers": "R15 one unblocked claimant"
+  },
+  {
+   "id": "claim-scope",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "where channel=p_channel and merchant=p_merchant\n      and pending_since",
+   "replace": "where channel=p_channel\n      and pending_since",
+   "covers": "R15 current merchant"
+  },
+  {
+   "id": "finish-scope",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "where id=p_receipt and channel=p_channel and merchant=p_merchant",
+   "replace": "where id=p_receipt and merchant=p_merchant",
+   "covers": "R15 current channel"
+  },
+  {
+   "id": "no-rotation",
+   "file": "db/migrations/0014_provider_events.sql",
+   "find": "pending_since=statement_timestamp()",
+   "replace": "pending_since=e.pending_since",
+   "covers": "R15 failure cannot starve other entries"
+  },
+  {
+   "id": "lost-pending",
+   "file": "db/migrations/0014_provider_events.down.sql",
+   "find": "where pending_since is not null) then",
+   "replace": "where false) then",
+   "covers": "R12 never drop pending work"
+  },
+  {
+   "id": "lost-inbox",
+   "file": "db/migrations/0014_provider_events.down.sql",
+   "find": "and exists(select from app.provider_inbox) then",
+   "replace": "and false then",
+   "covers": "R12 refuse populated fresh rollback"
+  },
+  {
+   "id": "no-inference",
+   "find": "on conflict (channel,merchant,event_id) where state <> 'review'",
+   "replace": "on conflict",
+   "covers": "R11 index must be inferred",
+   "file": "db/migrations/0014_provider_events.sql"
+  },
+  {
+   "id": "lost-review",
+   "find": "returning id into strict new_id",
+   "replace": "returning id into new_id",
+   "covers": "R11 require confirmed review",
+   "file": "db/migrations/0014_provider_events.sql"
+  },
+  {
+   "id": "pending-types",
+   "find": "payload = jsonb_build_object('kind',payload->>'kind','ref',payload->>'ref')",
+   "replace": "true",
+   "covers": "R15 no extra or non-string facts",
+   "file": "db/migrations/0014_provider_events.sql"
+  },
+  {
+   "id": "pending-null",
+   "find": "),false)) not valid;",
+   "replace": "),true)) not valid;",
+   "covers": "R15 missing facts",
+   "file": "db/migrations/0014_provider_events.sql"
+  }
+ ]
+}

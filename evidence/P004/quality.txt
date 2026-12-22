@@ -1,0 +1,1 @@
+Q-1304. 100 invalid signatures and 100 changed digests. Zero additional effects.

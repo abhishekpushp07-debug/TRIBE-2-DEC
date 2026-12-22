@@ -19,3 +19,12 @@
 - [x] T017 [head] Refresh `evidence/P003.mut-context/mutations.json` and `evidence/P003.mut-commit/mutations.json` because both bind the API compiler configuration.
 - [x] T018 [head] Record the two local Q-1301 measurements for A.C and A.E in `evidence/P004/overlap.txt`. Supplier delivery remains open.
 - [x] T019 [head] Prove the source directory needs local module mode in `evidence/redlogs/P004-A.D.r3.json` and `evidence/redlogs/P004-A.D.r3.log`. Mark the local package private.
+- [x] T020 [head] Record N failures in `db/test/inbox.test.mjs` and `evidence/redlogs/P004-A.N.r1.json`, `evidence/redlogs/P004-A.N.r1.log`.
+- [x] T021 [head] Add `db/migrations/0014_provider_events.sql`, `db/migrations/0014_provider_events.down.sql` and `evidence/P004/inbox.txt`. Update `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T022 [head] Bind `specs/P004/defects/inbox.json` and `evidence/P004.mut-inbox/mutations.json`.
+- [x] T023 [head] Record O failures in `db/test/webhook.test.mjs`, `evidence/redlogs/P004-A.O.r1.json` and `evidence/redlogs/P004-A.O.r1.log`.
+- [x] T024 [head] Authenticate signed bytes in `apps/api/src/receipts/webhook.ts`. Save `evidence/P004/webhook.txt`, `specs/P004/defects/webhook.json` and `evidence/P004.mut-webhook/mutations.json`.
+- [x] T025 [head] Record projection failures in `db/test/inbox-flow.test.mjs`, `evidence/redlogs/P004-A.N.r2.json` and `evidence/redlogs/P004-A.N.r2.log`.
+- [x] T026 [head] Build `apps/api/src/receipts/intake.ts` for the intake and recovery transaction. Save `evidence/P004/projection.txt` and `evidence/P004/quality.txt`.
+- [x] T027 [head] Register `specs/P004/defects/projection.json` and `evidence/P004.mut-projection/mutations.json`.
+- [x] T028 [head] Reproduce index drift, suppressed review and malformed pending facts in `evidence/redlogs/P004-A.N.r3.json` and `evidence/redlogs/P004-A.N.r3.log`. Tighten 0014 before integration.

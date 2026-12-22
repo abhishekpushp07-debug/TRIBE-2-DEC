@@ -1,0 +1,36 @@
+$ node_modules/.bin/tsc -b apps/api
+$ node --test --test-reporter=spec db/test/inbox-flow.test.mjs
+✔ N accepted applies once and review cannot change the first result (47.802994ms)
+✔ N failed projection leaves durable evidence and no partial changes (27.526424ms)
+✔ N no success on intake error or failed commit (16.313243ms)
+✔ N recovery holds its row until its projection commits (19.892684ms)
+Q-1304. 100 invalid signatures and 100 changed digests. Zero additional effects.
+✔ O no forged or mismatched event can reach local effects (243.236032ms)
+✔ N competing deliveries leave one effect and one review per digest (18.670219ms)
+✔ N a missing finish rolls back local changes before retry (14.37345ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 878.156276
+$ node scripts/mutate.mjs specs/P004/defects/projection.json
+omit-effects: caught
+twice: caught
+claim-lost: caught
+discard-failure: caught
+failed-scope: caught
+lose-pending: caught
+bad-source: caught
+ignore-digest: caught
+wrong-replay: caught
+false-ack: caught
+failure-claim: caught
+success-empty: caught
+lost-recovery: caught
+recovery-ref: caught
+discard-saved: caught
+wrong-invalid: caught
+exit 0

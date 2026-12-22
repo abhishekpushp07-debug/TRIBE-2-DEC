@@ -1,0 +1,110 @@
+✖ N independent scopes have one original and one review per changed digest (227.552606ms)
+✖ N malformed identifiers and unverified facts cannot enter storage (231.630715ms)
+✖ N direct access is closed on upgrade and rollback preserves older evidence (137.398897ms)
+✖ N an empty fresh install reverses but populated or pending data cannot be lost (145.191533ms)
+✖ N only new pending events can be claimed once in their own scope (133.784455ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1042.775923
+
+✖ failing tests:
+
+test at db/test/inbox.test.mjs:71:1
+✖ N independent scopes have one original and one review per changed digest (227.552606ms)
+  AssertionError [ERR_ASSERTION]: a verified event needs a database intake boundary
+  
+  0 !== 1
+  
+      at ledger (file://<repo>/db/test/inbox.test.mjs:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/inbox.test.mjs:72:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/inbox.test.mjs:97:1
+✖ N malformed identifiers and unverified facts cannot enter storage (231.630715ms)
+  AssertionError [ERR_ASSERTION]: a verified event needs a database intake boundary
+  
+  0 !== 1
+  
+      at ledger (file://<repo>/db/test/inbox.test.mjs:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/inbox.test.mjs:98:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/inbox.test.mjs:113:1
+✖ N direct access is closed on upgrade and rollback preserves older evidence (137.398897ms)
+  AssertionError [ERR_ASSERTION]: a verified event needs a database intake boundary
+  
+  0 !== 1
+  
+      at ledger (file://<repo>/db/test/inbox.test.mjs:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/inbox.test.mjs:114:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/inbox.test.mjs:139:1
+✖ N an empty fresh install reverses but populated or pending data cannot be lost (145.191533ms)
+  AssertionError [ERR_ASSERTION]: a verified event needs a database intake boundary
+  
+  0 !== 1
+  
+      at ledger (file://<repo>/db/test/inbox.test.mjs:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/inbox.test.mjs:140:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/inbox.test.mjs:153:1
+✖ N only new pending events can be claimed once in their own scope (133.784455ms)
+  AssertionError [ERR_ASSERTION]: a verified event needs a database intake boundary
+  
+  0 !== 1
+  
+      at ledger (file://<repo>/db/test/inbox.test.mjs:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/inbox.test.mjs:154:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

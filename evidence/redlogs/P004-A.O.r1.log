@@ -1,0 +1,190 @@
+✖ O signed bytes yield a frozen receipt with only scoped facts (6.073337ms)
+✖ O authenticity and freshness precede JSON and supplier decoding (1.089345ms)
+✖ O invalid headers and body sizes never reach authentication (0.516804ms)
+✖ O signed malformed JSON and invalid UTF-8 never reach decoding (0.621893ms)
+✖ O a mutable caller or authenticator cannot change the signed snapshot (1.026225ms)
+✖ O merchant scope and all five identifiers are mandatory (0.539578ms)
+✖ O adapter failures and malformed facts fail closed (0.31822ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175.133469
+
+✖ failing tests:
+
+test at db/test/webhook.test.mjs:43:1
+✖ O signed bytes yield a frozen receipt with only scoped facts (6.073337ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   channel: 'market',
+  -   digest: '131b4fc9f8a9d33a61f0345b608d9c48a167149c5901f730f61a34f81ff2a798',
+  -   eventId: 'EV:09',
+  -   kind: 'purchase.new',
+  -   merchant: 'store.1',
+  -   ref: 'R_1-2'
+  - }
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/webhook.test.mjs:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { channel: 'market', merchant: 'store.1', eventId: 'EV:09', kind: 'purchase.new', ref: 'R_1-2', digest: '131b4fc9f8a9d33a61f0345b608d9c48a167149c5901f730f61a34f81ff2a798' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/webhook.test.mjs:57:1
+✖ O authenticity and freshness precede JSON and supplier decoding (1.089345ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/webhook.test.mjs:73:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/webhook.test.mjs:80:1
+✖ O invalid headers and body sizes never reach authentication (0.516804ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/webhook.test.mjs:91:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/webhook.test.mjs:101:1
+✖ O signed malformed JSON and invalid UTF-8 never reach decoding (0.621893ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/webhook.test.mjs:116:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/webhook.test.mjs:121:1
+✖ O a mutable caller or authenticator cannot change the signed snapshot (1.026225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   channel: 'market',
+  -   digest: '131b4fc9f8a9d33a61f0345b608d9c48a167149c5901f730f61a34f81ff2a798',
+  -   eventId: 'EV:09',
+  -   kind: 'purchase.new',
+  -   merchant: 'store.1',
+  -   ref: 'R_1-2'
+  - }
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/webhook.test.mjs:133:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { channel: 'market', merchant: 'store.1', eventId: 'EV:09', kind: 'purchase.new', ref: 'R_1-2', digest: '131b4fc9f8a9d33a61f0345b608d9c48a167149c5901f730f61a34f81ff2a798' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/webhook.test.mjs:140:1
+✖ O merchant scope and all five identifiers are mandatory (0.539578ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/webhook.test.mjs:142:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/webhook.test.mjs:168:1
+✖ O adapter failures and malformed facts fail closed (0.31822ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file://<repo>/db/test/webhook.test.mjs:173:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

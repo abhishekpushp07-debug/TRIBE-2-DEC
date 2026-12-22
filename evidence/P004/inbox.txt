@@ -1,0 +1,51 @@
+$ node --test --test-reporter=spec db/test/inbox.test.mjs
+✔ N independent scopes have one original and one review per changed digest (469.037335ms)
+✔ N malformed identifiers and unverified facts cannot enter storage (368.674403ms)
+✔ N direct access is closed on upgrade and rollback preserves older evidence (161.641603ms)
+✔ N an empty fresh install reverses but populated or pending data cannot be lost (156.90086ms)
+✔ N only new pending events can be claimed once in their own scope (174.801192ms)
+✔ N only the API can call scoped event functions with a fixed search path (131.940693ms)
+✔ N a failed event rotates behind the next pending event (164.599501ms)
+✔ N a missing identity index cannot authorize duplicate writes (115.96157ms)
+✔ N suppressed review evidence cannot receive a confirmation (122.649103ms)
+✔ N recovery requires exactly two string facts (123.110025ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2425.148753
+PostgreSQL 18.7. 0001 to 0013 including 0008. The 0014 upgrade preserved three old rows including two reviews with the same digest.
+Downgrade and reapply preserved all four IDs, digests, states, facts and original timestamps. Older and newly applied events replayed without a new projection.
+$ node scripts/mutate.mjs specs/P004/defects/inbox.json
+original-index: caught
+merchant: caught
+channel: caught
+scoped-event: caught
+bad-field: caught
+empty: caught
+too-long: caught
+case: caught
+duplicate: caught
+leak: caught
+review-key: caught
+repeat-review: caught
+facts: caught
+no-force: caught
+public: caught
+worker: caught
+permissive: caught
+legacy: caught
+skip: caught
+claim-scope: caught
+finish-scope: caught
+no-rotation: caught
+lost-pending: caught
+lost-inbox: caught
+no-inference: caught
+lost-review: caught
+pending-types: caught
+pending-null: caught
+exit 0

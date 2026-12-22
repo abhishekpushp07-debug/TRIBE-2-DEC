@@ -68,6 +68,36 @@ a populated ledger and be testable without the old command engine.
   policies from 0011 in place. Reject missing or misdirected protections.
   Reverse only grants issued by this upgrade.
 
+## A.N and A.O · Verified supplier events
+
+- R11. Store verified events once per channel, merchant and event ID.
+  Save the SHA-256 digest of the signed bytes, database time and only
+  the normalized event kind and opaque resource reference. No raw body,
+  payment fields, signature, token or secret may be persisted or logged.
+  Identical repeats have no effect. Keep one review record per conflicting
+  digest. Never replace the original facts or expose them to a duplicate.
+- R12. An empty schema and an installed ledger must both work. Preserve
+  historical IDs, states, timestamps and policies through downgrade and
+  reapplication. Force row security. Deny direct API and legacy worker
+  table access. Permit the single API login to call only the scoped event
+  routines. Refuse rollback that would discard evidence or pending work.
+- R13. Preserve exact bytes up to 65,536 bytes. Use the configured
+  channel and merchant. Let the supplier-specific verifier check the
+  signature and freshness before decoding UTF-8 or parsing JSON. Reject
+  unverifiable data and a mismatched merchant. Return only frozen,
+  validated identity fields, a digest and two narrow facts. Never let
+  the signer or caller change the bytes used for the digest or parse.
+  The test signer and mock merchant exist in tests only.
+- R14. In one transaction insert evidence before projecting local changes.
+  Roll back only the projection on failure and commit the accepted row
+  for later recovery. Do not project duplicates or conflicts. Confirm
+  HTTP success only after a committed receipt. On intake failure return
+  a retryable failure without exposing the body or internal diagnostics.
+- R15. A recovery attempt selects one pending event in its configured
+  scope. Exclude historical, already applied and review rows. Concurrent
+  retries cannot process the same row. Never use webhook data as proof
+  of payment or as authorization for access to a resource.
+
 ## Tests
 
 In db/test/command-keys.test.mjs
@@ -107,3 +137,36 @@ In db/test/command-expiry.test.mjs
 - R10: C expiry removes only the current actor’s expired keys after upgrade
 - R10: C expiry preserves an existing delete grant across rollback
 - R10: C expiry refuses missing or misdirected row protections
+
+In db/test/inbox.test.mjs
+
+- R11: N independent scopes have one original and one review per changed digest
+- R11: N malformed identifiers and unverified facts cannot enter storage
+- R12: N direct access is closed on upgrade and rollback preserves older evidence
+- R12: N an empty fresh install reverses but populated or pending data cannot be lost
+- R15: N only new pending events can be claimed once in their own scope
+- R12: N only the API can call scoped event functions with a fixed search path
+- R15: N a failed event rotates behind the next pending event
+- R11: N a missing identity index cannot authorize duplicate writes
+- R11: N suppressed review evidence cannot receive a confirmation
+- R15: N recovery requires exactly two string facts
+
+In db/test/webhook.test.mjs
+
+- R13: O signed bytes yield a frozen receipt with only scoped facts
+- R13: O authenticity and freshness precede JSON and supplier decoding
+- R13: O invalid headers and body sizes never reach authentication
+- R13: O signed malformed JSON and invalid UTF-8 never reach decoding
+- R13: O a mutable caller or authenticator cannot change the signed snapshot
+- R13: O merchant scope and all five identifiers are mandatory
+- R13: O adapter failures and malformed facts fail closed
+
+In db/test/inbox-flow.test.mjs
+
+- R14: N accepted applies once and review cannot change the first result
+- R14: N failed projection leaves durable evidence and no partial changes
+- R14: N no success on intake error or failed commit
+- R15: N recovery holds its row until its projection commits
+- R13: O no forged or mismatched event can reach local effects
+- R11: N competing deliveries leave one effect and one review per digest
+- R14: N a missing finish rolls back local changes before retry

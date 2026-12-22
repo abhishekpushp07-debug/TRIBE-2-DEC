@@ -70,3 +70,40 @@ sed -e 's/after, before, test }/after, before, test as trial }/' \
 
 Results are in evidence/P004/overlap.txt. The separate supplier
 double-delivery measurement waits for its D-181 implementation.
+
+### A.N and A.O · Supplier event intake
+
+Apply D-181, D-183, D-234 and D-235. L1 caps are $38 and $32. Sources
+are the P004 guide lines 1455–1456, REQ-1312 and 1313, Claude Engineering
+page 36 and GPT Engineering page 965. P002 R34 and R35 bound the JSON
+transport. R42 keeps doubles outside the API. This is an adapter before
+any shared JSON parser. A supplier adapter authenticates the exact bytes
+and its timestamp, then maps the verified body to eventId, merchant,
+kind and ref. The runtime knows no fixture key, provider or test header.
+
+Keep app.provider_inbox. Public catalog types and test behavior define
+compatibility with installed ledgers. Add pending_since only for new
+accepted events. Clear it on success. Preserve older data and policies.
+A restrictive policy cuts off direct access by old runtime roles. Use
+narrow functions with fixed search paths and no public execution. The
+primary key and unique intake index settle races. Lock the original
+before deduplicating conflicting digests. No new worker or remote call.
+A recovery caller chooses a single channel and merchant. The API loop
+belongs to P002. Measure Q-1304 against the isolated PostgreSQL fixture.
+
+Use P003 withoutActor to supply a single real app_user transaction.
+Authenticate outside the pool. Within that transaction create the
+savepoint after intake. The callback may perform local writes only.
+Finish inside the savepoint. If projection fails, restore that savepoint
+and preserve the accepted event. The same code handles one recovery
+attempt. Surface storage failure without passing through SQL details.
+Use two API connections to observe a live recovery claim. Count the
+effect rows independently. A fixture signer is never part of a build
+of the production entry point. HTTP routing stays in the owning API unit.
+
+An install with a missing intake index must fail closed. Use an explicit
+conflict target to require the existing unique scope. Require the insert
+of a new review to return its ID. Verify the shape of pending facts on
+write so retry cannot silently coerce a numeric ID. All three failure
+modes were reproduced before tightening the migration. An old database
+with duplicate historical reviews needs no rewrite.

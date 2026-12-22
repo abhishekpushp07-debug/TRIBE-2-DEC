@@ -1,0 +1,35 @@
+{
+ "pocket": "P004-A.N.r2",
+ "recorded_at": "2026-12-22T05:03:20.669Z",
+ "head": "6baee81644232bdd084b443e6a57c30c299ef5cf",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  db/test/inbox.test.mjs",
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P004/plan.md",
+  " M specs/P004/spec.md",
+  " M specs/P004/tasks.md",
+  "?? apps/api/src/receipts/webhook.ts",
+  "?? db/migrations/0014_provider_events.down.sql",
+  "?? db/migrations/0014_provider_events.sql",
+  "?? db/test/inbox-flow.test.mjs",
+  "?? db/test/webhook.test.mjs",
+  "?? evidence/P004.mut-inbox/",
+  "?? evidence/redlogs/P004-A.N.r1.json",
+  "?? evidence/redlogs/P004-A.N.r1.log",
+  "?? evidence/redlogs/P004-A.O.r1.json",
+  "?? evidence/redlogs/P004-A.O.r1.log",
+  "?? specs/P004/defects/inbox.json"
+ ],
+ "command": "node --test --test-reporter=spec db/test/inbox-flow.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/receipts/intake.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P004-A.N.r2.log"
+}
