@@ -1,0 +1,8 @@
+id,file,test,open
+VD-117.08,apps/api/test/drama-access-wait.test.mjs,"VD-117.08 of 100 players that wait on episode 6 each hears of its grant in the open call, 95 within 2 seconds of the write","the phone's half: the waiting player starts by itself, no tap and no restart, at most 8 calls per wait"
+VD-117.08,apps/api/test/drama-access-wait.test.mjs,"VD-117.08 nobody waits for what is open already, for a number that is not out, or with a wrong question",
+VD-117.08,apps/api/test/drama-access-wait.test.mjs,"VD-117.08 the call ends by itself after 20 seconds and with the drama, and a caller without a grant reads locked",
+VD-117.08,apps/api/test/drama-access-wait.test.mjs,"VD-117.08 60 callers who have left cost nothing more, and a stopping server ends the call at once",
+VD-809.05,apps/api/test/drama-autoplay.test.mjs,VD-809.05 off on one phone is off on the second one; another account starts with on,"the phone's half: the tap in the player, a restart, the waiting card, the reader's on or off"
+VD-809.05,apps/api/test/drama-autoplay.test.mjs,"VD-809.05 the newest tap stands, whichever phone brings it last; a fast clock holds nothing up",
+VD-809.05,apps/api/test/drama-autoplay.test.mjs,"VD-809.05 a wrong word names its field, nobody without a live session has a choice, and it is erased with the account",
