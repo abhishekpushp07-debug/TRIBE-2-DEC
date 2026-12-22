@@ -1,0 +1,86 @@
+✔ P006 the guide opens in the picker and returns without pushing a scene (13.873962ms)
+✔ P006 the guide displays live token values and resets its own timeline (1.727108ms)
+✔ P006 both scripts describe the guide and keep matching format arguments (11.174569ms)
+✖ P006 the Home preview advances independently and retries locally (8.666206ms)
+✖ P006 the glass panel replaces content across all five shell states (1.813741ms)
+✖ P006 state preview copy includes the current step in both languages (6.377539ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 3
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 395.46919
+
+✖ failing tests:
+
+test at apps/android/test/guide.test.mjs:77:1
+✖ P006 the Home preview advances independently and retries locally (8.666206ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(guide.includes("StateSample(direction)"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/guide.test.mjs:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/guide.test.mjs:87:1
+✖ P006 the glass panel replaces content across all five shell states (1.813741ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(guide.includes("import dev.tribe.app.shell.ScreenState"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/guide.test.mjs:88:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/guide.test.mjs:108:1
+✖ P006 state preview copy includes the current step in both languages (6.377539ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /name="guide_states">[^<]*%1\$d\/5<\/string>/u. Input:
+  
+  '<resources>\n' +
+    '    <string name="guide_title">Design guide</string>\n' +
+    '    <string name="guide_back">Back</string>\n' +
+    '    <string name="guide_colours">Colours</string>\n' +
+    '    <string name="guide_ink">Text</string>\n' +
+    '    <string name="guide_surface">Surface</string>\n' +
+    '    <string name="guide_action">Action</string>\n' +
+    '    <string name="guide_type">Type</string>\n' +
+    '    <string name="guide_sizes">Title\\u00a0%1$d\\u00a0sp · Body\\u00a0%2$d\\u00a0sp</string>\n' +
+    '    <string name="guide_timeline">Try the timeline</string>\n' +
+    '    <string name="guide_reset">Reset</string>\n' +
+    '</resources>\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/guide.test.mjs:111:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<resources>\n    <string name="guide_title">Design guide</string>\n    <string name="guide_back">Back</string>\n    <string name="guide_colours">Colours</string>\n    <string name="guide_ink">Text</string>\n    <string name="guide_surface">Surface</string>\n    <string name="guide_action">Action</string>\n    <string name="guide_type">Type</string>\n    <string name="guide_sizes">Title\\u00a0%1$d\\u00a0sp · Body\\u00a0%2$d\\u00a0sp</string>\n    <string name="guide_timeline">Try the timeline</string>\n    <string name="guide_reset">Reset</string>\n</resources>\n',
+    expected: /name="guide_states">[^<]*%1\$d\/5<\/string>/u,
+    operator: 'match',
+    diff: 'simple'
+  }

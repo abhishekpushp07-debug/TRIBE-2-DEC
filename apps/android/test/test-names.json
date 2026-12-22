@@ -43,6 +43,9 @@
  ],
  "apps/android/test/guide.test.mjs": [
   "P006 both scripts describe the guide and keep matching format arguments",
+  "P006 state preview copy includes the current step in both languages",
+  "P006 the Home preview advances independently and retries locally",
+  "P006 the glass panel replaces content across all five shell states",
   "P006 the guide displays live token values and resets its own timeline",
   "P006 the guide opens in the picker and returns without pushing a scene"
  ],

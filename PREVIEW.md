@@ -14,7 +14,11 @@ Jis screen par aap hain uske naam ke chaaron taraf ek lakeer dikhegi.
 Back se pichhli screen par laut sakte hain.
 **Design guide** ya **डिज़ाइन गाइड** se chune hue design ke rang aur
 aksharon ka aakar dekhein. Timeline ko khiskayein. Reset se sirf guide
-ka samay 13 second par lautega. Wapas dabakar design menu kholein.
+ka samay 13 second par lautega. Uske neeche **Screen states** ya
+**स्क्रीन की स्थितियाँ** mein **अगली स्थिति** dabayein. Loading, khaali
+Home, taiyaar content, access hatna aur error dekhein. Error par
+**फिर कोशिश करें** se content wapas aata hai. Yeh sample offline hai.
+Wapas dabakar design menu kholein.
 
 - **Music lesson** mein Agla paath dabakar abhyaas karein. Paath poora karke
   Undo se pichhla kadam wapas le sakte hain.

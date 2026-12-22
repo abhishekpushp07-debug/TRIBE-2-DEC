@@ -157,3 +157,13 @@ inspect the Android check dependency graph. This is a crucial verification
 tool (kind 11). Root make verify wiring belongs with the rebuild of the
 shared verification recipe, which has its own P001-A.B mutation list.
 No layout, palette or shipping code changes.
+
+### 2O · State sample
+
+Confine the sample to the existing debug guide. Use the shell's sealed
+ScreenState and its localized resources directly. One state replaces
+the previous content without a crossfade or saved state. Use an inert
+highlight on the skeleton until the device quality policy allows motion.
+Reuse Panel and GuideAction for consistent contrast and accessibility.
+Exercise both scripts on the Android host, check the ready-to-denied
+transition and retry, and verify that the release Home remains untouched.

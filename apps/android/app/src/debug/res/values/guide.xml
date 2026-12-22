@@ -9,4 +9,6 @@
     <string name="guide_sizes">Title\u00a0%1$d\u00a0sp · Body\u00a0%2$d\u00a0sp</string>
     <string name="guide_timeline">Try the timeline</string>
     <string name="guide_reset">Reset</string>
+    <string name="guide_states">Screen states · %1$d/5</string>
+    <string name="guide_next_state">Next state</string>
 </resources>

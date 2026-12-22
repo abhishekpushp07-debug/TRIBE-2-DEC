@@ -332,3 +332,23 @@ and an unreadable Club label must fail the check.
 - R40 — DirectionTest.darkInkOnWhiteIsAsLegibleAsWhiteOnBlack
 - R40 — ContrastTest.largeTitleAndBodyHaveDifferentFloors
 - R40 — ContrastTest.reportsTheFailingClubLabel
+
+## 2O · Preview Home states on glass
+
+R41. The design guide includes a Home example below its timeline. A
+labelled button cycles through loading, empty, ready, access changed and
+failure, then returns to loading. Retry in the failure example restores
+ready content. Opening a fresh guide starts at loading. The example
+affects no other screen. It must not require a network or a timer.
+
+R42. Render the shell ScreenState exhaustively. The loading skeleton
+uses a static highlight on the current Static tier. Empty uses its own
+guidance. Only ready exposes its content. On loss of access remove the
+previous content and all retry actions immediately. Use only the failed
+state's localized message and optional callback. Announce changes politely.
+Show the current position and action in English or Hindi. Keep the pinned
+Back action, vertical scrolling, 48 dp targets and 200% text support.
+
+- P006 the Home preview advances independently and retries locally
+- P006 the glass panel replaces content across all five shell states
+- P006 state preview copy includes the current step in both languages

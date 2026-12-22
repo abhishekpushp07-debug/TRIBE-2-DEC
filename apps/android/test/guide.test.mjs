@@ -73,3 +73,43 @@ test("P006 both scripts describe the guide and keep matching format arguments", 
     assert.ok((host + guide).includes("R.string.guide_" + key));
   }
 });
+
+test("P006 the Home preview advances independently and retries locally", () => {
+  assert.ok(guide.includes("StateSample(direction)"));
+  assert.ok(guide.indexOf("StateSample(direction)") > guide.indexOf("TimelineSample(direction)"));
+  const sample = guide.slice(guide.indexOf("private fun StateSample("));
+  assert.ok(sample.includes("remember { mutableIntStateOf(0) }"));
+  assert.ok(sample.includes("ScreenState.Failed { step = 2 }"));
+  assert.ok(sample.includes("(step + 1) % 5"));
+  assert.doesNotMatch(sample, /rememberSaveable|LaunchedEffect|Handler|SessionRoutes|PlayerState/u);
+});
+
+test("P006 the glass panel replaces content across all five shell states", () => {
+  assert.ok(guide.includes("import dev.tribe.app.shell.ScreenState"));
+  const panel = guide.slice(guide.indexOf("internal fun GlassState("));
+  assert.ok(panel.includes("when (state)"));
+  assert.ok(panel.includes("LiveRegionMode.Polite"));
+  for (const name of ["Loading", "Empty", "Ready", "AccessChanged", "Failed"]) {
+    assert.ok(panel.includes("ScreenState." + name + " ->"), name);
+  }
+  for (const key of ["loading", "empty", "empty_detail", "ready", "access_changed", "retry"]) {
+    assert.ok(panel.includes("R.string." + key + ")"), key);
+  }
+  assert.ok(panel.includes("state.retry?.let"));
+  assert.ok(panel.includes("stringResource(state.text)"));
+  assert.equal(panel.match(/state\.data/gu)?.length, 1);
+  assert.ok(panel.includes("Skeleton("));
+  assert.doesNotMatch(
+    panel,
+    /AnimatedContent|Crossfade|rememberInfiniteTransition|rememberSaveable/u,
+  );
+});
+
+test("P006 state preview copy includes the current step in both languages", async () => {
+  for (const folderName of ["values", "values-hi"]) {
+    const copy = await source("res/" + folderName + "/guide.xml");
+    assert.match(copy, /name="guide_states">[^<]*%1\$d\/5<\/string>/u);
+    const next = /name="guide_next_state">([^<]+)<\/string>/u.exec(copy)?.[1] ?? "";
+    assert.equal(next, folderName === "values" ? "Next state" : "अगली स्थिति");
+  }
+});

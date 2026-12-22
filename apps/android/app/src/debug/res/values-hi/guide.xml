@@ -9,4 +9,6 @@
     <string name="guide_sizes">शीर्षक\u00a0%1$d\u00a0sp · पाठ\u00a0%2$d\u00a0sp</string>
     <string name="guide_timeline">टाइमलाइन आज़माएँ</string>
     <string name="guide_reset">रीसेट करें</string>
+    <string name="guide_states">स्क्रीन की स्थितियाँ · %1$d/5</string>
+    <string name="guide_next_state">अगली स्थिति</string>
 </resources>

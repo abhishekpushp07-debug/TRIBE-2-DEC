@@ -1,0 +1,34 @@
+{
+ "pocket": "P006-A.2O.r1",
+ "recorded_at": "2026-12-22T02:55:03.679Z",
+ "head": "5479ba107a6ea2fd8079a9ab1265f4bb5e09a529",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/guide.test.mjs",
+  " M apps/android/test/test-names.json",
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/guide.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt",
+   "at_base": null,
+   "at_record": "e03f6c6d5445e8fe71fd7c1ae7ad49e2c4ae3cf6"
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/guide.xml",
+   "at_base": null,
+   "at_record": "f8e43a312f16170570087300ccc3142413e9f8bd"
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/guide.xml",
+   "at_base": null,
+   "at_record": "33e37b5dd6f28f7090e7077bfe276377e2ab3118"
+  }
+ ],
+ "log": "P006-A.2O.r1.log"
+}
