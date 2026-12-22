@@ -121,7 +121,7 @@ export const PUBLIC = [
     id: "openSharePreview",
     summary:
       "The page behind a sent link: title, episode, text and pictures in its head for the readers of chat apps",
-    ok: str,
+    ok: { type: "string", format: "binary" }, // for a browser and its kind: a client of ours gets it as it is
     media: "text/html",
     refuses: ["NOT_FOUND", "GONE"],
   }),
