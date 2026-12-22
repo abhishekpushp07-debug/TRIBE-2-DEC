@@ -8,21 +8,20 @@ import { loadConfig, proxyTrust, systemClock } from "@tribe/policy";
 import { AppModule } from "./app.module";
 import { closeDb, db } from "./db";
 import { ProblemFilter } from "./filter";
-import { body, correlation, drain, headers, rateLimit, refuseReservedIdentity, state } from "./http";
+import { body, correlation, drain, headers, isPublic, rateLimit, refuseReservedIdentity, state } from "./http";
 import { bootFailure, log } from "./log";
 import { startMaintenance } from "./maintenance/loop";
 import { sessions } from "./session";
 
 const SHUTDOWN_GRACE_MS = 10_000;
-// Public answers are the same for everyone and kept at the edge, so they never look at identity (plan 07, VD-104).
-const PUBLIC = "/api/v1/public/";
 
 async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandler): Promise<void> {
   const cfg = loadConfig("api");
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
   const pool = db(cfg.DATABASE_URL, cfg.CA_CERT);
   const identify = sessions(() => db());
-  const identity: RequestHandler = (req, res, next) => (req.path.startsWith(PUBLIC) ? next() : identify(req, res, next));
+  // Public answers are kept at the edge, so they never look at identity.
+  const identity: RequestHandler = (req, res, next) => (isPublic(req) ? next() : identify(req, res, next));
   const app = await NestFactory.create<NestExpressApplication>(root, { bodyParser: false, logger: false });
   app.set("trust proxy", trust);
   app.disable("x-powered-by");

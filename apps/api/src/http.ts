@@ -46,12 +46,14 @@ function isWebOrigin(value: string): boolean {
   const url = URL.parse(value);
   return url?.origin === value && (url.protocol === "https:" || url.protocol === "http:") && !value.includes("*");
 }
+/** Public answers are the same for everyone (plan 07, VD-104). Routes match in any letter case, so this does too. */
+export const isPublic = (req: Request): boolean => req.path.toLowerCase().startsWith("/api/v1/public/");
 export function headers(cfg: Config): Mw {
   const allow = new Set(cfg.CORS_ALLOWLIST.split(",").map((s) => s.trim()).filter(isWebOrigin));
   return (req, res, next) => {
     responseHeaders(res);
     // VD-104.04: a public answer is the same for every reader, so any web page may read it and the edge keeps one copy.
-    const open = req.path.startsWith("/api/v1/public/");
+    const open = isPublic(req);
     if (open) res.setHeader("access-control-allow-origin", "*");
     else if (allow.size) res.vary("Origin");
     const origin = req.headers.origin;

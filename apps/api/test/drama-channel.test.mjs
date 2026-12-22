@@ -1,7 +1,6 @@
 // VD-106, VD-107, VD-108 (plan 07): a creator's channel, its handles for life, and its public page.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { only } from "../../../db/test/drama.ts";
 import { creator, freshHandle as fresh, key, openApi } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
@@ -202,20 +201,36 @@ test("VD-108 released dramas page by 30 without a gap or repeat; drafts, hidden 
   assert.deepEqual([bad.status, bad.headers.get("cache-control")], [400, "no-store"]);
 });
 
-test("VD-106 a suspended channel, an unknown and a malformed handle are the same 404 bytes", async () => {
-  const { account, handle } = await creator(s, call);
-  const id = only(await s.seed("select id from app.channels where owner_id = $1", [account.id])).id;
-  await s.asWorker("update app.channels set state = 'suspended' where id = $1", [id]);
-  const answers = await Promise.all(
-    [handle, fresh(), "a", "%F0%9F%8E%AD"].map((h) => call(`GET ${PUBLIC}/${h}`)),
+test("ruling 54: a channel that left says why and no name; one never public, an unknown and a malformed handle are one 404", async () => {
+  const [shut, closed] = [await creator(s, call), await creator(s, call)];
+  const renamed = fresh();
+  const rename = { as: shut.account, match: 1, body: { handle: renamed } };
+  assert.equal((await call(`PATCH ${MINE}`, rename)).status, 200);
+  const [never, owner] = [fresh(), await s.account()];
+  await s.seed(
+    `with c as (insert into app.channels (owner_id, name, state) values ($1, 'Rang Manch', 'suspended') returning id)
+     insert into app.handles (handle, channel_id) select $2, id from c`,
+    [owner.id, never],
   );
+  const change = "update app.channels set state = $2 where id = $1";
+  await s.asWorker(change, [shut.channel.id, "suspended"]);
+  await s.asWorker(change, [closed.channel.id, "closed"]);
+  /** @param {string[]} handles */
+  const read = (handles) => Promise.all(handles.map((h) => call(`GET ${PUBLIC}/${h}`)));
+  const gone = await read([shut.handle, renamed, closed.handle]);
   assert.deepEqual(
-    answers.map((a) => a.status),
-    [404, 404, 404, 404],
+    gone.map((a) => `${a.status} ${a.body.reason}`),
+    ["410 rules", "410 rules", "410 creator"],
   );
-  assert.equal(new Set(answers.map((a) => a.text)).size, 1);
-  assert.match(answers[0]?.headers.get("cache-control") ?? "", /^public, max-age=5, s-maxage=10,/u);
-  const own = await call(`GET ${MINE}`, { as: account });
+  for (const { text } of gone)
+    for (const word of ["Rang", renamed, shut.handle, shut.channel.id])
+      assert.equal(text.includes(word), false, word);
+  const unknown = await read([never, fresh(), "a", "%F0%9F%8E%AD"]);
+  assert.deepEqual(new Set(unknown.map((a) => a.status)), new Set([404]));
+  assert.equal(new Set(unknown.map((a) => a.text)).size, 1);
+  for (const { headers } of [...gone, ...unknown])
+    assert.match(headers.get("cache-control") ?? "", /^public, max-age=5, s-maxage=10,/u);
+  const own = await call(`GET ${MINE}`, { as: shut.account });
   assert.deepEqual([own.status, own.body.state], [200, "suspended"]);
 });
 

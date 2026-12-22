@@ -23,16 +23,19 @@ const shown = (drama: string, file: Nullable<File>): Nullable<Shown> =>
 const playable = (rating: string, drama: string, files: Nullable<string>): Nullable<Play> =>
   rating === "UA16" || files === null ? null : freePlay(drama, files);
 
-export const AWAY = "select x.drama_id, x.reason from app.departures x where x.id = $1";
+export const AWAY = "select x.drama_id as about, x.reason from app.departures x where x.id = $1";
+/** By any handle the channel ever had. */
+export const AWAY_HANDLE = `select x.channel_id as about, x.reason
+  from app.handles h join app.departures x on x.id = h.channel_id where h.handle = $1`;
 /** The drama's own reason comes before its episode's. */
-export const AWAY_CODE = `select x.drama_id, x.reason
+export const AWAY_CODE = `select x.drama_id as about, x.reason
   from app.share_codes s join app.departures x on x.id in (s.drama_id, s.episode_id)
   where s.code = $1 order by x.id = s.drama_id desc limit 1`;
 /** Why something is not on show any more, or null for what never went out. */
 async function departed(statement: string, value: string): Promise<Nullable<Gone>> {
-  const found = await db().query<{ drama_id: string; reason: Reason }>(statement, [value]);
+  const found = await db().query<{ about: string; reason: Reason }>(statement, [value]);
   const left = found.rows[0];
-  return left ? new Gone(left.reason, [left.drama_id]) : null;
+  return left ? new Gone(left.reason, [left.about]) : null;
 }
 
 const file = (column: "cover_id" | "trailer_id") =>
@@ -88,7 +91,7 @@ export async function channelPage(
   const [, at = null, id = null] = after;
   const found = await db().query<ChannelPage>(CHANNEL, [handle, at, id]);
   const page = found.rows[0];
-  if (!page) return null;
+  if (!page) return departed(AWAY_HANDLE, handle);
   const dramas = page.dramas.slice(0, DRAMAS);
   const last = page.dramas.length > DRAMAS ? dramas.at(-1) : undefined;
   const cards = dramas.map(({ cursor: _, cover, ...card }) => ({

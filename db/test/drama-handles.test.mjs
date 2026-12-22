@@ -39,6 +39,16 @@ test("VD-107.05 reserved words stay reserved with digits and underscores around 
     assert.equal(await claims(copier, taken), false, taken);
 });
 
+test("VD-107.05 a reserved name is not to be had in another spelling; rbl and upl are ordinary names", async () => {
+  const swapped =
+    "supp0rt officia1 adrnin adm1n tr1be triibe rb1 sb1_bank my_up1 hdffc supp0rt24 he1p l0gin pay_rnents".split(
+      " ",
+    );
+  for (const name of swapped) assert.equal(await claims(copier, name), false, name);
+  for (const name of ["rbl", "upl", "rbl_fans", "tribes", "supporter", "helper", "sbin", "fed"])
+    assert.equal(await claims(copier, name), true, name);
+});
+
 test("VD-107.06 a look-alike of a known handle is stopped for others, not for its own channel", async () => {
   /** @type {((name: string) => string)[]} */
   const swaps = [

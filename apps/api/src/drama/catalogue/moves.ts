@@ -50,6 +50,10 @@ async function moveDrama(c: PoolClient, id: string, move: Move): Promise<void> {
   if (!move.from.includes(drama.state)) throw new Refused("MOVE_REFUSED");
   const issues = move.to === "published" || move.to === "scheduled" ? lacking(drama) : [];
   if (issues.length > 0) throw new Refused("DETAILS_MISSING", { issues });
+  if (move.to === "published" || move.to === "scheduled") {
+    const later = `select number from app.episodes where drama_id = $1 and number > 5 and state = 'published' limit 1`;
+    if ((await c.query(later, [id])).rowCount === 1) await firstFive(c, id);
+  }
   await c.query("update app.dramas set state = $2, release_at = $3 where id = $1", [
     id,
     move.to,
@@ -80,24 +84,36 @@ function check(slots: readonly Slot[], move: Move): void {
   throw new Refused("VIDEO_NOT_READY", { issues });
 }
 
-/** Episode 6 and later wait for the first five; those that neither went out nor go now are named. */
-async function firstFive(c: PoolClient, { id, from, to }: Range & { id: string }): Promise<void> {
-  const missing = await c.query<{ n: number }>(
-    `select n from generate_series(1, 5) n where not exists (select from app.episodes e where e.drama_id = $1
-       and e.number = n and (e.published_at is not null or n between $2 and $3)) order by n`,
-    [id, from, to],
-  );
-  if (missing.rows.length === 0) return;
-  const issues = missing.rows.map(({ n }) => ({ path: `episodes.${n}`, code: "not_released" }));
+function refuseFive(numbers: readonly number[], code: string): void {
+  if (numbers.length === 0) return;
+  const issues = numbers.map((number) => ({ path: `episodes.${number}`, code }));
   throw new Refused("FREE_EPISODES_FIRST", { issues });
 }
+/** Episode 6 and later wait for the first five; those that keep them in are named. */
+async function firstFive(c: PoolClient, id: string): Promise<void> {
+  const five = await c.query<{ missing: number[] }>("select app.five_missing($1) as missing", [id]);
+  refuseFive(five.rows[0]?.missing ?? [], "not_released");
+}
+/** Ruling 55: none of the first five leaves a public drama while a later one is up; those are named. */
+async function laterFirst(c: PoolClient, id: string): Promise<void> {
+  const later = await c.query<{ number: number }>(
+    `select e.number from app.episodes e join app.dramas d on d.id = e.drama_id
+     where d.id = $1 and d.state = 'published' and e.number > 5 and e.state = 'published' order by e.number`,
+    [id],
+  );
+  refuseFive(
+    later.rows.map((e) => e.number),
+    "published",
+  );
+}
 
-/** The whole range or none of it. The first five go before the rest, which wait for them (TR003). */
-async function moveEpisodes(
-  c: PoolClient,
-  { id, from, to }: Range & { id: string },
-  move: Move,
-): Promise<void> {
+interface Target extends Range {
+  readonly id: string;
+}
+const CHANGE = `update app.episodes set state = $4, release_at = $5 where drama_id = $1 and number between $2 and $3`;
+
+/** The whole range or none of it. The first five go out before the rest and leave after them (TR003). */
+async function moveEpisodes(c: PoolClient, { id, from, to }: Target, move: Move): Promise<void> {
   ahead(move);
   await openDrama(c, id);
   const slots = await c.query<Slot>(
@@ -106,10 +122,17 @@ async function moveEpisodes(
     [id, from, to],
   );
   check(slots.rows, move);
-  if (move.to === "published" && to > 5) await firstFive(c, { id, from, to });
-  const change = `update app.episodes set state = $4, release_at = $5 where drama_id = $1 and number between $2 and $3`;
-  await c.query(change, [id, from, Math.min(to, 5), move.to, move.at]);
-  await c.query(change, [id, Math.max(from, 6), to, move.to, move.at]);
+  const first = () => c.query(CHANGE, [id, from, Math.min(to, 5), move.to, move.at]);
+  const rest = () => c.query(CHANGE, [id, Math.max(from, 6), to, move.to, move.at]);
+  if (move.to === "hidden") {
+    await rest();
+    if (from <= 5) await laterFirst(c, id);
+    await first();
+    return;
+  }
+  await first();
+  if (move.to === "published" && to > 5) await firstFive(c, id);
+  await rest();
 }
 
 function dramaMove(req: Request, res: Response, name?: Name): Promise<void> {

@@ -33,7 +33,7 @@ export const ERROR_CODES = {
   DETAILS_MISSING: { status: 409, title: "Fill in the missing details first" },
   EPISODE_NUMBER_TAKEN: { status: 409, title: "This drama already has an episode with that number" },
   EPISODE_NUMBER_FROZEN: { status: 409, title: "A released episode keeps its number" },
-  FREE_EPISODES_FIRST: { status: 409, title: "Release episodes 1 to 5 first" },
+  FREE_EPISODES_FIRST: { status: 409, title: "Episodes 1 to 5 come first" },
   VIDEO_NOT_READY: { status: 409, title: "The video is not ready" },
   MOVE_REFUSED: { status: 409, title: "This cannot be done in its present state" },
   REMOVED_BY_PLATFORM: { status: 403, title: "The platform removed this" },

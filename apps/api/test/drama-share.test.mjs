@@ -41,7 +41,7 @@ test("the page carries a code for the drama and each episode; each leads to its 
 
 test("VD-120.02 a code of what left the public says why; an unknown and a malformed code are one 404", async () => {
   const [one, two] = [await released(), await released()];
-  await one.move("episodes/hide", { from: 2 });
+  await one.move("episodes/hide", { from: 6 });
   await two.move("hide");
   await s.asWorker("update app.episodes set state = 'removed' where drama_id = $1 and number = 3", [
     one.id,
@@ -56,7 +56,7 @@ test("VD-120.02 a code of what left the public says why; an unknown and a malfor
   const code = (/** @type {typeof one} */ { page }, /** @type {number} */ n) =>
     String(page.episodes[n - 1]?.share);
   const gone = await Promise.all(
-    [two.page.share, code(two, 1), code(one, 2), code(one, 3)].map(open),
+    [two.page.share, code(two, 1), code(one, 6), code(one, 3)].map(open),
   );
   assert.deepEqual(
     gone.map((a) => `${a.status} ${a.body.reason}`),
