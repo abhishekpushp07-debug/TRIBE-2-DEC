@@ -851,7 +851,10 @@ data class CreateDramaAnswer(
     val descriptors: List<String>,
     val aiMade: Boolean?,
     val freeEpisodes: Long,
+    /** The creator's word; the mark says whether it holds */
     val completed: Boolean,
+    /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+    val mark: CreateDramaMark,
     val plannedEpisodes: Long?,
     /** False: no public list names it, its link works */
     val listed: Boolean,
@@ -879,6 +882,7 @@ internal object CreateDramaAnswerForm : Form<CreateDramaAnswer> {
             aiMade = from.must("ai_made", MaybeForm(FlagForm)),
             freeEpisodes = from.must("free_episodes", WholeForm),
             completed = from.must("completed", FlagForm),
+            mark = from.must("mark", CreateDramaMarkForm),
             plannedEpisodes = from.must("planned_episodes", MaybeForm(WholeForm)),
             listed = from.must("listed", FlagForm),
             nextDramaId = from.must("next_drama_id", MaybeForm(TextForm)),
@@ -903,6 +907,7 @@ internal object CreateDramaAnswerForm : Form<CreateDramaAnswer> {
         "ai_made" to MaybeForm(FlagForm).write(value.aiMade),
         "free_episodes" to WholeForm.write(value.freeEpisodes),
         "completed" to FlagForm.write(value.completed),
+        "mark" to CreateDramaMarkForm.write(value.mark),
         "planned_episodes" to MaybeForm(WholeForm).write(value.plannedEpisodes),
         "listed" to FlagForm.write(value.listed),
         "next_drama_id" to MaybeForm(TextForm).write(value.nextDramaId),
@@ -915,6 +920,41 @@ internal object CreateDramaAnswerForm : Form<CreateDramaAnswer> {
         "updated_at" to MomentForm.write(value.updatedAt),
     )
 }
+
+data class CreateDramaMark(
+    val word: CreateDramaMarkWord,
+    val released: Long,
+    val planned: Long?,
+)
+
+internal object CreateDramaMarkForm : Form<CreateDramaMark> {
+    override fun read(json: Json): CreateDramaMark {
+        val from = json.fields()
+        return CreateDramaMark(
+            word = from.must("word", CreateDramaMarkWordForm),
+            released = from.must("released", WholeForm),
+            planned = from.must("planned", MaybeForm(WholeForm)),
+        )
+    }
+
+    override fun write(value: CreateDramaMark): Json = fieldsOf(
+        "word" to CreateDramaMarkWordForm.write(value.word),
+        "released" to WholeForm.write(value.released),
+        "planned" to MaybeForm(WholeForm).write(value.planned),
+    )
+}
+
+enum class CreateDramaMarkWord(override val text: String) : Word {
+    SOON("soon"),
+    RUNNING("running"),
+    PAUSED("paused"),
+    COMPLETE("complete"),
+
+    /** Came after this app: say that the app has to be updated to see it. */
+    UNKNOWN("unknown"),
+}
+
+internal object CreateDramaMarkWordForm : Form<CreateDramaMarkWord> by WordForm(CreateDramaMarkWord.entries, CreateDramaMarkWord.UNKNOWN)
 
 enum class CreateDramaState(override val text: String) : Word {
     DRAFT("draft"),
@@ -1392,6 +1432,8 @@ data class GetPublicChannelDrama(
     val rating: String,
     val aiMade: Boolean,
     val completed: Boolean,
+    /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+    val mark: CreateDramaMark,
     val publishedAt: Moment,
     val cover: GetPublicChannelDramaCover?,
 )
@@ -1407,6 +1449,7 @@ internal object GetPublicChannelDramaForm : Form<GetPublicChannelDrama> {
             rating = from.must("rating", TextForm),
             aiMade = from.must("ai_made", FlagForm),
             completed = from.must("completed", FlagForm),
+            mark = from.must("mark", CreateDramaMarkForm),
             publishedAt = from.must("published_at", MomentForm),
             cover = from.must("cover", MaybeForm(GetPublicChannelDramaCoverForm)),
         )
@@ -1420,6 +1463,7 @@ internal object GetPublicChannelDramaForm : Form<GetPublicChannelDrama> {
         "rating" to TextForm.write(value.rating),
         "ai_made" to FlagForm.write(value.aiMade),
         "completed" to FlagForm.write(value.completed),
+        "mark" to CreateDramaMarkForm.write(value.mark),
         "published_at" to MomentForm.write(value.publishedAt),
         "cover" to MaybeForm(GetPublicChannelDramaCoverForm).write(value.cover),
     )
@@ -1482,6 +1526,8 @@ data class GetPublicDramaAnswer(
     val aiMade: Boolean,
     val freeEpisodes: Long,
     val completed: Boolean,
+    /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+    val mark: CreateDramaMark,
     val plannedEpisodes: Long?,
     /** True: nothing here plays; ask for a pass after the age step */
     val ageStep: Boolean,
@@ -1518,6 +1564,7 @@ internal object GetPublicDramaAnswerForm : Form<GetPublicDramaAnswer> {
             aiMade = from.must("ai_made", FlagForm),
             freeEpisodes = from.must("free_episodes", WholeForm),
             completed = from.must("completed", FlagForm),
+            mark = from.must("mark", CreateDramaMarkForm),
             plannedEpisodes = from.must("planned_episodes", MaybeForm(WholeForm)),
             ageStep = from.must("age_step", FlagForm),
             nextDramaId = from.must("next_drama_id", MaybeForm(TextForm)),
@@ -1547,6 +1594,7 @@ internal object GetPublicDramaAnswerForm : Form<GetPublicDramaAnswer> {
         "ai_made" to FlagForm.write(value.aiMade),
         "free_episodes" to WholeForm.write(value.freeEpisodes),
         "completed" to FlagForm.write(value.completed),
+        "mark" to CreateDramaMarkForm.write(value.mark),
         "planned_episodes" to MaybeForm(WholeForm).write(value.plannedEpisodes),
         "age_step" to FlagForm.write(value.ageStep),
         "next_drama_id" to MaybeForm(TextForm).write(value.nextDramaId),
@@ -1749,6 +1797,8 @@ internal object ListPublicEpisodesAnswerForm : Form<ListPublicEpisodesAnswer> {
 data class OpenShareCodeAnswer(
     val dramaId: String,
     val title: String,
+    /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+    val mark: CreateDramaMark,
     val channel: GetPublicDramaChannel,
     val cover: GetPublicChannelDramaCover?,
     val episode: OpenShareCodeEpisode?,
@@ -1762,6 +1812,7 @@ internal object OpenShareCodeAnswerForm : Form<OpenShareCodeAnswer> {
         return OpenShareCodeAnswer(
             dramaId = from.must("drama_id", TextForm),
             title = from.must("title", TextForm),
+            mark = from.must("mark", CreateDramaMarkForm),
             channel = from.must("channel", GetPublicDramaChannelForm),
             cover = from.must("cover", MaybeForm(GetPublicChannelDramaCoverForm)),
             episode = from.must("episode", MaybeForm(OpenShareCodeEpisodeForm)),
@@ -1772,6 +1823,7 @@ internal object OpenShareCodeAnswerForm : Form<OpenShareCodeAnswer> {
     override fun write(value: OpenShareCodeAnswer): Json = fieldsOf(
         "drama_id" to TextForm.write(value.dramaId),
         "title" to TextForm.write(value.title),
+        "mark" to CreateDramaMarkForm.write(value.mark),
         "channel" to GetPublicDramaChannelForm.write(value.channel),
         "cover" to MaybeForm(GetPublicChannelDramaCoverForm).write(value.cover),
         "episode" to MaybeForm(OpenShareCodeEpisodeForm).write(value.episode),
@@ -2871,6 +2923,8 @@ data class GetFeedPageDrama(
     val rating: String,
     val aiMade: Boolean,
     val completed: Boolean,
+    /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+    val mark: CreateDramaMark,
     val publishedAt: Moment,
     val channel: GetPublicDramaChannel,
     val cover: GetPublicChannelDramaCover,
@@ -2891,6 +2945,7 @@ internal object GetFeedPageDramaForm : Form<GetFeedPageDrama> {
             rating = from.must("rating", TextForm),
             aiMade = from.must("ai_made", FlagForm),
             completed = from.must("completed", FlagForm),
+            mark = from.must("mark", CreateDramaMarkForm),
             publishedAt = from.must("published_at", MomentForm),
             channel = from.must("channel", GetPublicDramaChannelForm),
             cover = from.must("cover", GetPublicChannelDramaCoverForm),
@@ -2907,6 +2962,7 @@ internal object GetFeedPageDramaForm : Form<GetFeedPageDrama> {
         "rating" to TextForm.write(value.rating),
         "ai_made" to FlagForm.write(value.aiMade),
         "completed" to FlagForm.write(value.completed),
+        "mark" to CreateDramaMarkForm.write(value.mark),
         "published_at" to MomentForm.write(value.publishedAt),
         "channel" to GetPublicDramaChannelForm.write(value.channel),
         "cover" to GetPublicChannelDramaCoverForm.write(value.cover),
@@ -3636,6 +3692,8 @@ data class SearchDramasChannelDrama(
     /** The length of all of them together */
     val lengthMs: Long,
     val completed: Boolean,
+    /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+    val mark: CreateDramaMark,
     val cover: GetPublicChannelDramaCover,
     val channel: GetPublicDramaChannel,
     val publishedAt: Moment,
@@ -3656,6 +3714,7 @@ internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
             episodes = from.must("episodes", WholeForm),
             lengthMs = from.must("length_ms", WholeForm),
             completed = from.must("completed", FlagForm),
+            mark = from.must("mark", CreateDramaMarkForm),
             cover = from.must("cover", GetPublicChannelDramaCoverForm),
             channel = from.must("channel", GetPublicDramaChannelForm),
             publishedAt = from.must("published_at", MomentForm),
@@ -3673,6 +3732,7 @@ internal object SearchDramasChannelDramaForm : Form<SearchDramasChannelDrama> {
         "episodes" to WholeForm.write(value.episodes),
         "length_ms" to WholeForm.write(value.lengthMs),
         "completed" to FlagForm.write(value.completed),
+        "mark" to CreateDramaMarkForm.write(value.mark),
         "cover" to GetPublicChannelDramaCoverForm.write(value.cover),
         "channel" to GetPublicDramaChannelForm.write(value.channel),
         "published_at" to MomentForm.write(value.publishedAt),
@@ -5076,6 +5136,7 @@ enum class MyInboxItemKind(override val text: String) : Word {
     DECISION("decision"),
     HELD("held"),
     FAILED("failed"),
+    QUIET("quiet"),
 
     /** Came after this app: say that the app has to be updated to see it. */
     UNKNOWN("unknown"),
@@ -7548,22 +7609,36 @@ typealias CreateChannelState = GetMyChannelState
 typealias EditChannelAnswer = GetMyChannelAnswer
 typealias EditChannelState = GetMyChannelState
 typealias ListMyDramasDrama = CreateDramaAnswer
+typealias ListMyDramasDramaMark = CreateDramaMark
+typealias ListMyDramasDramaMarkWord = CreateDramaMarkWord
 typealias ListMyDramasDramaState = CreateDramaState
 typealias GetDramaAnswer = CreateDramaAnswer
+typealias GetDramaMark = CreateDramaMark
+typealias GetDramaMarkWord = CreateDramaMarkWord
 typealias GetDramaState = CreateDramaState
 typealias EditDramaBodyLanguage = CreateDramaBodyLanguage
 typealias EditDramaBodyGenre = CreateDramaBodyGenre
 typealias EditDramaBodyRating = CreateDramaBodyRating
 typealias EditDramaBodyDescriptor = CreateDramaBodyDescriptor
 typealias EditDramaAnswer = CreateDramaAnswer
+typealias EditDramaMark = CreateDramaMark
+typealias EditDramaMarkWord = CreateDramaMarkWord
 typealias EditDramaState = CreateDramaState
 typealias ReleaseDramaAnswer = CreateDramaAnswer
+typealias ReleaseDramaMark = CreateDramaMark
+typealias ReleaseDramaMarkWord = CreateDramaMarkWord
 typealias ReleaseDramaState = CreateDramaState
 typealias ScheduleDramaAnswer = CreateDramaAnswer
+typealias ScheduleDramaMark = CreateDramaMark
+typealias ScheduleDramaMarkWord = CreateDramaMarkWord
 typealias ScheduleDramaState = CreateDramaState
 typealias HideDramaAnswer = CreateDramaAnswer
+typealias HideDramaMark = CreateDramaMark
+typealias HideDramaMarkWord = CreateDramaMarkWord
 typealias HideDramaState = CreateDramaState
 typealias ShowDramaAnswer = CreateDramaAnswer
+typealias ShowDramaMark = CreateDramaMark
+typealias ShowDramaMarkWord = CreateDramaMarkWord
 typealias ShowDramaState = CreateDramaState
 typealias ListEpisodesEpisodeState = CreateDramaState
 typealias AddEpisodesAnswer = ListEpisodesAnswer
@@ -7601,6 +7676,10 @@ typealias ShowEpisodesAnswer = ListEpisodesAnswer
 typealias ShowEpisodesEpisode = ListEpisodesEpisode
 typealias ShowEpisodesEpisodeState = CreateDramaState
 typealias ShowEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting
+typealias GetPublicChannelDramaMark = CreateDramaMark
+typealias GetPublicChannelDramaMarkWord = CreateDramaMarkWord
+typealias GetPublicDramaMark = CreateDramaMark
+typealias GetPublicDramaMarkWord = CreateDramaMarkWord
 typealias GetPublicDramaCover = GetPublicChannelDramaCover
 typealias GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias GetPublicDramaTrailer = GetPublicChannelDramaCover
@@ -7609,6 +7688,8 @@ typealias GetPublicDramaWallWords = GetPublicDramaAwayWords
 typealias GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay
 typealias ListPublicEpisodesEpisode = GetPublicDramaEpisode
 typealias ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay
+typealias OpenShareCodeMark = CreateDramaMark
+typealias OpenShareCodeMarkWord = CreateDramaMarkWord
 typealias OpenShareCodeChannel = GetPublicDramaChannel
 typealias OpenShareCodeCover = GetPublicChannelDramaCover
 typealias OpenShareCodeCoverPlay = GetPublicChannelDramaCoverPlay
@@ -7629,6 +7710,8 @@ typealias ListNextEpisodesWallWords = GetPublicDramaAwayWords
 typealias SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource
 typealias GetFeedPageLanguage = CreateDramaBodyLanguage
 typealias GetFeedPageGenre = CreateDramaBodyGenre
+typealias GetFeedPageDramaMark = CreateDramaMark
+typealias GetFeedPageDramaMarkWord = CreateDramaMarkWord
 typealias GetFeedPageDramaChannel = GetPublicDramaChannel
 typealias GetFeedPageDramaCover = GetPublicChannelDramaCover
 typealias GetFeedPageDramaCoverPlay = GetPublicChannelDramaCoverPlay
@@ -7648,6 +7731,8 @@ typealias SetChoicesBodyGenre = CreateDramaBodyGenre
 typealias SetChoicesAnswer = GetChoicesAnswer
 typealias GetHomeShelfTitle = GetPublicDramaAwayWords
 typealias GetHomeShelfDrama = GetFeedPageDrama
+typealias GetHomeShelfDramaMark = CreateDramaMark
+typealias GetHomeShelfDramaMarkWord = CreateDramaMarkWord
 typealias GetHomeShelfDramaChannel = GetPublicDramaChannel
 typealias GetHomeShelfDramaCover = GetPublicChannelDramaCover
 typealias GetHomeShelfDramaCoverPlay = GetPublicChannelDramaCoverPlay
@@ -7656,6 +7741,8 @@ typealias GetHomeShelfDramaEpisodePlay = GetPublicChannelDramaCoverPlay
 typealias GetHomeShelfDramaWall = GetPublicDramaWall
 typealias GetHomeShelfDramaWallWords = GetPublicDramaAwayWords
 typealias GetRelatedDrama = GetFeedPageDrama
+typealias GetRelatedDramaMark = CreateDramaMark
+typealias GetRelatedDramaMarkWord = CreateDramaMarkWord
 typealias GetRelatedDramaChannel = GetPublicDramaChannel
 typealias GetRelatedDramaCover = GetPublicChannelDramaCover
 typealias GetRelatedDramaCoverPlay = GetPublicChannelDramaCoverPlay
@@ -7670,6 +7757,8 @@ typealias SearchDramasLanguage = CreateDramaBodyLanguage
 typealias SearchDramasGenre = CreateDramaBodyGenre
 typealias SearchDramasUa16 = SearchDramasComplete
 typealias SearchDramasExact = SearchDramasComplete
+typealias SearchDramasChannelDramaMark = CreateDramaMark
+typealias SearchDramasChannelDramaMarkWord = CreateDramaMarkWord
 typealias SearchDramasChannelDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasChannelDramaChannel = GetPublicDramaChannel
@@ -7677,6 +7766,8 @@ typealias SearchDramasChannelDramaWall = GetPublicDramaWall
 typealias SearchDramasChannelDramaWallWords = GetPublicDramaAwayWords
 typealias SearchDramasDrama = SearchDramasChannelDrama
 typealias SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther
+typealias SearchDramasDramaMark = CreateDramaMark
+typealias SearchDramasDramaMarkWord = CreateDramaMarkWord
 typealias SearchDramasDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasDramaChannel = GetPublicDramaChannel
@@ -7684,6 +7775,8 @@ typealias SearchDramasDramaWall = GetPublicDramaWall
 typealias SearchDramasDramaWallWords = GetPublicDramaAwayWords
 typealias SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama
 typealias SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther
+typealias SearchDramasEmptyInsteadDramaMark = CreateDramaMark
+typealias SearchDramasEmptyInsteadDramaMarkWord = CreateDramaMarkWord
 typealias SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover
 typealias SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay
 typealias SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel

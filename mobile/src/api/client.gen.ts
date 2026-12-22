@@ -408,7 +408,10 @@ export interface CreateDramaAnswer {
   descriptors: string[];
   ai_made: boolean | null;
   free_episodes: number;
+  /** The creator's word; the mark says whether it holds */
   completed: boolean;
+  /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+  mark: CreateDramaMark;
   planned_episodes: number | null;
   /** False: no public list names it, its link works */
   listed: boolean;
@@ -421,6 +424,12 @@ export interface CreateDramaAnswer {
   created_at: string;
   updated_at: string;
 }
+export interface CreateDramaMark {
+  word: CreateDramaMarkWord;
+  released: number;
+  planned: number | null;
+}
+export type CreateDramaMarkWord = "soon" | "running" | "paused" | "complete" | (string & {});
 export type CreateDramaState = "draft" | "scheduled" | "published" | "hidden" | "removed" | (string & {});
 export interface ListMyDramasAnswer {
   dramas: CreateDramaAnswer[];
@@ -531,6 +540,8 @@ export interface GetPublicChannelDrama {
   rating: string;
   ai_made: boolean;
   completed: boolean;
+  /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+  mark: CreateDramaMark;
   published_at: string;
   cover: GetPublicChannelDramaCover | null;
 }
@@ -555,6 +566,8 @@ export interface GetPublicDramaAnswer {
   ai_made: boolean;
   free_episodes: number;
   completed: boolean;
+  /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+  mark: CreateDramaMark;
   planned_episodes: number | null;
   /** True: nothing here plays; ask for a pass after the age step */
   age_step: boolean;
@@ -620,6 +633,8 @@ export interface ListPublicEpisodesAnswer {
 export interface OpenShareCodeAnswer {
   drama_id: string;
   title: string;
+  /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+  mark: CreateDramaMark;
   channel: GetPublicDramaChannel;
   cover: GetPublicChannelDramaCover | null;
   episode: OpenShareCodeEpisode | null;
@@ -872,6 +887,8 @@ export interface GetFeedPageDrama {
   rating: string;
   ai_made: boolean;
   completed: boolean;
+  /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+  mark: CreateDramaMark;
   published_at: string;
   channel: GetPublicDramaChannel;
   cover: GetPublicChannelDramaCover;
@@ -1048,6 +1065,8 @@ export interface SearchDramasChannelDrama {
   /** The length of all of them together */
   length_ms: number;
   completed: boolean;
+  /** The one mark of a drama, the same everywhere: 24 of 40 are out; planned is null when its creator did not say */
+  mark: CreateDramaMark;
   cover: GetPublicChannelDramaCover;
   channel: GetPublicDramaChannel;
   published_at: string;
@@ -1351,7 +1370,7 @@ export interface MyInboxItem {
   created_at: string;
   by: string | null;
 }
-export type MyInboxItemKind = "reply" | "mention" | "heart" | "strike" | "decision" | "held" | "failed" | (string & {});
+export type MyInboxItemKind = "reply" | "mention" | "heart" | "strike" | "decision" | "held" | "failed" | "quiet" | (string & {});
 export interface MyAlertsAnswer {
   items: MyAlertsItem[];
 }
@@ -1885,22 +1904,36 @@ export type CreateChannelState = GetMyChannelState;
 export type EditChannelAnswer = GetMyChannelAnswer;
 export type EditChannelState = GetMyChannelState;
 export type ListMyDramasDrama = CreateDramaAnswer;
+export type ListMyDramasDramaMark = CreateDramaMark;
+export type ListMyDramasDramaMarkWord = CreateDramaMarkWord;
 export type ListMyDramasDramaState = CreateDramaState;
 export type GetDramaAnswer = CreateDramaAnswer;
+export type GetDramaMark = CreateDramaMark;
+export type GetDramaMarkWord = CreateDramaMarkWord;
 export type GetDramaState = CreateDramaState;
 export type EditDramaBodyLanguage = CreateDramaBodyLanguage;
 export type EditDramaBodyGenre = CreateDramaBodyGenre;
 export type EditDramaBodyRating = CreateDramaBodyRating;
 export type EditDramaBodyDescriptor = CreateDramaBodyDescriptor;
 export type EditDramaAnswer = CreateDramaAnswer;
+export type EditDramaMark = CreateDramaMark;
+export type EditDramaMarkWord = CreateDramaMarkWord;
 export type EditDramaState = CreateDramaState;
 export type ReleaseDramaAnswer = CreateDramaAnswer;
+export type ReleaseDramaMark = CreateDramaMark;
+export type ReleaseDramaMarkWord = CreateDramaMarkWord;
 export type ReleaseDramaState = CreateDramaState;
 export type ScheduleDramaAnswer = CreateDramaAnswer;
+export type ScheduleDramaMark = CreateDramaMark;
+export type ScheduleDramaMarkWord = CreateDramaMarkWord;
 export type ScheduleDramaState = CreateDramaState;
 export type HideDramaAnswer = CreateDramaAnswer;
+export type HideDramaMark = CreateDramaMark;
+export type HideDramaMarkWord = CreateDramaMarkWord;
 export type HideDramaState = CreateDramaState;
 export type ShowDramaAnswer = CreateDramaAnswer;
+export type ShowDramaMark = CreateDramaMark;
+export type ShowDramaMarkWord = CreateDramaMarkWord;
 export type ShowDramaState = CreateDramaState;
 export type ListEpisodesEpisodeState = CreateDramaState;
 export type AddEpisodesAnswer = ListEpisodesAnswer;
@@ -1938,6 +1971,10 @@ export type ShowEpisodesAnswer = ListEpisodesAnswer;
 export type ShowEpisodesEpisode = ListEpisodesEpisode;
 export type ShowEpisodesEpisodeState = CreateDramaState;
 export type ShowEpisodesEpisodeWaiting = ListEpisodesEpisodeWaiting;
+export type GetPublicChannelDramaMark = CreateDramaMark;
+export type GetPublicChannelDramaMarkWord = CreateDramaMarkWord;
+export type GetPublicDramaMark = CreateDramaMark;
+export type GetPublicDramaMarkWord = CreateDramaMarkWord;
 export type GetPublicDramaCover = GetPublicChannelDramaCover;
 export type GetPublicDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type GetPublicDramaTrailer = GetPublicChannelDramaCover;
@@ -1946,6 +1983,8 @@ export type GetPublicDramaWallWords = GetPublicDramaAwayWords;
 export type GetPublicDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
 export type ListPublicEpisodesEpisode = GetPublicDramaEpisode;
 export type ListPublicEpisodesEpisodePlay = GetPublicChannelDramaCoverPlay;
+export type OpenShareCodeMark = CreateDramaMark;
+export type OpenShareCodeMarkWord = CreateDramaMarkWord;
 export type OpenShareCodeChannel = GetPublicDramaChannel;
 export type OpenShareCodeCover = GetPublicChannelDramaCover;
 export type OpenShareCodeCoverPlay = GetPublicChannelDramaCoverPlay;
@@ -1966,6 +2005,8 @@ export type ListNextEpisodesWallWords = GetPublicDramaAwayWords;
 export type SendWatchRecordsBodyBeaconFirst = SendWatchRecordsBodyBeaconSource;
 export type GetFeedPageLanguage = CreateDramaBodyLanguage;
 export type GetFeedPageGenre = CreateDramaBodyGenre;
+export type GetFeedPageDramaMark = CreateDramaMark;
+export type GetFeedPageDramaMarkWord = CreateDramaMarkWord;
 export type GetFeedPageDramaChannel = GetPublicDramaChannel;
 export type GetFeedPageDramaCover = GetPublicChannelDramaCover;
 export type GetFeedPageDramaCoverPlay = GetPublicChannelDramaCoverPlay;
@@ -1985,6 +2026,8 @@ export type SetChoicesBodyGenre = CreateDramaBodyGenre;
 export type SetChoicesAnswer = GetChoicesAnswer;
 export type GetHomeShelfTitle = GetPublicDramaAwayWords;
 export type GetHomeShelfDrama = GetFeedPageDrama;
+export type GetHomeShelfDramaMark = CreateDramaMark;
+export type GetHomeShelfDramaMarkWord = CreateDramaMarkWord;
 export type GetHomeShelfDramaChannel = GetPublicDramaChannel;
 export type GetHomeShelfDramaCover = GetPublicChannelDramaCover;
 export type GetHomeShelfDramaCoverPlay = GetPublicChannelDramaCoverPlay;
@@ -1993,6 +2036,8 @@ export type GetHomeShelfDramaEpisodePlay = GetPublicChannelDramaCoverPlay;
 export type GetHomeShelfDramaWall = GetPublicDramaWall;
 export type GetHomeShelfDramaWallWords = GetPublicDramaAwayWords;
 export type GetRelatedDrama = GetFeedPageDrama;
+export type GetRelatedDramaMark = CreateDramaMark;
+export type GetRelatedDramaMarkWord = CreateDramaMarkWord;
 export type GetRelatedDramaChannel = GetPublicDramaChannel;
 export type GetRelatedDramaCover = GetPublicChannelDramaCover;
 export type GetRelatedDramaCoverPlay = GetPublicChannelDramaCoverPlay;
@@ -2007,6 +2052,8 @@ export type SearchDramasLanguage = CreateDramaBodyLanguage;
 export type SearchDramasGenre = CreateDramaBodyGenre;
 export type SearchDramasUa16 = SearchDramasComplete;
 export type SearchDramasExact = SearchDramasComplete;
+export type SearchDramasChannelDramaMark = CreateDramaMark;
+export type SearchDramasChannelDramaMarkWord = CreateDramaMarkWord;
 export type SearchDramasChannelDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasChannelDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasChannelDramaChannel = GetPublicDramaChannel;
@@ -2014,6 +2061,8 @@ export type SearchDramasChannelDramaWall = GetPublicDramaWall;
 export type SearchDramasChannelDramaWallWords = GetPublicDramaAwayWords;
 export type SearchDramasDrama = SearchDramasChannelDrama;
 export type SearchDramasDramaTitleOther = SearchDramasChannelDramaTitleOther;
+export type SearchDramasDramaMark = CreateDramaMark;
+export type SearchDramasDramaMarkWord = CreateDramaMarkWord;
 export type SearchDramasDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasDramaChannel = GetPublicDramaChannel;
@@ -2021,6 +2070,8 @@ export type SearchDramasDramaWall = GetPublicDramaWall;
 export type SearchDramasDramaWallWords = GetPublicDramaAwayWords;
 export type SearchDramasEmptyInsteadDrama = SearchDramasChannelDrama;
 export type SearchDramasEmptyInsteadDramaTitleOther = SearchDramasChannelDramaTitleOther;
+export type SearchDramasEmptyInsteadDramaMark = CreateDramaMark;
+export type SearchDramasEmptyInsteadDramaMarkWord = CreateDramaMarkWord;
 export type SearchDramasEmptyInsteadDramaCover = GetPublicChannelDramaCover;
 export type SearchDramasEmptyInsteadDramaCoverPlay = GetPublicChannelDramaCoverPlay;
 export type SearchDramasEmptyInsteadDramaChannel = GetPublicDramaChannel;
