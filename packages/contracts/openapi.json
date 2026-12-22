@@ -4605,7 +4605,7 @@
       },
       "post": {
         "operationId": "addEpisodes",
-        "summary": "Make 1 to 100 slots; one without a number gets the lowest free number",
+        "summary": "Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it",
         "parameters": [
           {
             "name": "id",
@@ -4676,7 +4676,7 @@
         },
         "responses": {
           "201": {
-            "description": "Make 1 to 100 slots; one without a number gets the lowest free number",
+            "description": "Make 1 to 100 slots; one without a number gets the lowest free number, one without a season that of the slot before it",
             "content": {
               "application/json": {
                 "schema": {
@@ -4831,7 +4831,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT or MOVE_REFUSED or EPISODE_NUMBER_TAKEN",
+            "description": "IDEMPOTENCY_CONFLICT or EPISODE_NUMBER_TAKEN or EPISODES_FULL or SEASON_BACKWARDS",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5095,7 +5095,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_CONFLICT",
+            "description": "IDEMPOTENCY_CONFLICT or SEASON_BACKWARDS",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5130,7 +5130,7 @@
     "/api/v1/dramas/{id}/episodes/order": {
       "post": {
         "operationId": "orderEpisodes",
-        "summary": "Give the named drafts, in this order, the numbers they hold between them",
+        "summary": "Give the named drafts, in this order, the numbers they hold between them, each with its season",
         "parameters": [
           {
             "name": "id",
@@ -5185,7 +5185,7 @@
         },
         "responses": {
           "200": {
-            "description": "Give the named drafts, in this order, the numbers they hold between them",
+            "description": "Give the named drafts, in this order, the numbers they hold between them, each with its season",
             "content": {
               "application/json": {
                 "schema": {
@@ -5616,7 +5616,7 @@
             }
           },
           "409": {
-            "description": "EPISODE_NUMBER_TAKEN or EPISODE_NUMBER_FROZEN or DETAILS_MISSING",
+            "description": "EPISODE_NUMBER_TAKEN or EPISODE_NUMBER_FROZEN or SEASON_BACKWARDS or DETAILS_MISSING",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6915,6 +6915,8 @@
                     "share",
                     "total",
                     "released",
+                    "away",
+                    "wall",
                     "order",
                     "episodes",
                     "next"
@@ -7093,10 +7095,77 @@
                     },
                     "total": {
                       "type": "integer",
-                      "description": "The highest episode number that went out"
+                      "description": "The highest episode number that ever went out"
                     },
                     "released": {
                       "type": "integer"
+                    },
+                    "away": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "number",
+                          "words"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "number": {
+                            "type": "integer"
+                          },
+                          "words": {
+                            "type": "object",
+                            "required": [
+                              "en",
+                              "hi"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "hi": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "description": "The numbers up to \"total\" whose episodes were out and are gone, with the words for each; a number that is\nneither here nor among the episodes never went out"
+                    },
+                    "wall": {
+                      "type": "object",
+                      "required": [
+                        "free",
+                        "of",
+                        "words"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "free": {
+                          "type": "integer"
+                        },
+                        "of": {
+                          "type": "integer"
+                        },
+                        "words": {
+                          "type": "object",
+                          "required": [
+                            "en",
+                            "hi"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                     },
                     "order": {
                       "type": "object",
@@ -7496,7 +7565,8 @@
                     "title",
                     "channel",
                     "cover",
-                    "episode"
+                    "episode",
+                    "wall"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -7596,6 +7666,40 @@
                           "type": "boolean"
                         }
                       }
+                    },
+                    "wall": {
+                      "type": "object",
+                      "required": [
+                        "free",
+                        "of",
+                        "words"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "free": {
+                          "type": "integer"
+                        },
+                        "of": {
+                          "type": "integer"
+                        },
+                        "words": {
+                          "type": "object",
+                          "required": [
+                            "en",
+                            "hi"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                     }
                   }
                 }
@@ -8948,7 +9052,8 @@
                   "required": [
                     "episodes",
                     "completed",
-                    "age_step"
+                    "age_step",
+                    "wall"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -9051,6 +9156,40 @@
                     },
                     "age_step": {
                       "type": "boolean"
+                    },
+                    "wall": {
+                      "type": "object",
+                      "required": [
+                        "free",
+                        "of",
+                        "words"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "free": {
+                          "type": "integer"
+                        },
+                        "of": {
+                          "type": "integer"
+                        },
+                        "words": {
+                          "type": "object",
+                          "required": [
+                            "en",
+                            "hi"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "en": {
+                              "type": "string"
+                            },
+                            "hi": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                     }
                   }
                 }
@@ -10249,7 +10388,8 @@
                           "published_at",
                           "channel",
                           "cover",
-                          "episode"
+                          "episode",
+                          "wall"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -10401,6 +10541,40 @@
                               }
                             },
                             "description": "The first episode, which is always free. A UA16 drama names no address here"
+                          },
+                          "wall": {
+                            "type": "object",
+                            "required": [
+                              "free",
+                              "of",
+                              "words"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "free": {
+                                "type": "integer"
+                              },
+                              "of": {
+                                "type": "integer"
+                              },
+                              "words": {
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "hi"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "hi": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                           }
                         }
                       },
@@ -11832,7 +12006,8 @@
                                 "published_at",
                                 "channel",
                                 "cover",
-                                "episode"
+                                "episode",
+                                "wall"
                               ],
                               "additionalProperties": false,
                               "properties": {
@@ -11984,6 +12159,40 @@
                                     }
                                   },
                                   "description": "The first episode, which is always free. A UA16 drama names no address here"
+                                },
+                                "wall": {
+                                  "type": "object",
+                                  "required": [
+                                    "free",
+                                    "of",
+                                    "words"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "free": {
+                                      "type": "integer"
+                                    },
+                                    "of": {
+                                      "type": "integer"
+                                    },
+                                    "words": {
+                                      "type": "object",
+                                      "required": [
+                                        "en",
+                                        "hi"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "en": {
+                                          "type": "string"
+                                        },
+                                        "hi": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                                 }
                               }
                             }
@@ -12096,7 +12305,8 @@
                           "published_at",
                           "channel",
                           "cover",
-                          "episode"
+                          "episode",
+                          "wall"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -12248,6 +12458,40 @@
                               }
                             },
                             "description": "The first episode, which is always free. A UA16 drama names no address here"
+                          },
+                          "wall": {
+                            "type": "object",
+                            "required": [
+                              "free",
+                              "of",
+                              "words"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "free": {
+                                "type": "integer"
+                              },
+                              "of": {
+                                "type": "integer"
+                              },
+                              "words": {
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "hi"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "hi": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                           }
                         }
                       }
@@ -12865,7 +13109,8 @@
                                 "completed",
                                 "cover",
                                 "channel",
-                                "published_at"
+                                "published_at",
+                                "wall"
                               ],
                               "additionalProperties": false,
                               "properties": {
@@ -12982,6 +13227,40 @@
                                 "published_at": {
                                   "type": "string",
                                   "format": "date-time"
+                                },
+                                "wall": {
+                                  "type": "object",
+                                  "required": [
+                                    "free",
+                                    "of",
+                                    "words"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "free": {
+                                      "type": "integer"
+                                    },
+                                    "of": {
+                                      "type": "integer"
+                                    },
+                                    "words": {
+                                      "type": "object",
+                                      "required": [
+                                        "en",
+                                        "hi"
+                                      ],
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "en": {
+                                          "type": "string"
+                                        },
+                                        "hi": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                                 }
                               }
                             },
@@ -13006,7 +13285,8 @@
                           "completed",
                           "cover",
                           "channel",
-                          "published_at"
+                          "published_at",
+                          "wall"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -13123,6 +13403,40 @@
                           "published_at": {
                             "type": "string",
                             "format": "date-time"
+                          },
+                          "wall": {
+                            "type": "object",
+                            "required": [
+                              "free",
+                              "of",
+                              "words"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "free": {
+                                "type": "integer"
+                              },
+                              "of": {
+                                "type": "integer"
+                              },
+                              "words": {
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "hi"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "hi": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                           }
                         }
                       },
@@ -13207,7 +13521,8 @@
                                   "completed",
                                   "cover",
                                   "channel",
-                                  "published_at"
+                                  "published_at",
+                                  "wall"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -13324,6 +13639,40 @@
                                   "published_at": {
                                     "type": "string",
                                     "format": "date-time"
+                                  },
+                                  "wall": {
+                                    "type": "object",
+                                    "required": [
+                                      "free",
+                                      "of",
+                                      "words"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "free": {
+                                        "type": "integer"
+                                      },
+                                      "of": {
+                                        "type": "integer"
+                                      },
+                                      "words": {
+                                        "type": "object",
+                                        "required": [
+                                          "en",
+                                          "hi"
+                                        ],
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "en": {
+                                            "type": "string"
+                                          },
+                                          "hi": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "description": "Episodes 1 to \"free\" of \"of\" are free, the rest is locked; the same number twice: all are free. \"words\" is the\nsentence for it, to be shown as it is"
                                   }
                                 }
                               }
