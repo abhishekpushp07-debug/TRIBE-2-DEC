@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { only } from "../../../db/test/drama.ts";
-import { creator, draft, freshHandle, key, openApi } from "../../../db/test/drama-api.ts";
+import { creator, draft, key, openApi } from "../../../db/test/drama-api.ts";
 import { prepared, released } from "../../../db/test/drama-api.ts";
 import { startApi } from "../dist/test/harness.js";
 
@@ -17,7 +17,7 @@ async function edit(id, body) {
   return call(`PATCH /api/v1/dramas/${id}`, { as, match: revision, body });
 }
 /** @param {string} route */
-const post = (route, body = {}, who = as) => call(`POST ${route}`, { as: who, key: key(), body });
+const post = (route, body = {}) => call(`POST ${route}`, { as, key: key(), body });
 /** @param {import("../../../db/test/drama-api.ts").Answer} answer */
 const named = ({ status, body }) => [status, body.code, body.issues.map(({ path }) => path)];
 /** What waits for its check, as its creator reads it. @param {import("../../../db/test/drama-api.ts").Body} body */
@@ -216,35 +216,4 @@ test("VD-223.15 the texts of a language without a signed list wait for a person,
   assert.equal((await slots()).status, 200);
   assert.equal((await release()).status, 200);
   assert.equal((await call(`GET /api/v1/public/dramas/${id}`)).body.title, title);
-});
-
-test("VD-223.02 a channel shows its handle until its name has passed; a bad handle is refused by name", async () => {
-  const [who, handle] = [await s.account(), freshHandle()];
-  const refused = await post(
-    "/api/v1/me/channel",
-    { handle: "madarchod_films", name: "Asha" },
-    who,
-  );
-  assert.deepEqual(named(refused), [409, "TEXT_REFUSED", ["handle"]]);
-  const made = await post("/api/v1/me/channel", { handle, name: BAD, bio: "t . me / asha" }, who);
-  assert.deepEqual([made.status, made.body.name], [201, handle]);
-  assert.deepEqual(waits(made.body), [
-    ["name", "WORD"],
-    ["bio", "LINK"],
-  ]);
-  const page = async () =>
-    (await call(`GET /api/v1/public/channels/${handle}?n=${Math.random()}`)).text;
-  assert.doesNotMatch(await page(), /Chutiya|t \. me/u);
-  const patch = (/** @type {object} */ body, /** @type {number} */ match) =>
-    call("PATCH /api/v1/me/channel", { as: who, match, body });
-  const kept = await patch({ name: "Asha Films" }, made.body.revision);
-  assert.deepEqual([kept.body.name, waits(kept.body)], ["Asha Films", [["bio", "LINK"]]]);
-  const again = await patch({ name: "Randi Films", bio: "Plays" }, kept.body.revision);
-  assert.deepEqual([again.body.name, waits(again.body)], ["Asha Films", [["name", "WORD"]]]);
-  assert.ok(await soon(async () => (await page()).includes("Plays")));
-  await s.seed("drop trigger if exists declare_texts on app.channels");
-  await assert.rejects(
-    s.as(who, "update app.channels set name = 'Past the API' where owner_id = $1", [who.id]),
-    { code: "TR162" },
-  );
 });

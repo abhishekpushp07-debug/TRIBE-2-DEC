@@ -63,7 +63,7 @@ create trigger words_taken   after delete on app.words for each row when (old.ow
 create table app.text_checks (
   target_id   uuid not null,
   target_kind text not null check (target_kind in ('drama', 'episode', 'channel')),
-  field       text not null check (field in ('title', 'synopsis', 'name', 'bio')),
+  field       text not null check (field in ('title', 'synopsis', 'name', 'bio', 'handle', 'names')),
   sha256      text not null check (sha256 ~ '^[0-9a-f]{64}$'),             -- app.text_sum()
   owner_id    uuid not null references app.accounts (id),
   language    text,                                                        -- the drama's; a channel has none
@@ -90,13 +90,17 @@ create function app.text_sum(p_language text, p_text text) returns text language
 create function app.text_passed(p_id uuid, p_field text, p_language text, p_text text) returns boolean language sql stable set search_path = '' as $$
   select p_text = '' or exists (select from app.text_checks c where c.target_id = p_id and c.field = p_field and c.sha256 = app.text_sum(p_language, p_text)
     and c.verdict = 'pass') $$;
--- Every text of a creator that others may read. shown: public now. planned: goes out by itself.
+-- Every text of a creator that others may read. shown: public now. planned: goes out by itself. gates: its pass is asked first; the other
+-- names of a drama are held row by row, and a handle is refused where it is written.
 create view app.texts with (security_invoker = true) as
-  select 'channel' as kind, c.id, c.owner_id, null::uuid as drama_id, null::integer as number, null::text as language, true as shown, false as planned, f.field, f.body
+  select 'channel' as kind, c.id, c.owner_id, null::uuid as drama_id, null::integer as number, null::text as language, true as shown, false as planned, true as gates, f.field, f.body
     from app.channels c cross join lateral (values ('name', c.name), ('bio', c.bio)) f (field, body)
-  union all select 'drama', d.id, d.owner_id, d.id, null, d.language, d.state = 'published', d.state = 'scheduled', f.field, f.body
+  union all select 'channel', c.id, c.owner_id, null, null, null, true, false, false, 'handle', h.handle from app.handles h join app.channels c on c.id = h.channel_id where h.current
+  union all select 'drama', d.id, d.owner_id, d.id, null, d.language, d.state = 'published', d.state = 'scheduled', true, f.field, f.body
     from app.dramas d cross join lateral (values ('title', d.title), ('synopsis', d.synopsis)) f (field, body)
-  union all select 'episode', e.id, e.owner_id, e.drama_id, e.number, d.language, e.state = 'published', e.state = 'scheduled', f.field, f.body
+  union all select 'drama', d.id, d.owner_id, d.id, null, n.language, d.state = 'published' and not n.held, false, false, 'names', n.name
+    from app.search_names n join app.dramas d on d.id = n.drama_id
+  union all select 'episode', e.id, e.owner_id, e.drama_id, e.number, d.language, e.state = 'published', e.state = 'scheduled', true, f.field, f.body
     from app.episodes e join app.dramas d on d.id = e.drama_id cross join lateral (values ('title', e.title), ('synopsis', e.synopsis)) f (field, body);
 
 -- p is one reading: plain, typed, sign and languages. The words of Hindi and English count in every language. A word of category child
@@ -164,25 +168,35 @@ begin
   return p_verdict;
 end $$;
 
--- The round after a change of the lists. What is planned is read as if it were new. What is public stays, and a new hit goes to the one list
--- of cases. Answers how many cases that made.
+-- After a change of the lists the worker reads everything again, in the order of the ids; the texts of one id come together.
+create function app.live_texts(p_after uuid) returns setof app.texts language sql stable security definer set search_path = '' as $$
+  select * from app.texts t where t.id > p_after and (t.shown or t.planned) and t.body <> '' order by t.id fetch first 300 rows with ties $$;
+-- What is planned is read as if it were new. What is public stays, and a word that was not known in it goes to the one list of cases.
+-- Answers how many cases that made.
 create function app.reread_texts(p jsonb) returns integer language plpgsql security definer set search_path = '' as $$
-declare t jsonb; v app.text_checks; v_old text[]; v_category text; v_cases integer := 0;
+declare t jsonb; v_sum text; v_known text[]; v_category text; v_cases integer := 0;
 begin
   for t in select * from jsonb_array_elements(p) loop
-    select * into v from app.text_checks c where c.target_id = (t ->> 'id')::uuid and c.field = t ->> 'field' and c.sha256 = app.text_sum(t ->> 'language', t ->> 'text');
-    v_old := coalesce(v.hits, '{}');
-    if v.target_id is null or not (t ->> 'shown')::boolean then v := app.keep_text((t ->> 'owner_id')::uuid, t ->> 'language', t); end if;
-    if (t ->> 'shown')::boolean then
+    if not (t ->> 'shown')::boolean then
+      perform app.keep_text((t ->> 'owner_id')::uuid, t ->> 'language', t);
+    else
+      v_sum := app.text_sum(t ->> 'language', t ->> 'text');
+      insert into app.text_checks (target_id, target_kind, field, sha256, owner_id, language, verdict, wanted, edition)
+        values ((t ->> 'id')::uuid, t ->> 'kind', t ->> 'field', v_sum, (t ->> 'owner_id')::uuid, t ->> 'language', 'pass', false, 0) on conflict do nothing;
+      select c.hits into v_known from app.text_checks c where c.target_id = (t ->> 'id')::uuid and c.field = t ->> 'field' and c.sha256 = v_sum;
       select case min(array_position(array['child', 'sexual', 'threat', 'abuse', 'spam'], h.category)) when 1 then 'child_safety' when 2 then 'nudity' when 3 then 'violence'
-        when 4 then 'harassment' when 5 then 'spam' end into v_category from app.text_hits(t) h where h.word <> all (v_old);
-      if v_category is not null then perform app.join_case(t ->> 'kind', v.target_id, app.clock(v_category)); v_cases := v_cases + 1; end if;
+        when 4 then 'harassment' when 5 then 'spam' end into v_category from app.text_hits(t) h where h.word <> all (v_known);
+      if v_category is not null then perform app.join_case(t ->> 'kind', (t ->> 'id')::uuid, app.clock(v_category)); v_cases := v_cases + 1; end if;
+      update app.text_checks c set edition = app.words_edition(), hits = array(select h.word from app.text_hits(t) h order by 1)
+        where c.target_id = (t ->> 'id')::uuid and c.field = t ->> 'field' and c.sha256 = v_sum;
     end if;
-    update app.text_checks c set edition = app.words_edition(), hits = array(select h.word from app.text_hits(t) h order by 1)
-      where c.target_id = v.target_id and c.field = v.field and c.sha256 = v.sha256;
   end loop;
   return v_cases;
 end $$;
+-- The end of that round. A name that was held is judged anew: its language may have a list now.
+create function app.reread_done(p_edition integer) returns void language sql security definer set search_path = '' as $$
+  update app.search_names set plain = plain where held;
+  update app.word_state set read = p_edition where read < p_edition $$;
 
 -- Nothing goes out, and nothing public changes, before its words have passed: whatever code asks, the app's own login included. Staff who give
 -- something back act through functions of their own and are not the creator. The release round passes over what is still held.
@@ -207,8 +221,8 @@ declare v_held jsonb;
 begin
   select jsonb_agg(h) into v_held from jsonb_array_elements(app.drama_held(new)) h where new.state <> old.state or new.language <> old.language
     or h ->> 'path' = 'title' and new.title <> old.title or h ->> 'path' = 'synopsis' and new.synopsis <> old.synopsis;
-  if new.language <> old.language and exists (select from app.texts t where t.drama_id = new.id and t.kind = 'episode' and t.shown
-      and not app.text_passed(t.id, t.field, new.language, t.body)) then
+  if new.language <> old.language and exists (select from app.episodes e where e.drama_id = new.id and e.state = 'published'
+      and not (app.text_passed(e.id, 'title', new.language, e.title) and app.text_passed(e.id, 'synopsis', new.language, e.synopsis))) then
     v_held := coalesce(v_held, '[]') || '[{"path": "language", "code": "held"}]';
   end if;
   return case when not app.refuse_held(v_held) then new end;
@@ -228,7 +242,7 @@ create trigger guard_checks before update of state, title, synopsis on app.episo
 create function app.guard_channel() returns trigger language plpgsql set search_path = '' as $$
 begin
   perform app.refuse_held(jsonb_agg(jsonb_build_object('path', t.field, 'code', 'held') order by t.field desc)) from app.texts t
-    where t.kind = 'channel' and t.id = new.id and not app.text_passed(t.id, t.field, null, t.body);
+    where t.kind = 'channel' and t.id = new.id and t.gates and not app.text_passed(t.id, t.field, null, t.body);
   return null;
 end $$;
 create constraint trigger guard_checks after insert or update of name, bio on app.channels deferrable initially deferred for each row
@@ -238,9 +252,12 @@ create function app.forget_texts() returns trigger language plpgsql security def
 begin delete from app.text_checks c where c.target_id = old.id; return null; end $$;
 create trigger forget_texts after delete on app.dramas for each row execute function app.forget_texts();
 create trigger forget_texts after delete on app.episodes for each row execute function app.forget_texts();
--- The other names of a drama (0043) are read with the same lists.
+-- The other names of a drama (0043) are read with the same lists; one in a language without a list stays held until there is one.
+alter table app.search_names add column reading jsonb not null default '{}';  -- what the API read of the name, beside plain
+grant insert (reading) on app.search_names to app_user;
+create policy names_judged on app.search_names for update to owner_migrator using (session_user = 'app_worker') with check (session_user = 'app_worker');
 create or replace function app.judge_name() returns trigger language plpgsql set search_path = '' as $$
-begin new.held := coalesce(app.text_reason(jsonb_build_object('plain', new.plain)) in ('WORD', 'CHILD'), false); return new; end $$;
+begin new.held := app.text_reason(new.reading || jsonb_build_object('plain', new.plain)) is not null; return new; end $$;
 
 alter table app.open_languages enable row level security; alter table app.open_languages force row level security;
 alter table app.language_words enable row level security; alter table app.language_words force row level security;
@@ -258,18 +275,18 @@ create policy text_checks_owner      on app.text_checks    for select to app_use
 create policy text_checks_worker     on app.text_checks    for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 create policy text_checks_erase      on app.text_checks    for all to owner_migrator using ((select app.by_program())) with check ((select app.by_program()));
 grant select, insert, delete on app.open_languages, app.language_words to app_worker;
-grant select, update (read) on app.word_state to app_worker;
+grant select on app.word_state to app_worker;
 grant select (target_id, field, sha256, owner_id, body, verdict, reason, wanted, edition, staff_id) on app.text_checks to app_user;
 grant select, update on app.text_checks to app_worker;
-grant select on app.texts to app_user, app_worker;
+grant select on app.texts to app_user;
 alter table app.data_map no force row level security;
 insert into app.data_map (relation, mine, days, why) values ('text_checks', 'owner_id = $1', 0, 'what the word check said; the words themselves are with their drama or channel');
 alter table app.data_map force row level security;
 
 revoke all on function app.words_edition(), app.words_changed(), app.text_sum(text, text), app.text_passed(uuid, text, text, text), app.text_hits(jsonb), app.text_reason(jsonb),
-  app.keep_text(uuid, text, jsonb), app.check_texts(text, jsonb), app.decide_text(uuid, text, text, text, uuid), app.reread_texts(jsonb), app.drama_held(app.dramas),
-  app.episode_held(app.episodes), app.refuse_held(jsonb), app.guard_checks(), app.guard_slot_checks(), app.guard_channel(), app.forget_texts() from public;
+  app.keep_text(uuid, text, jsonb), app.check_texts(text, jsonb), app.decide_text(uuid, text, text, text, uuid), app.live_texts(uuid), app.reread_texts(jsonb), app.reread_done(integer),
+  app.drama_held(app.dramas), app.episode_held(app.episodes), app.refuse_held(jsonb), app.guard_checks(), app.guard_slot_checks(), app.guard_channel(), app.forget_texts() from public;
 grant execute on function app.words_edition(), app.text_sum(text, text), app.text_passed(uuid, text, text, text), app.text_reason(jsonb), app.drama_held(app.dramas),
   app.episode_held(app.episodes), app.refuse_held(jsonb) to app_user, app_worker;
 grant execute on function app.check_texts(text, jsonb) to app_user;
-grant execute on function app.decide_text(uuid, text, text, text, uuid), app.reread_texts(jsonb), app.text_hits(jsonb) to app_worker;
+grant execute on function app.decide_text(uuid, text, text, text, uuid), app.live_texts(uuid), app.reread_texts(jsonb), app.reread_done(integer), app.text_hits(jsonb) to app_worker;

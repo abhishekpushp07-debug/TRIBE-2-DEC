@@ -81,7 +81,7 @@ export async function fit(c: PoolClient, drama: Words, body: DramaEdit): Promise
 }
 
 const UNREAD = `select t.kind, t.id, t.field, t.body as text, t.language from app.texts t
-  where t.drama_id = $1 and t.owner_id = (select app.me()) and t.body <> '' and case when $2::int is null then t.kind = 'drama' else t.number between $2 and $3 end
+  where t.drama_id = $1 and t.owner_id = (select app.me()) and t.gates and t.body <> '' and case when $2::int is null then t.kind = 'drama' else t.number between $2 and $3 end
     and not exists (select from app.text_checks x where x.target_id = t.id and x.field = t.field and x.sha256 = app.text_sum(t.language, t.body)
       and (x.staff_id is not null or x.edition = app.words_edition()))`;
 /**

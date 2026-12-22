@@ -11,9 +11,10 @@ begin
   return new;
 end $$;
 revoke all on function app.declare_texts() from public;
-create trigger declare_texts before update of state, title, synopsis, language on app.dramas for each row
-  when (new.state = 'published' and session_user in ('app_user', 'app_worker')) execute function app.declare_texts('drama', 'title', 'synopsis');
-create trigger declare_texts before update of state, title, synopsis on app.episodes for each row
-  when (new.state = 'published' and session_user in ('app_user', 'app_worker')) execute function app.declare_texts('episode', 'title', 'synopsis');
-create trigger declare_texts after insert or update of name, bio on app.channels for each row
-  when (session_user in ('app_user', 'app_worker')) execute function app.declare_texts('channel', 'name', 'bio');
+create policy text_checks_declared on app.text_checks for all to owner_migrator using (pg_trigger_depth() > 0) with check (pg_trigger_depth() > 0);
+create policy word_state_declared  on app.word_state  for select to owner_migrator using (pg_trigger_depth() > 0);
+create trigger declare_texts before insert or update of state, title, synopsis, language on app.dramas for each row
+  when (new.state in ('scheduled', 'published')) execute function app.declare_texts('drama', 'title', 'synopsis');
+create trigger declare_texts before insert or update of state, title, synopsis on app.episodes for each row
+  when (new.state in ('scheduled', 'published')) execute function app.declare_texts('episode', 'title', 'synopsis');
+create trigger declare_texts after insert or update of name, bio on app.channels for each row execute function app.declare_texts('channel', 'name', 'bio');
