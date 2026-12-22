@@ -23,7 +23,8 @@ quiet() { "$@" >"$log" 2>&1 || {
   tail -c 3000 "$log"
   stop 1 "$* is red"
 }; }
-open=.git/MERGE_HEAD # it is there while a merge is not committed
+# This file is there while a merge is not committed.
+open=.git/MERGE_HEAD
 patient() { # GitHub may be away for a moment
   for wait in 2 4 8 16 0; do
     "$@" && return
