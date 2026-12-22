@@ -1682,7 +1682,7 @@ class Api(private val calls: Calls) {
         json(PutMarkAnswerForm),
     )
 
-    /** New episodes of what I follow in the last 30 days; what came out together is one line */
+    /** New episodes of what I follow in the last 30 days, what came out together as one line, and the posts of channels whose bell is on All */
     suspend fun myAlerts(): Answer<MyAlertsAnswer> = calls.ask(
         Ask(
             "GET",
@@ -1756,7 +1756,20 @@ class Api(private val calls: Calls) {
         json(ChannelPostsAnswerForm),
     )
 
-    /** My posts, planned and waiting ones too */
+    /** The posts of the channels I follow, newest first, of the last 30 days */
+    suspend fun followedPosts(
+        after: String? = null,
+    ): Answer<FollowedPostsAnswer> = calls.ask(
+        Ask(
+            "GET",
+            "/api/v1/me/following/posts",
+            Signed.ALWAYS,
+            query = listOf("after" to after),
+        ),
+        json(FollowedPostsAnswerForm),
+    )
+
+    /** My posts, planned and waiting ones too, and what each picture waits for */
     suspend fun myPosts(
         after: String? = null,
     ): Answer<MyPostsAnswer> = calls.ask(
@@ -1769,7 +1782,7 @@ class Api(private val calls: Calls) {
         json(MyPostsAnswerForm),
     )
 
-    /** Write or change a post; a poll has 2 to 4 choices, fixed from the first vote on */
+    /** Write or change a post: up to 10 pictures, whose ids I make and whose bytes follow at /uploads/{id}; a poll has 2 to 4 choices, fixed from the first vote on */
     suspend fun savePost(
         id: String,
         body: SavePostBody,
@@ -1858,7 +1871,7 @@ class Api(private val calls: Calls) {
         json(VoteBodyForm),
     )
 
-    /** Report a drama, episode, channel, comment, account or the service; signed in or not */
+    /** Report a drama, episode, channel, comment, post, account or the service; signed in or not */
     suspend fun fileReport(
         retryKey: RetryKey,
         body: FileReportBody,

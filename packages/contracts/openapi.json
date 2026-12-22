@@ -7755,7 +7755,6 @@
                         "type": "object",
                         "required": [
                           "id",
-                          "drama_id",
                           "kind",
                           "type",
                           "state",
@@ -7770,6 +7769,9 @@
                             "type": "string"
                           },
                           "drama_id": {
+                            "type": "string"
+                          },
+                          "post_id": {
                             "type": "string"
                           },
                           "episode_id": {
@@ -7945,7 +7947,6 @@
                   "type": "object",
                   "required": [
                     "id",
-                    "drama_id",
                     "kind",
                     "type",
                     "state",
@@ -7960,6 +7961,9 @@
                       "type": "string"
                     },
                     "drama_id": {
+                      "type": "string"
+                    },
+                    "post_id": {
                       "type": "string"
                     },
                     "episode_id": {
@@ -8100,7 +8104,6 @@
                   "type": "object",
                   "required": [
                     "id",
-                    "drama_id",
                     "kind",
                     "type",
                     "state",
@@ -8115,6 +8118,9 @@
                       "type": "string"
                     },
                     "drama_id": {
+                      "type": "string"
+                    },
+                    "post_id": {
                       "type": "string"
                     },
                     "episode_id": {
@@ -8446,7 +8452,6 @@
                   "type": "object",
                   "required": [
                     "id",
-                    "drama_id",
                     "kind",
                     "type",
                     "state",
@@ -8461,6 +8466,9 @@
                       "type": "string"
                     },
                     "drama_id": {
+                      "type": "string"
+                    },
+                    "post_id": {
                       "type": "string"
                     },
                     "episode_id": {
@@ -18709,7 +18717,7 @@
     "/api/v1/me/alerts": {
       "get": {
         "operationId": "myAlerts",
-        "summary": "New episodes of what I follow in the last 30 days; what came out together is one line",
+        "summary": "New episodes of what I follow in the last 30 days, what came out together as one line, and the posts of channels whose bell is on All",
         "parameters": [],
         "responses": {
           "200": {
@@ -18719,7 +18727,8 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "items"
+                    "items",
+                    "posts"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -18758,6 +18767,50 @@
                             "type": "integer"
                           },
                           "released_at": {
+                            "type": "string"
+                          },
+                          "new": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "posts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "channel",
+                          "text",
+                          "publish_at",
+                          "new"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "channel": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "publish_at": {
                             "type": "string"
                           },
                           "new": {
@@ -19181,9 +19234,11 @@
                           "id",
                           "text",
                           "drama",
+                          "pictures",
                           "choices",
                           "closes_at",
                           "votes",
+                          "percent",
                           "publish_at",
                           "edited"
                         ],
@@ -19209,6 +19264,62 @@
                               }
                             }
                           },
+                          "pictures": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "width",
+                                "height",
+                                "sizes",
+                                "play"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "width": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "height": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "sizes": {
+                                  "type": [
+                                    "array",
+                                    "null"
+                                  ],
+                                  "items": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "play": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "base": {
+                                      "type": "string"
+                                    },
+                                    "query": {
+                                      "type": "string"
+                                    },
+                                    "file": {
+                                      "type": "string"
+                                    },
+                                    "expires_at": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
                           "choices": {
                             "type": [
                               "array",
@@ -19225,6 +19336,15 @@
                             ]
                           },
                           "votes": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "percent": {
                             "type": [
                               "array",
                               "null"
@@ -19272,14 +19392,24 @@
                 }
               }
             }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/v1/creator/posts": {
+    "/api/v1/me/following/posts": {
       "get": {
-        "operationId": "myPosts",
-        "summary": "My posts, planned and waiting ones too",
+        "operationId": "followedPosts",
+        "summary": "The posts of the channels I follow, newest first, of the last 30 days",
         "parameters": [
           {
             "name": "after",
@@ -19312,9 +19442,255 @@
                           "id",
                           "text",
                           "drama",
+                          "pictures",
                           "choices",
                           "closes_at",
                           "votes",
+                          "percent",
+                          "publish_at",
+                          "edited",
+                          "channel",
+                          "new"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "drama": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "pictures": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "width",
+                                "height",
+                                "sizes",
+                                "play"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "width": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "height": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "sizes": {
+                                  "type": [
+                                    "array",
+                                    "null"
+                                  ],
+                                  "items": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "play": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "base": {
+                                      "type": "string"
+                                    },
+                                    "query": {
+                                      "type": "string"
+                                    },
+                                    "file": {
+                                      "type": "string"
+                                    },
+                                    "expires_at": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "choices": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "closes_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "votes": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "percent": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "publish_at": {
+                            "type": "string"
+                          },
+                          "edited": {
+                            "type": "boolean"
+                          },
+                          "channel": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "new": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/creator/posts": {
+      "get": {
+        "operationId": "myPosts",
+        "summary": "My posts, planned and waiting ones too, and what each picture waits for",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "next of the last page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "text",
+                          "drama",
+                          "pictures",
+                          "choices",
+                          "closes_at",
+                          "votes",
+                          "percent",
                           "publish_at",
                           "edited",
                           "state",
@@ -19342,6 +19718,77 @@
                               }
                             }
                           },
+                          "pictures": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "state",
+                                "reason",
+                                "width",
+                                "height",
+                                "sizes",
+                                "play"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "state": {
+                                  "type": "string"
+                                },
+                                "reason": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "width": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "height": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "sizes": {
+                                  "type": [
+                                    "array",
+                                    "null"
+                                  ],
+                                  "items": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "play": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "base": {
+                                      "type": "string"
+                                    },
+                                    "query": {
+                                      "type": "string"
+                                    },
+                                    "file": {
+                                      "type": "string"
+                                    },
+                                    "expires_at": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
                           "choices": {
                             "type": [
                               "array",
@@ -19358,6 +19805,15 @@
                             ]
                           },
                           "votes": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "percent": {
                             "type": [
                               "array",
                               "null"
@@ -19429,6 +19885,16 @@
                 }
               }
             }
+          },
+          "4XX": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -19441,7 +19907,7 @@
     "/api/v1/creator/posts/{id}": {
       "put": {
         "operationId": "savePost",
-        "summary": "Write or change a post; a poll has 2 to 4 choices, fixed from the first vote on",
+        "summary": "Write or change a post: up to 10 pictures, whose ids I make and whose bytes follow at /uploads/{id}; a poll has 2 to 4 choices, fixed from the first vote on",
         "parameters": [
           {
             "name": "id",
@@ -19468,6 +19934,29 @@
                   },
                   "drama_id": {
                     "type": "string"
+                  },
+                  "pictures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "type",
+                        "bytes"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "integer"
+                        }
+                      }
+                    }
                   },
                   "choices": {
                     "type": "array",
@@ -19497,9 +19986,11 @@
                     "id",
                     "text",
                     "drama",
+                    "pictures",
                     "choices",
                     "closes_at",
                     "votes",
+                    "percent",
                     "publish_at",
                     "edited",
                     "state",
@@ -19527,6 +20018,77 @@
                         }
                       }
                     },
+                    "pictures": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "state",
+                          "reason",
+                          "width",
+                          "height",
+                          "sizes",
+                          "play"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "width": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "height": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "sizes": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "play": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "base": {
+                                "type": "string"
+                              },
+                              "query": {
+                                "type": "string"
+                              },
+                              "file": {
+                                "type": "string"
+                              },
+                              "expires_at": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
                     "choices": {
                       "type": [
                         "array",
@@ -19543,6 +20105,15 @@
                       ]
                     },
                     "votes": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "percent": {
                       "type": [
                         "array",
                         "null"
@@ -19607,7 +20178,7 @@
             }
           },
           "4XX": {
-            "description": "NAME_NEEDED, MOVE_REFUSED or VALIDATION_FAILED",
+            "description": "NAME_NEEDED, MOVE_REFUSED, CHANNEL_PAUSED, UPLOAD_LIMIT, RULES_NOT_ACCEPTED or VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -19965,7 +20536,8 @@
                         "required": [
                           "id",
                           "choice",
-                          "votes"
+                          "votes",
+                          "percent"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -19979,6 +20551,15 @@
                             ]
                           },
                           "votes": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "percent": {
                             "type": [
                               "array",
                               "null"
@@ -20147,7 +20728,7 @@
     "/api/v1/public/reports": {
       "post": {
         "operationId": "fileReport",
-        "summary": "Report a drama, episode, channel, comment, account or the service; signed in or not",
+        "summary": "Report a drama, episode, channel, comment, post, account or the service; signed in or not",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -20175,6 +20756,7 @@
                       "episode",
                       "channel",
                       "comment",
+                      "post",
                       "account",
                       "service"
                     ]
@@ -20662,6 +21244,7 @@
                       "episode",
                       "channel",
                       "comment",
+                      "post",
                       "account"
                     ]
                   },
