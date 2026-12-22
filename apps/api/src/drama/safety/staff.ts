@@ -131,6 +131,15 @@ export const oneRow =
     const { rows } = await c.query<Record<string, unknown>>(sql, [...args]);
     return rows[0] ?? null;
   };
+/** An act that tells a creator about it: their notice names the episode and the second that staff saw. */
+export const seenAt =
+  (place: { episode: string; second?: number | undefined } | undefined, work: Work): Work =>
+  async (c) => {
+    const sql =
+      "select set_config('try.seen_episode', $1, true), set_config('try.seen_second', $2, true)";
+    if (place !== undefined) await c.query(sql, [place.episode, String(place.second ?? "")]);
+    return await work(c);
+  };
 /** Work of one statement whose rows are the answer's items. */
 export const allRows =
   (sql: string, args: readonly unknown[] = []): Work =>

@@ -13,14 +13,14 @@ select pg_temp.mend('app.forget_words(timestamptz)', $q$update app.appeals a set
     and not app.kept_by_law(a.owner_id, case n.target_kind when 'drama' then n.target_id end, case n.target_kind when 'episode' then n.target_id end);$q$,
   $q$update app.appeals set text = '(erased)' where case_id = any (v_ids);$q$);
 select pg_temp.mend('app.case_file(uuid)', $q$'text', case when app.me() in (a.first_by, a.also_by) is not true then a.text end, 'outcome'$q$, $q$'text', a.text, 'outcome'$q$);
-select pg_temp.mend('app.staff_rate(uuid, text, text[])', $q$target_id, detail, by_id, was) values (v.owner_id, 'rated', 'age_rating', 'drama', p_drama, p_rating, app.me(),
+select pg_temp.mend('app.staff_rate(uuid, text, text[])', $q$target_id, detail, was) values (v.owner_id, 'rated', 'age_rating', 'drama', p_drama, p_rating,
     jsonb_build_object('rating', v.rating, 'descriptors', v.descriptors, 'floor', v.rating_floor))$q$,
   $q$target_id, detail) values (v.owner_id, 'rated', 'age_rating', 'drama', p_drama, p_rating)$q$);
-select pg_temp.mend('app.give_strike(app.cases)', 's.paused_until, s.id, s.by_id from app.strikes s where s.id = v_id', 's.paused_until from app.strikes s where s.id = v_id');
-select pg_temp.mend('app.give_strike(app.cases)', 'target_id, until, strike_id, by_id)', 'target_id, until)');
+select pg_temp.mend('app.give_strike(app.cases)', 's.paused_until, s.id from app.strikes s where s.id = v_id', 's.paused_until from app.strikes s where s.id = v_id');
+select pg_temp.mend('app.give_strike(app.cases)', 'target_id, until, strike_id)', 'target_id, until)');
 drop function app.still_held(text, uuid), app.end_appeals(timestamptz), app.appeal_decide(uuid, text, text, text[]), app.look_again(app.appeals), app.unrate(app.notices),
   app.keep_rated(app.appeals, app.notices, text, text[]), app.appeal_list(), app.appeal_take(uuid), app.reads_sealed(), app.appeal_free(app.appeals, uuid, boolean[]), app.appeal_open(uuid),
-  app.appeal_card(app.appeals), app.appeal_row(app.appeals), app.appeal_for(uuid, text), app.second_look(text), app.report_state(text), app.appeal_end(uuid), app.stands(app.notices), app.appeal_until(text, timestamptz);
+  app.appeal_card(app.appeals), app.appeal_row(app.appeals), app.appeal_for(uuid, text), app.second_look(text), app.report_state(text), app.stands(app.notices);
 -- What the old form cannot hold goes with it.
 alter table app.appeals no force row level security;
 delete from app.appeals where num_nulls(restriction_id, case_id, first_by, text) > 0 or outcome = 'rated' or (outcome is not null and decided_by is null);
@@ -43,9 +43,20 @@ do $$ declare v_kinds text := (select pg_get_constraintdef(oid) from pg_constrai
   execute 'alter table app.notices add constraint notices_kind_check '
     || replace(v_kinds, '''strike_lifted''::text, ''rating_lifted''::text, ''appeal_rated''::text, ''release_held''::text, ', '');
 end $$;
-alter table app.notices drop column strike_id, drop column by_id, drop column was, force row level security;
-revoke select on app.notices from app_user;
-grant select on app.notices to app_user;
+alter table app.notices drop column strike_id, drop column was, force row level security;
+create or replace function app.appeal_until(p_kind text, p_at timestamptz) returns timestamptz language sql stable set search_path = '' as $$
+  select case when p_kind in ('warning', 'strike') then ((p_at at time zone 'Asia/Kolkata') + interval '6 months') at time zone 'Asia/Kolkata'
+    when p_kind in ('held', 'removed', 'frozen', 'channel_ended', 'labelled', 'rated') then p_at + interval '365 days' end $$;
+create or replace function app.appeal_state(n app.notices) returns text language sql stable security definer set search_path = '' as $$
+  select coalesce((select coalesce(a.outcome, 'open') from app.appeals a where a.restriction_id = n.restriction_id),
+    case when n.kind in ('removed', 'channel_ended') and app.appeal_until(n.kind, n.created_at) > now()
+      and exists (select from app.restrictions r where r.id = n.restriction_id and r.by_id is not null)
+      and not exists (select from app.restriction_lifts l where l.restriction_id = n.restriction_id) then 'possible' end)
+  where n.owner_id = app.me() $$;
+select pg_temp.mend('app.appeal_lines(uuid, text, uuid)', 'if lines = 0 then id := app.appeal(coalesce(p_line, p_notice), p_text); lines := 1; end if;',
+  $q$if lines = 0 then raise exception 'no appeal is open for this' using errcode = 'TS004'; end if;$q$);
+select pg_temp.mend('app.tell_owner()', 'new.at_second := coalesce(new.at_second, ', 'new.at_second := coalesce(');
+select pg_temp.mend('app.tell_owner()', 'coalesce(v_seen, new.episode_id, case', 'coalesce(v_seen, case');
 create or replace function app.appeal(p_notice uuid, p_text text) returns uuid language plpgsql security definer set search_path = '' as $$
 declare n app.notices; r app.restrictions; v_id uuid;
 begin

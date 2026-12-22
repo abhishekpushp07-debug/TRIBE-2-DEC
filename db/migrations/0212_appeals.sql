@@ -9,28 +9,23 @@ begin
   execute replace(v, p_old, p_new);
 end $$;
 
--- What an appeal needs to know of a strike or an age rating. Who gave a rating, and what stood before, is not for its creator.
+-- What an appeal needs to know: the strike a notice tells of, and what an age rating stood on before. The place in the video that
+-- the writer of a notice names stays, so the end of an appeal names the place of what it was about.
 alter table app.notices
   add column strike_id uuid references app.strikes (id),
-  add column by_id     uuid references app.accounts (id),
   add column was       jsonb;
 create index notices_strike_idx on app.notices (strike_id);
-create index notices_by_idx on app.notices (by_id);
-do $$ declare
-  v_kinds text := (select pg_get_constraintdef(oid) from pg_constraint where conname = 'notices_kind_check');
-  v_open text := (select string_agg(quote_ident(attname), ', ') from pg_attribute
-    where attrelid = 'app.notices'::regclass and attnum > 0 and not attisdropped and attname not in ('by_id', 'was'));
-begin
+do $$ declare v_kinds text := (select pg_get_constraintdef(oid) from pg_constraint where conname = 'notices_kind_check'); begin
   alter table app.notices drop constraint notices_kind_check;
   execute 'alter table app.notices add constraint notices_kind_check '
     || replace(v_kinds, 'ARRAY[', 'ARRAY[''strike_lifted''::text, ''rating_lifted''::text, ''appeal_rated''::text, ''release_held''::text, ');
-  revoke select on app.notices from app_user;
-  execute format('grant select (%s) on app.notices to app_user', v_open);
 end $$;
-select pg_temp.mend('app.give_strike(app.cases)', 'target_id, until)', 'target_id, until, strike_id, by_id)');
-select pg_temp.mend('app.give_strike(app.cases)', 's.paused_until from app.strikes s where s.id = v_id', 's.paused_until, s.id, s.by_id from app.strikes s where s.id = v_id');
+select pg_temp.mend('app.tell_owner()', 'new.at_second := coalesce(', 'new.at_second := coalesce(new.at_second, ');
+select pg_temp.mend('app.tell_owner()', 'coalesce(v_seen, case', 'coalesce(v_seen, new.episode_id, case');
+select pg_temp.mend('app.give_strike(app.cases)', 'target_id, until)', 'target_id, until, strike_id)');
+select pg_temp.mend('app.give_strike(app.cases)', 's.paused_until from app.strikes s where s.id = v_id', 's.paused_until, s.id from app.strikes s where s.id = v_id');
 select pg_temp.mend('app.staff_rate(uuid, text, text[])', $q$target_id, detail) values (v.owner_id, 'rated', 'age_rating', 'drama', p_drama, p_rating)$q$,
-  $q$target_id, detail, by_id, was) values (v.owner_id, 'rated', 'age_rating', 'drama', p_drama, p_rating, app.me(),
+  $q$target_id, detail, was) values (v.owner_id, 'rated', 'age_rating', 'drama', p_drama, p_rating,
     jsonb_build_object('rating', v.rating, 'descriptors', v.descriptors, 'floor', v.rating_floor))$q$);
 
 -- An appeal is about a notice, or about a report that was turned down. first_by decided, also_by asked for that second yes:
@@ -57,18 +52,22 @@ grant select (notice_id) on app.appeals to app_user;
 create policy appeals_ring on app.appeals for update to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 grant update (rang_at) on app.appeals to app_worker;
 
--- A strike for six months, all else for a year, to the end of that day in India. Null: this kind has no appeal.
-create function app.appeal_until(p_kind text, p_at timestamptz) returns timestamptz language sql immutable set search_path = '' as $$
+-- A strike for six months, all else for a year, to the end of that day in India. Null: nothing was decided against anybody.
+create or replace function app.appeal_until(p_kind text, p_at timestamptz) returns timestamptz language sql stable set search_path = '' as $$
   select ((p_at at time zone 'Asia/Kolkata')::date + case when p_kind in ('warning', 'strike') then interval '6 months'
-      when p_kind in ('held', 'removed', 'frozen', 'channel_ended', 'rated') then interval '1 year' end + interval '1 day') at time zone 'Asia/Kolkata' - interval '1 microsecond' $$;
--- Whether what a notice tells of still stands: not lifted, not voided, not followed by another rating.
+      when p_kind in ('held', 'removed', 'frozen', 'channel_ended', 'labelled', 'rated') then interval '1 year' end + interval '1 day') at time zone 'Asia/Kolkata' - interval '1 microsecond' $$;
+-- Whether what a notice tells of still stands: not lifted, not voided, not followed by another label or rating.
 create function app.stands(n app.notices) returns boolean language sql stable set search_path = '' as $$
   select case when n.strike_id is not null then exists (select from app.strikes s where s.id = n.strike_id and s.voided_at is null)
+    when n.kind = 'labelled' then exists (select from app.dramas d where d.id = n.target_id and d.ai_locked)
     when n.kind = 'rated' then n.was is not null and exists (select from app.dramas d where d.id = n.target_id and d.rating_floor = n.detail)
     else n.restriction_id is not null and not exists (select from app.restriction_lifts l where l.restriction_id = n.restriction_id) end $$;
--- The last moment for an appeal against what this notice of the caller tells; null when there is nothing (any more) to appeal against.
-create function app.appeal_end(p_notice uuid) returns timestamptz language sql stable security definer set search_path = '' as $$
-  select app.appeal_until(n.kind, n.created_at) from app.notices n where n.id = p_notice and n.owner_id = app.me() and app.stands(n) $$;
+create or replace function app.appeal_state(n app.notices) returns text language sql stable security definer set search_path = '' as $$
+  select coalesce((select coalesce(a.outcome, 'open') from app.appeals a where a.notice_id = n.id),
+    case when app.appeal_until(n.kind, n.created_at) >= now() and app.stands(n) then 'possible' end) where n.owner_id = app.me() $$;
+-- Where no line is open to an appeal, the refusal of the one that was asked for says why.
+select pg_temp.mend('app.appeal_lines(uuid, text, uuid)', $q$if lines = 0 then raise exception 'no appeal is open for this' using errcode = 'TS004'; end if;$q$,
+  'if lines = 0 then id := app.appeal(coalesce(p_line, p_notice), p_text); lines := 1; end if;');
 
 create or replace function app.appeal(p_notice uuid, p_text text) returns uuid language plpgsql security definer set search_path = '' as $$
 declare n app.notices; r app.restrictions; c app.cases; v_last timestamptz; v_id uuid;
@@ -78,12 +77,13 @@ begin
   select * into r from app.restrictions where id = n.restriction_id;
   select * into c from app.cases where id = coalesce(r.case_id,
     (select x.case_id from app.strike_cases x where x.strike_id = n.strike_id and x.voided_at is null limit 1)) for update;
-  v_last := app.appeal_end(n.id);
-  if v_last is null or exists (select from app.appeals a where a.notice_id = n.id) then raise exception 'no appeal is open for this' using errcode = 'TS004'; end if;
+  v_last := app.appeal_until(n.kind, n.created_at);
+  if v_last is null or not app.stands(n) or exists (select from app.appeals a where a.notice_id = n.id) then raise exception 'no appeal is open for this' using errcode = 'TS004'; end if;
   if v_last < now() then raise exception 'too late' using errcode = 'TS004',
     detail = jsonb_build_object('path', 'notice', 'code', 'too_late', 'last', (v_last at time zone 'Asia/Kolkata')::date); end if;
   insert into app.appeals (notice_id, restriction_id, case_id, owner_id, first_by, also_by, text, due_at)
-    values (n.id, r.id, c.id, n.owner_id, coalesce(r.by_id, n.by_id), c.second_by, p_text, now() + interval '7 days') returning id into v_id;
+    values (n.id, r.id, c.id, n.owner_id, coalesce(r.by_id, (select s.by_id from app.strikes s where s.id = n.strike_id), (select l.staff_id from app.staff_log l   -- of a label and a rating
+      where l.subject = n.target_id and l.at = n.created_at and l.act in ('drama.label', 'drama.rate') limit 1)), c.second_by, p_text, now() + interval '7 days') returning id into v_id;
   update app.cases set state = 'appealed', due_at = now() + interval '7 days', version = version + 1 where id = c.id and state in ('decided', 'appealed');
   return v_id;
 end $$;
@@ -233,10 +233,13 @@ begin
     when n.strike_id is not null then
       update app.strike_cases set voided_at = now() where strike_id = n.strike_id and voided_at is null;
       update app.strikes set voided_at = now() where id = n.strike_id and voided_at is null returning level, 'strike_lifted' into v_detail, v_kind;
+    when n.kind = 'labelled' then
+      update app.dramas set ai_made = false, ai_locked = false where id = n.target_id and ai_locked returning case when not ai_made then 'label_removed' end into v_kind;
     else v_detail := app.unrate(n); v_kind := case when v_detail is not null then 'rating_lifted' end;
   end case;
+  if v_kind is null and a.restriction_id is null and a.report_id is null then raise exception 'it stands no longer, or the file itself says that AI made it' using errcode = 'TS004'; end if;
   if v_kind is not null and n.id is not null then
-    insert into app.notices (owner_id, kind, rule, target_kind, target_id, detail, until) values (n.owner_id, v_kind, n.rule, n.target_kind, n.target_id, v_detail,
+    insert into app.notices (owner_id, kind, rule, target_kind, target_id, episode_id, at_second, detail, until) values (n.owner_id, v_kind, n.rule, n.target_kind, n.target_id, n.episode_id, n.at_second, v_detail,
       case when p_outcome <> 'overturned' then now() + interval '30 days' end);                          -- the last day for the committee of the government
   end if;
   update app.cases c set state = 'closed', version = version + 1 where c.id = a.case_id and c.state = 'appealed' and not exists (select from app.appeals o where o.case_id = c.id and o.outcome is null);
@@ -308,12 +311,12 @@ begin
 end $$;
 
 do $$ declare f text; begin
-  foreach f in array array['app.appeal_end(uuid)', 'app.still_held(text, uuid)', 'app.report_state(text)', 'app.second_look(text)', 'app.appeal_list()', 'app.appeal_open(uuid)', 'app.appeal_take(uuid)',
+  foreach f in array array['app.still_held(text, uuid)', 'app.report_state(text)', 'app.second_look(text)', 'app.appeal_list()', 'app.appeal_open(uuid)', 'app.appeal_take(uuid)',
       'app.appeal_decide(uuid, text, text, text[])', 'app.duty_save(date, jsonb)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to app_user', f);
   end loop;
 end $$;
-revoke all on function app.appeal_until(text, timestamptz), app.stands(app.notices), app.appeal_for(uuid, text), app.appeal_row(app.appeals), app.appeal_card(app.appeals), app.appeal_free(app.appeals, uuid, boolean[]),
+revoke all on function app.stands(app.notices), app.appeal_for(uuid, text), app.appeal_row(app.appeals), app.appeal_card(app.appeals), app.appeal_free(app.appeals, uuid, boolean[]),
   app.reads_sealed(), app.keep_rated(app.appeals, app.notices, text, text[]), app.unrate(app.notices), app.look_again(app.appeals), app.end_appeals(timestamptz) from public;
 grant execute on function app.end_appeals(timestamptz) to app_worker;

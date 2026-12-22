@@ -52,6 +52,9 @@ test("the later upload of another account is held with both places; the first an
   assert.deepEqual(await db.admin(rows, [thief.owner]), [
     { at_second: 0, other_second: 0, seconds: 40, change: "same" },
   ]);
+  const told = "select kind, episode_id, at_second from app.notices";
+  const place = { episode_id: thief.episodes[0], at_second: 0 };
+  assert.deepEqual(await db.as(thief.owner, told), [{ kind: "held", ...place }]);
   const again = await db.drama();
   await give(again, first.owner);
   assert.deepEqual(await compare(again, 1), []);
