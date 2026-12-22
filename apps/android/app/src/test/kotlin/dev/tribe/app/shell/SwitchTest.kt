@@ -1,5 +1,6 @@
 package dev.tribe.app.shell
 
+import dev.tribe.app.net.Login
 import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
@@ -28,7 +29,7 @@ class SwitchTest {
             events.add("clear")
         }) { 0L }
         phone.signIn("one", personal = true)
-        record = record.personal("number", "local")
+        record = record.personal(Login("one", "local", "number"))
         events.clear()
         val a = checkNotNull(phone.session)
         val id = UUID.randomUUID()
@@ -43,7 +44,7 @@ class SwitchTest {
             yield()
             assertTrue(inFlight.isCancelled)
             assertNull(phone.session)
-            assertNull(record.personalToken)
+            assertNull(record.login)
             assertEquals(setOf("number"), record.numbers)
             assertNull(phone.work.pushToken.get(a))
             assertTrue(phone.drafts.pending(a).isEmpty())

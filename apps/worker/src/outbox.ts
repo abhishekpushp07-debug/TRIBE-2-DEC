@@ -37,8 +37,12 @@ export const ROLLBACK = { text: "rollback", query_timeout: 1000 };  // on a sile
 const KEEP_MS = 7 * 86_400_000;  // 0029 holds the same week: the database refuses an earlier deletion
 
 export class Outbox {
+  private readonly pool: Pool; private readonly clock: Clock; private readonly workerId: string;
+  private readonly handlers: Record<string, Handler>; private readonly o: OutboxOptions;
   private get remoteMs(): number { return this.o.remoteTimeoutMs ?? 10_000; }
-  constructor(private pool: Pool, private clock: Clock, private workerId: string, private handlers: Record<string, Handler>, private o: OutboxOptions) {}
+  constructor(pool: Pool, clock: Clock, workerId: string, handlers: Record<string, Handler>, o: OutboxOptions) {
+    this.pool = pool; this.clock = clock; this.workerId = workerId; this.handlers = handlers; this.o = o;
+  }
 
   /** A worker transaction: worker id (and job kind) bound transaction-locally, remote calls refused inside. */
   async tx<T>(kind: string | null, fn: (c: PoolClient) => Promise<T>): Promise<T> {
