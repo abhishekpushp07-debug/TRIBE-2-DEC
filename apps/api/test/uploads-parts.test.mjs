@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { slowStore } from "@tribe/store/dist/test/front.js";
 import * as testdb from "../../../db/testdb.mjs";
-import { asked, film, plan, send, small, studio } from "../dist/test/studio.js";
+import { asked, cut, film, plan, send, small, studio } from "../dist/test/studio.js";
 
 const world = await studio("upparts", testdb);
 after(() => world.close());
@@ -114,6 +114,50 @@ test("VD-202 a cover is one address for one exact picture, then one job", async 
   assert.deepEqual(await world.grants({ who, id }, small), []);
   assert.equal((await finish()).body.state, "queued");
   assert.equal((await world.row(id)).jobs, 1);
+});
+
+test("VD-202 a cover keeps its picture while the address for it lives", async () => {
+  const who = await world.person();
+  const { drama } = await world.drama(who);
+  const [id] = await world.start(who, drama, [plan(small, { kind: "cover", type: "image/png" })]);
+  const other = Buffer.from("two other pics");
+  const first = await world.first({ who, id }, other);
+  const ask = () => world.call(who, `POST uploads/${id}/parts`, { body: { parts: asked(small) } });
+  const refused = await ask();
+  assert.deepEqual([refused.status, refused.body.code], [409, "MOVE_REFUSED"]);
+  assert.equal(
+    (await world.grants({ who, id }, other)).length,
+    1,
+    "the same picture as often as he likes",
+  );
+  await world.admin.query(
+    "update app.media_assets set granted_at = now() - interval '16 minutes' where id = $1",
+    [id],
+  );
+  const { body } = await ask();
+  assert.ok(body.parts[0]);
+  assert.equal(await send(first, other), 200);
+  assert.equal(await send(body.parts[0], small), 200);
+  assert.equal((await world.call(who, `POST uploads/${id}/finish`)).body.state, "queued");
+});
+
+test("VD-203 addresses given just before the end outlive it, and their parts save the upload", async () => {
+  const upload = await world.begin(film);
+  await world.admin.query(
+    "update app.media_assets set expires_at = now() + interval '2 seconds' where id = $1",
+    [upload.id],
+  );
+  /** Hours the upload has left. */
+  const left = async () =>
+    ((await world.row(upload.id)).expires_at.getTime() - Date.now()) / 3_600_000;
+  const grants = await world.grants(upload, film, [1, 2]);
+  const hours = await left();
+  assert.ok(hours > 0.9 && hours <= 1, `${hours} hours: asking alone gives one hour, no more`);
+  await new Promise((resolve) => setTimeout(resolve, 2100));
+  for (const grant of grants)
+    assert.equal(await send(grant, cut(film)[grant.number - 1] ?? film), 200);
+  assert.equal((await world.grants(upload, film, [3])).length, 1);
+  assert.ok((await left()) > 167);
 });
 
 test("VD-201 without a store the API starts, and an upload is a 503 that leaves no row", async () => {

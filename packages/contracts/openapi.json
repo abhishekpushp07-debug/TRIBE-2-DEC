@@ -1744,7 +1744,7 @@
             }
           },
           "409": {
-            "description": "UPLOAD_CLOSED",
+            "description": "UPLOAD_CLOSED, or MOVE_REFUSED for another picture while the address of a cover lives",
             "content": {
               "application/problem+json": {
                 "schema": {

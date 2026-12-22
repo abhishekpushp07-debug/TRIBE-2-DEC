@@ -51,9 +51,15 @@ test("VD-205 an upload is not cleared while an address for it can still work", a
   assert.equal((await world.call(who, `DELETE uploads/${id}`)).status, 200);
   assert.equal(await send(grant, small), 200, "the address outlives the cancel");
   const age = "update app.media_assets set updated_at = now() - $2::interval where id = $1";
-  await world.admin.query(age, [id, "14 minutes"]);
+  // The last address may be signed some seconds after the end, so the wait is twice the life of an address.
+  await world.admin.query(age, [id, "29 minutes"]);
+  const { id: open } = await world.begin(small);
+  await world.admin.query(
+    "update app.media_assets set expires_at = now() - interval '29 minutes' where id = $1",
+    [open],
+  );
   assert.equal(await asApi("select from app.claim_dead_uploads()"), 0);
-  await world.admin.query(age, [id, "16 minutes"]);
+  await world.admin.query(age, [id, "31 minutes"]);
   await sweep(world, 1, 1);
   assert.equal(await world.store.head(`m/${drama}/${id}`), null, "the late file is gone");
 });
@@ -70,7 +76,7 @@ test("VD-205 a store that is down during the sweep leaves the upload to a later 
   found();
   assert.equal(await count(world, "state = 'expired' and cleared_at is null", [id]), 1);
   const later =
-    "update app.media_assets set updated_at = now() - interval '16 minutes' where id = $1";
+    "update app.media_assets set updated_at = now() - interval '31 minutes' where id = $1";
   await world.admin.query(later, [id]);
   await sweep(world, 1, 1);
 });

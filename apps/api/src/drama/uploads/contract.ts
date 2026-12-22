@@ -108,7 +108,8 @@ export const OPERATIONS: readonly Operation[] = [
       ...problems({
         "400": "VALIDATION_FAILED",
         "403": "REMOVED_BY_PLATFORM",
-        "409": "UPLOAD_CLOSED",
+        "409":
+          "UPLOAD_CLOSED, or MOVE_REFUSED for another picture while the address of a cover lives",
         "410": "UPLOAD_EXPIRED",
         "429": "UPLOAD_LIMIT when four others travel, or RATE_LIMITED",
         "503": "STORE_UNAVAILABLE",

@@ -29,6 +29,8 @@ export interface Upload {
   checksums: (string | null)[];
   object_key: string;
   upload_id: string | null;
+  /** Seconds since the store was last asked to join the parts. */
+  joining_for: number | null;
   expires_at: Date;
   step: string | null;
   percent: number | null;
@@ -46,7 +48,8 @@ async function find(c: PoolClient, which: string, id: string): Promise<Upload[]>
   const { rows } = await c.query<Upload>(
     `select m.id, m.drama_id, m.episode_id, m.kind, m.reason, m.content_type as type, m.bytes::float8 as bytes,
        case when m.state = 'uploading' and m.expires_at <= now() then 'expired' else m.state end as state,
-       m.checksums, m.object_key, m.upload_id, m.expires_at, j.step, j.percent
+       m.checksums, m.object_key, m.upload_id, m.expires_at, j.step, j.percent,
+       extract(epoch from now() - m.joining_at)::float8 as joining_for
      from (select * from app.media_assets where ${OWN} and ${which}) m
      left join app.media_jobs j on j.asset_id = m.id and j.generation = m.generation order by m.id`,
     [id],
@@ -133,7 +136,10 @@ async function stillOpen(c: PoolClient, id: string): Promise<Upload> {
   if (found.state !== "uploading") throw closed(found);
   return found;
 }
-/** Notes the checksums of the parts that are about to be sent, and lets four uploads of a creator travel at once. */
+/**
+ * Notes the checksums of the parts that are about to be sent, and lets four uploads of a creator travel at once. An address
+ * for a cover works after the finish too, so no second picture is let in while the address of the first one lives.
+ */
 export async function depart(c: PoolClient, id: string, parts: UploadPart[]): Promise<Upload> {
   const found = await stillOpen(c, id);
   if (parts.some(({ number }) => number > found.checksums.length)) {
@@ -148,15 +154,18 @@ export async function depart(c: PoolClient, id: string, parts: UploadPart[]): Pr
   if ((others.rowCount ?? 0) >= TRAVELLING) {
     throw new Refusal("UPLOAD_LIMIT", { travelling_max: TRAVELLING });
   }
-  await c.query(
-    `update app.media_assets set granted_at = now(), checksums = (
+  const noted = await c.query(
+    `update app.media_assets set granted_at = now(), expires_at = greatest(expires_at, now() + interval '1 hour'), checksums = (
        select array_agg(coalesce(n.checksum, o.checksum) order by o.number)
        from unnest(checksums) with ordinality o (checksum, number)
        left join jsonb_to_recordset($2::jsonb) as n (number int, checksum text) using (number))
-     where ${MINE} and ${OPEN}`,
+     where ${MINE} and ${OPEN} and (kind <> 'cover' or granted_at is null or granted_at <= now() - interval '15 minutes'
+       or checksums[1] = $2::jsonb -> 0 ->> 'checksum')`,
     [id, JSON.stringify(parts)],
   );
-  return stillOpen(c, id);
+  const upload = await stillOpen(c, id);
+  if (noted.rowCount === 0) throw new Refusal("MOVE_REFUSED");
+  return upload;
 }
 
 /** Writes down the store's own id for this upload. The first one wins; undefined when the upload has ended. */
@@ -173,6 +182,15 @@ export async function keepStoreId(
   return rows[0]?.upload_id;
 }
 
+/** Marks that the store is about to join the parts. False when the upload is no longer open. */
+export async function joining(c: PoolClient, id: string): Promise<boolean> {
+  const { rowCount } = await c.query(
+    `update app.media_assets set joining_at = now() where ${MINE} and ${OPEN}`,
+    [id],
+  );
+  return rowCount === 1;
+}
+
 /** An unfinished upload lives 7 days from its last part. */
 export async function prolong(c: PoolClient, id: string, last: Date): Promise<Date | undefined> {
   const { rows } = await c.query<{ expires_at: Date }>(
@@ -183,15 +201,18 @@ export async function prolong(c: PoolClient, id: string, last: Date): Promise<Da
   return rows[0]?.expires_at;
 }
 
-/** From uploading to queued with its one job, unless the place it was for is gone. A second caller moves nothing. */
+/**
+ * From uploading to queued with its one job, unless the place it was for is gone. A second caller moves nothing. The row
+ * then names the checksums that were found at the store, also when another file was named while it was joined.
+ */
 export async function queue(c: PoolClient, upload: Upload): Promise<void> {
   await checkTarget(c, upload.drama_id, upload.episode_id === null ? [] : [upload.episode_id]);
   await lockChannel(c);
   await c.query(
-    `with moved as (update app.media_assets set state = 'queued', updated_at = now()
+    `with moved as (update app.media_assets set state = 'queued', checksums = $2, updated_at = now()
        where ${MINE} and state = 'uploading' returning id, generation)
      insert into app.media_jobs (asset_id, generation) select id, generation from moved`,
-    [upload.id],
+    [upload.id, upload.checksums],
   );
 }
 

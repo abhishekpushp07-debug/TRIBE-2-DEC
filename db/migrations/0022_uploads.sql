@@ -5,9 +5,10 @@ alter table app.media_assets
     'image/jpeg', 'image/png', 'image/webp')),
   add column start_id uuid,                                                -- the first upload of the call that started this one
   add column granted_at timestamptz,                                       -- the last signed addresses: it travels for 15 minutes after them
+  add column joining_at timestamptz,                                       -- the store was asked to join the parts: until it ends they are gone and no file is there
   add column cleared_at timestamptz,                                       -- the sweep has removed all of it from the store
   alter column expires_at set default now() + interval '7 days';
-grant insert (content_type, start_id), update (checksums, granted_at, expires_at) on app.media_assets to app_user;
+grant insert (content_type, start_id), update (checksums, granted_at, joining_at, expires_at) on app.media_assets to app_user;
 create index media_assets_open_idx on app.media_assets (owner_id) where state = 'uploading';
 create index media_assets_uncleared_idx on app.media_assets (updated_at) where state = 'expired' and cleared_at is null;
 
@@ -16,14 +17,15 @@ create policy media_sweep on app.media_assets for all to owner_migrator
   using (session_user = 'app_user' and state in ('uploading', 'expired'))
   with check (session_user = 'app_user' and state = 'expired');
 
--- A signed address lives 15 minutes, so an upload that died 15 minutes ago can receive nothing more: what the sweep removes
--- then stays removed. updated_at is the lease: a process that dies leaves its uploads to the next one, 15 minutes later.
+-- A signed address lives 15 minutes and may be signed some seconds after the end, so an upload that died 30 minutes ago can
+-- receive nothing more: what the sweep removes then stays removed. updated_at is the lease: a process that dies leaves its
+-- uploads to the next one, 30 minutes later.
 create function app.claim_dead_uploads() returns table (id uuid, object_key text)
 language sql security definer set search_path = '' as $$
   with dead as materialized (
     select m.id from app.media_assets m
-    where (m.state = 'uploading' and m.expires_at < now() - interval '15 minutes')
-      or (m.state = 'expired' and m.cleared_at is null and m.updated_at < now() - interval '15 minutes')
+    where (m.state = 'uploading' and m.expires_at < now() - interval '30 minutes')
+      or (m.state = 'expired' and m.cleared_at is null and m.updated_at < now() - interval '30 minutes')
     limit 100 for update skip locked
   )
   update app.media_assets m set state = 'expired', updated_at = now() from dead where m.id = dead.id

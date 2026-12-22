@@ -8,7 +8,7 @@ import type { Studio } from "./studio";
 
 /** Moves these uploads past their end and past the last signed address. */
 export const DEAD =
-  "update app.media_assets set expires_at = now() - interval '16 minutes' where id = any ($1)";
+  "update app.media_assets set expires_at = now() - interval '31 minutes' where id = any ($1)";
 /** Only the real entry point runs the loop. */
 export const program = (world: Studio): Promise<Api> => {
   const env = { ...world.door.env, DATABASE_URL: world.db.urls.app_user };

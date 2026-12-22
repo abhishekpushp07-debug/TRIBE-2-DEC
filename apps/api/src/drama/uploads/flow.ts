@@ -85,6 +85,32 @@ async function mine(actor: ActorContext, id: string): Promise<Upload> {
   return found;
 }
 
+const JOIN_WAIT_MS = 3000;
+const JOIN_LIFE_S = 120;
+const EARLY: string[] = ["UPLOAD_CLOSED", "UPLOAD_INCOMPLETE"];
+/** Waits a moment when the store may still be joining the parts. Everything else is an end and is passed on. */
+async function whileJoining(error: unknown, row: () => Promise<Upload>, until: number) {
+  if (!(error instanceof Refusal && EARLY.includes(error.code))) throw error;
+  const now = await row();
+  if (now.state === "expired") throw rows.closed(now);
+  if (now.joining_for === null || now.joining_for > JOIN_LIFE_S) throw error;
+  if (systemClock.now().getTime() > until) throw new Refusal("STORE_UNAVAILABLE");
+  await new Promise((resolve) => setTimeout(resolve, 500));
+}
+/**
+ * While the store joins the parts they are gone and the file is not there yet, which looks like an end. The mark on the row
+ * tells the two apart: when it is young, this looks again for 3 seconds and then asks the caller to come back.
+ */
+const settled = <T>(
+  row: () => Promise<Upload>,
+  look: () => Promise<T>,
+  until = systemClock.now().getTime() + JOIN_WAIT_MS,
+): Promise<T> =>
+  look().catch(async (error: unknown) => {
+    await whileJoining(error, row, until);
+    return settled(row, look, until);
+  });
+
 /** Opens the place at the store when the first part is about to go. An earlier try may have died before writing it down. */
 async function opened({ store, actor }: Desk, upload: Upload): Promise<Upload> {
   if (upload.kind === "cover" || upload.upload_id !== null) return upload;
@@ -147,9 +173,14 @@ export async function start(
 }
 
 export async function read(desk: Desk, id: string): Promise<View> {
-  const upload = await mine(desk.actor, id);
-  if (upload.state !== "uploading") return view(upload);
-  return view(...(await look(desk, upload)));
+  return settled(
+    () => mine(desk.actor, id),
+    async () => {
+      const upload = await mine(desk.actor, id);
+      if (upload.state !== "uploading") return view(upload);
+      return view(...(await look(desk, upload)));
+    },
+  );
 }
 
 async function sign(store: s3.Store, upload: Upload, number: number): Promise<s3.Grant> {
@@ -165,7 +196,11 @@ interface Grants {
 /** Addresses for the parts that are not there yet with this very content. */
 export async function grant(desk: Desk, id: string, parts: limits.UploadPart[]): Promise<Grants> {
   const noted = await withActor(db(), desk.actor, (c) => rows.depart(c, id, parts));
-  const [upload, present] = await look(desk, await opened(desk, noted));
+  const ready = await opened(desk, noted);
+  const [upload, present] = await settled(
+    () => mine(desk.actor, id),
+    () => look(desk, ready),
+  );
   const until = systemClock.now().getTime() + s3.GRANT_SECONDS * 1000;
   const missing = parts.map((part) => part.number).filter((number) => !present.includes(number));
   const signed = await Promise.all(
@@ -175,16 +210,24 @@ export async function grant(desk: Desk, id: string, parts: limits.UploadPart[]):
 }
 
 /** Joins the parts. When the answer is lost, the object itself says whether the work was done. */
-async function join(store: s3.Store, upload: Upload, parts: s3.Part[]): Promise<void> {
-  const { object_key: key, upload_id: storeId } = upload;
+async function join({ store, actor }: Desk, upload: Upload, parts: s3.Part[]): Promise<void> {
+  const { id, object_key: key, upload_id: storeId } = upload;
   try {
-    await store.complete(key, storeId ?? "", parts);
+    const open = await withActor(db(), actor, (c) => rows.joining(c, id));
+    if (!open || !(await store.complete(key, storeId ?? "", parts))) {
+      throw new Refusal("UPLOAD_CLOSED");
+    }
   } catch (error) {
     if (!isWhole(upload, await store.head(key))) throw error;
   }
 }
 
-export async function finish(desk: Desk, id: string): Promise<View> {
+export const finish = (desk: Desk, id: string): Promise<View> =>
+  settled(
+    () => mine(desk.actor, id),
+    () => finishOnce(desk, id),
+  );
+async function finishOnce(desk: Desk, id: string): Promise<View> {
   const { store, actor } = desk;
   const upload = await mine(actor, id);
   if (upload.state === "expired") throw rows.closed(upload);
@@ -194,7 +237,7 @@ export async function finish(desk: Desk, id: string): Promise<View> {
     const present = new Set(parts.map((part) => part.number));
     const missing = numbersOf(upload).filter((number) => !present.has(number));
     if (missing.length > 0) throw new Refusal("UPLOAD_INCOMPLETE", { missing });
-    await join(store, upload, parts);
+    await join(desk, upload, parts);
   }
   const now = await withActor(db(), actor, async (c) => {
     await rows.queue(c, upload);

@@ -14,7 +14,7 @@ export function uploadSweep(
     const removed = await Promise.allSettled(rows.map((row) => store.abandon(row.object_key)));
     const cleared = rows.filter((_, i) => removed[i]?.status === "fulfilled");
     await pool.query("select app.uploads_cleared($1)", [cleared.map((row) => row.id)]);
-    // What failed is claimed again 15 minutes later.
+    // What failed is claimed again 30 minutes later.
     return cleared.length === rows.length ? "applied" : "retry";
   };
 }
