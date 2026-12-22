@@ -110,6 +110,8 @@ test("each look and each act is one line of the log with who, what, when, the ti
     { staff_id: a.id, act: "ticket.claim", ...line },
     { staff_id: a.id, act: "ticket.answer", ...line },
   ]);
+  for (const sql of ["update app.staff_log set reason = 'none'", "delete from app.staff_log"])
+    await assert.rejects(db.as(a.id, sql), { code: "42501" }, "no staff member mends the log");
   const all = JSON.stringify(await db.admin("select l::text as row from app.staff_log l"));
   for (const word of [WORDS, "98765", HINDI.text, a.token])
     assert.equal(all.includes(word) || api.logs.join("\n").includes(word), false, word);
