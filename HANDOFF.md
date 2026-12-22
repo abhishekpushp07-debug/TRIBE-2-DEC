@@ -42,11 +42,19 @@ being changed. Do not repeat unchanged suites or start duplicate long runs.
 | Unit | Local work | Next |
 |---|---|---|
 | P001 | p001-platform at a432e35 checks Plan 05 without writing. All 3,738 statuses match the ledger. A.PROG refuses a symlink at both report checks. S4 at 20edeab checks the seven build files. Lint at 57e6d35 caught 172 defects. | S4 T008 needs the integrated parent. Keep D-230's budget separate from Plan 05's historical rates. The legacy folders are intact. |
-| P002 | p002-health at 4e566c2 records D-234 and D-235. The Kotlin generator refuses unsupported mandatory response headers. Resume verifies all pages. Completion requires a new listing with exact sizes, verified SHA-256 and a receipt for every part. | Verify per-part checksums with the approved SDK, recheck access, then complete idempotently. Live provider setup, initiation, re-encoding and purge remain open. A.L needs the replacement P004-A.B. |
-| P003 | p003-pg18 at e666a9f checks clone counts, builds fresh roles and protects history in 0009. Rehearsal matched the seed values. The production chain ran on private PostgreSQL 18 with 0008 from p003-epoch at 92976a8. | Rebuild A.G per D-234. Keep db/provision/roles.sql fresh-only. Port the worker URL and outbox tests before changing shared setup. Combine 0008 before 0009, reconcile the inventories, runner, specs and both db.ts receipts before review. |
-| P006-1 | p006-android at 2ddeb0f checks summary expiry after decoding and again at delivery. Drafts over 1 MiB remain in memory. Invalid replies retain the pending operation. | Device startup, resizing, TalkBack, key storage and client integration remain open. Preserve android-copy and android-contrast and refresh the shared Makefile evidence. |
+| P002 | p002-health at 1e077ac records D-234 and D-235. The generated Kotlin contract rejects unsupported mandatory headers. Both private upload resume paths and the completion manifest require the original checksums for every part. | Verify checksums with the approved SDK. Recheck authorization before signing, recover conflicts and complete idempotently. Initiation, re-encoding and purge remain open. A.L needs the replacement P004-A.B. |
+| P003 | p003-pg18 at 049098b checks the PostgreSQL commit result. One backend handled 1,000 actor reads and 100 anonymous reads. Fresh roles, 0009 history and 0010 mandatory policies passed on PostgreSQL 18. | Combine 0008 from p003-epoch at 92976a8 before 0009 and 0010. Keep provisioning fresh-only. Port the remaining worker URL and outbox read tests under D-181. Reconcile P002 db.ts and migrate.mjs, refresh the bound proofs, then address the P004-A.B prerequisite. |
+| P006-1 | p006-android at 9913245 rotates an unchanged stalled draft behind independent revisions. Its operation and original version survive retries. Reauthorization is mandatory. Cached summaries expire on delivery. | P012 owns the actual transfer. Physical startup, resizing, TalkBack, key storage and client integration remain open. Keep android-copy and android-contrast when reconciling the Makefile. |
 | P006-2 | p006-glass at bfafb04 adds a bilingual upload example to the five Home states. The host verified 28 upload states, 48 Home observations and 18 mini player gestures. | Use design/galaxy-glass.md. Recheck width flags, focus, feedback, TalkBack and performance on physical devices before choosing a direction. |
 | P007 A02 | p007-a02 contains the first feature spec and the Node 24 generator in `scripts/unit-new.ts` (D-200). | Implement sign-in after P002 and P003 S1. Keep SMS off. |
+
+The 0010 policies require a lowercase validated actor and its exact
+current epoch. An API role cannot create its own epoch. In 6555191 the
+three direct inserts by worker fixtures moved to synthetic sign-in.
+Keep the legacy P004 command probe separate until its D-234 replacement.
+The D-146 sweeper now reads fixture time from PostgreSQL. A swallowed
+SQL error can end COMMIT with a ROLLBACK tag. Return a failure to the
+caller and never automatically rerun that callback.
 
 P006-1 uses one session owner across activities.
 Account switches revoke calls before cleanup. The upload queue contains
