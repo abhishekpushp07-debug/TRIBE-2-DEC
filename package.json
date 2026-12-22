@@ -30,6 +30,7 @@
     "test:api-integration": "npm run -s test:api; api=$?; npm run -s test:db && exit $api",
     "contract:gen": "node packages/contracts/scripts/gen.mjs",
     "contract:check": "node packages/contracts/scripts/check.mjs",
+    "contract:save": "node scripts/contracts/save.ts",
     "migrate": "node db/migrate.mjs"
   },
   "devDependencies": {

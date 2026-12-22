@@ -83,3 +83,7 @@
 71. **`plan/depth/android.md` binds the phone's seats.** Two players behind one owner; SurfaceView; first segment 2 seconds, then 6; no library beyond Media3, Compose and Firebase messaging. Data saver starts off with a ceiling of 540 on mobile
     data (ruling 39), and the plan lines 314.03 and 806.19 now say so.
 72. **A clause measured on a machine** counts from a load under 4 with the load in the row. On a busy machine it stays open; nobody waits for a calm hour inside a seat.
+73. **A crowd behind one address is never refused a free episode.** Indian mobile networks put many thousands of phones behind one address, and a release fills them at once. So a viewer ticket has no limit for each address besides the flood limit of the
+    whole API; what one address can do to the public numbers is limited instead (VD-311.07 now says so). The numbers keep a wide margin above real crowds, and an alarm rings before it.
+74. **A source the server does not know is stored as "other"** and counts: an app that is newer than the server loses no view. Only a record with an impossible value is set aside (VD-501.06 now names an unknown kind in its place).
+75. **A departed drama answers 410 with its reason** wherever a person or a phone asks for it, for a pass and a ticket too (VD-303.02). 404 is for what was never public.

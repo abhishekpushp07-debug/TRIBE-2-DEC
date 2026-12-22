@@ -1,0 +1,9 @@
+<resources>
+    <string name="account_signin_title">Sign in</string>
+    <string name="account_code_title">Enter the code</string>
+    <string name="account_pin_title">Your PIN</string>
+    <string name="account_birthdate_title">Your birth date</string>
+    <string name="account_account_title">Account</string>
+    <string name="account_phones_title">Signed-in phones</string>
+    <string name="account_signout_title">Sign out</string>
+</resources>
