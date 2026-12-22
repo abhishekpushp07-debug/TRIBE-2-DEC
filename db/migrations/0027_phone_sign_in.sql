@@ -32,27 +32,34 @@ begin
   if not p_shared then
     insert into app.bound_phones (device_hash, account_id) values (p_device, p_account) on conflict do nothing;
   end if;
-  return query insert into app.sessions as s (account_id, generation, token_hash, device_hash, device_label, shared, expires_at)
+  return query insert into app.sessions as s (account_id, generation, token_hash, device_hash, device_label, shared, known_since, expires_at)
     select p_account, e.epoch, p_token, p_device, p_label, p_shared,
+           coalesce((select b.bound_at from app.bound_phones b where b.device_hash = p_device and b.account_id = p_account), now()),
            now() + case when p_shared then interval '12 hours' else interval '180 days' end
       from app.session_epochs e where e.actor_id = p_account
     returning s.id, s.generation, s.expires_at;
 end $$;
 
--- A new PIN clears the counts, ends every other session and every live code. The caller has bound the account.
-create function app.pin_write(p_account uuid, p_pin text, p_keep uuid) returns bigint
+-- A new PIN clears the counts and ends every live code and every other session; with p_only ("not me") that one session alone,
+-- and its phone is unknown again. The caller has bound the account.
+create function app.pin_write(p_account uuid, p_pin text, p_keep uuid, p_only uuid) returns bigint
 language plpgsql set search_path = '' as $$
 declare v_epoch bigint;
 begin
   update app.accounts a set pin_hash = p_pin where a.id = p_account;
   delete from app.pin_tries t where t.key = 'number:' || p_account or t.key like 'phone:' || p_account || ':%';
   update app.otp_challenges c set expires_at = now() where c.account_id = p_account and c.expires_at > now();
-  v_epoch := app.logout_everywhere(p_account);
-  update app.sessions s set revoked_at = now(), end_reason = 'pin_changed'
-    where s.account_id = p_account and s.revoked_at is null and s.id is distinct from p_keep;
-  update app.sessions s set generation = v_epoch where s.id = p_keep;
+  if p_only is null then
+    v_epoch := app.logout_everywhere(p_account);
+    update app.sessions s set revoked_at = now(), end_reason = 'pin_changed'
+      where s.account_id = p_account and s.revoked_at is null and s.id is distinct from p_keep;
+    update app.sessions s set generation = v_epoch where s.id = p_keep;
+  else
+    v_epoch := app.session_epoch();
+    perform app.end_session(p_only, true), set_config('try.auth_op', 'pin_write', true);
+  end if;
   insert into app.outbox_events (topic, op_key, actor_id, subject_id)
-    values ('pin.changed', 'pin.changed:' || p_account || ':' || v_epoch, p_account, p_account);
+    values ('pin.changed', 'pin.changed:' || p_account || ':' || coalesce(p_only::text, v_epoch::text), p_account, p_account);
   return v_epoch;
 end $$;
 
@@ -264,7 +271,7 @@ begin
   if v_id is not null then
     perform set_config('try.actor_id', v_id::text, true), set_config('try.session_epoch', e.epoch::text, true)
       from app.session_epochs e where e.actor_id = v_id;
-    perform app.pin_write(v_id, p_pin, null);
+    perform app.pin_write(v_id, p_pin, null, null);
     perform set_config('try.actor_id', '', true), set_config('try.session_epoch', '', true);
     update app.accounts a set pin_reset_at = now() where a.id = v_id;
     update app.otp_challenges c set expires_at = now() + interval '10 minutes' where c.id = p_challenge;
@@ -273,8 +280,9 @@ begin
   return v_id is not null;
 end $$;
 
--- Signed in, after the right PIN: a new PIN (p_pin) or a new number (p_challenge). This session stays. NULL: not allowed.
-create function app.account_change(p_session uuid, p_address text, p_pin text, p_challenge uuid) returns bigint
+-- Signed in, after the right PIN: a new PIN (p_pin; p_only as in pin_write) or a new number (p_challenge). This session stays.
+-- NULL: not allowed.
+create function app.account_change(p_session uuid, p_address text, p_pin text, p_challenge uuid, p_only uuid) returns bigint
 language plpgsql security definer set search_path = '' as $$
 declare p record; c app.otp_challenges; v_epoch bigint;
 begin
@@ -284,7 +292,7 @@ begin
     perform app.pin_right(p.path, p_session::text, p_address);
   end if;
   if p.account_id is not null and p_pin is not null then
-    v_epoch := app.pin_write(p.account_id, p_pin, p_session);
+    v_epoch := app.pin_write(p.account_id, p_pin, p_session, p_only);
   elsif p.account_id is not null then
     -- A number somebody joined with in the meantime stays theirs. The old number is told, from its own sealed form.
     update app.otp_challenges x set state = 'used' where x.id = p_challenge and x.device_hash = p.device

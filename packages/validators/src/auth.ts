@@ -26,7 +26,8 @@ export const SignInInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("code"), challengeId, device, pin: digits, shared, deviceName }).strict(),
 ]);
 export const PinResetInput = z.object({ challengeId, device, newPin: digits }).strict();
-export const PinChangeInput = z.object({ currentPin: digits, newPin: digits }).strict();
+/** `endOnly` is "not me": that one phone goes and the others stay. Without it every other phone goes. */
+export const PinChangeInput = z.object({ currentPin: digits, newPin: digits, endOnly: challengeId.optional() }).strict();
 export const NumberChangeInput = z.object({ currentPin: digits, challengeId }).strict();
 export const RecoveryInput = z.object({ phone, device, reason: z.enum(["forgot_pin", "number_reissued", "lost_number"]) }).strict();
 export const DraftProbeInput = z.object({ title: z.string().trim().min(1).max(120) }).strict();

@@ -165,15 +165,16 @@ export class MeController {
   @Get("me") me(@Res() res: Response): void {
     const s = signedIn(res); if (s) res.status(200).json({ accountId: s.accountId, generation: s.generation, shared: s.shared });
   }
-  /** Ends every other session. No receipt is kept: even a hash of two PINs could be searched. */
+  /** Ends every other session, or with `endOnly` that one alone. No receipt is kept: even a hash of two PINs could be searched. */
   @Post("me/pin") async changePin(@Body() b: unknown, @Res() res: Response): Promise<void> {
     const s = await strict(res); if (!s?.endsAt) return;
-    const { currentPin, newPin: wanted } = parsed(PinChangeInput, b), address = addressOf(res);
+    const { currentPin, newPin: wanted, endOnly = null } = parsed(PinChangeInput, b), address = addressOf(res);
+    if (endOnly && (endOnly === s.sessionId || !(await mine(s, "select 1 from app.sessions where id = $1", [endOnly])))) return sendProblem(res, "NOT_FOUND");
     const own = await mine(s, "select phone_sealed from app.accounts"); if (!own) return sendProblem(res, "SESSION_EXPIRED");
     if (!goodPin(res, wanted, { phone: identity().phone(own.phone_sealed) })) return;  // before the try, so an easy choice costs none
     const right = await rightPin(res, currentPin, () => mine(s, PIN_TRY, [null, null, null, s.sessionId, address]), "SESSION_EXPIRED", () => identity().newPin(wanted));
     if (!right) return;
-    const generation = Number((await mine(s, "select app.account_change($1,$2,$3,null) as epoch", [s.sessionId, address, right[0]])).epoch);
+    const generation = Number((await mine(s, "select app.account_change($1,$2,$3,null,$4) as epoch", [s.sessionId, address, right[0], endOnly])).epoch);
     if (!generation) return sendProblem(res, "SESSION_EXPIRED");
     res.status(200).json({ generation, ...access({ ...s, generation }, s.endsAt) });
   }
@@ -183,14 +184,15 @@ export class MeController {
     const { currentPin, challengeId } = parsed(NumberChangeInput, b), address = addressOf(res);
     await withActor(db(), s.ctx, refuseAfterReset);
     if (!(await rightPin(res, currentPin, () => mine(s, PIN_TRY, [null, null, null, s.sessionId, address]), "SESSION_EXPIRED", () => true))) return;
-    const { epoch } = await mine(s, "select app.account_change($1,$2,null,$3) as epoch", [s.sessionId, address, challengeId]);
+    const { epoch } = await mine(s, "select app.account_change($1,$2,null,$3,null) as epoch", [s.sessionId, address, challengeId]);
     if (epoch) res.status(204).end(); else sendProblem(res, "CODE_EXPIRED");
   }
   @Get("me/sessions") async phones(@Res() res: Response): Promise<void> {
     const s = signedIn(res); if (!s) return;
-    const rows = await withActor(db(), s.ctx, async (c) => (await c.query(`select id, device_label, shared, created_at, last_seen_on::text
+    const rows = await withActor(db(), s.ctx, async (c) => (await c.query(`select id, device_label, shared, created_at, last_seen_on::text, known_since
       from app.sessions where revoked_at is null and expires_at > now() order by created_at desc limit 100`)).rows);
-    res.status(200).json({ items: rows.map((r) => ({ id: r.id, device: r.device_label, shared: r.shared, current: r.id === s.sessionId,
+    const since = rows.find((r) => r.id === s.sessionId)?.known_since;
+    res.status(200).json({ items: rows.map((r) => ({ id: r.id, device: r.device_label, shared: r.shared, current: r.id === s.sessionId, newer: r.known_since > since,
       createdAt: r.created_at.toISOString(), lastSeenOn: r.last_seen_on })) });
   }
   /** Another account's session and an unknown one are the same 404. Ending it again is the same 204. */

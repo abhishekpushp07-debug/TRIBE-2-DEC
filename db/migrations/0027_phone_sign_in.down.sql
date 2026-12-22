@@ -1,5 +1,5 @@
 drop function app.sweep_sign_in();
-drop function app.account_change(uuid, text, text, uuid);
+drop function app.account_change(uuid, text, text, uuid, uuid);
 drop function app.pin_reset(uuid, bytea, text);
 drop function app.pin_passed(uuid, bytea[], bytea, text, bytea, boolean, text, integer, bytea, text, text);
 drop function app.pin_right(text, text, text);
@@ -10,6 +10,6 @@ drop function app.age_wait(uuid, boolean);
 drop function app.code_proof(uuid, bytea);
 drop function app.code_verify(uuid, bytea, bytea);
 drop function app.code_start(uuid, integer, bytea[], text, bytea, bytea, text, text, integer);
-drop function app.pin_write(uuid, text, uuid);
+drop function app.pin_write(uuid, text, uuid, uuid);
 drop function app.open_session(uuid, bytea, bytea, boolean, text);
 drop function app.pin_proof(uuid, bytea[], bytea, uuid);

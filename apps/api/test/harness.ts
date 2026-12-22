@@ -46,7 +46,7 @@ export async function member(user: Pool, name = randomUUID()): Promise<{ token: 
 export const PEPPER = "synthetic-pepper-for-tests-only-0000";
 /** Every field a sign-in answer can carry. A test reads the ones its own answer has. */
 type Said = Record<"code" | "title" | "reason" | "state" | "kind" | "opensAt" | "challengeId" | "accountId" | "sessionToken" | "accessToken", string> & { triesLeft: number; revoked: number;
-  items: { id: string; current: boolean; lastSeenOn: string }[] };
+  items: { id: string; current: boolean; newer: boolean; lastSeenOn: string }[] };
 type Reply = { status: number; wait: string | null; text: string; body: Said };
 /** The answer without its correlation id, so two answers can be compared. */
 export async function readAnswer(r: globalThis.Response): Promise<Reply> {

@@ -41,7 +41,7 @@ test("the list names each phone, marks this one and holds no token or hash", asy
       [other.sessionId, false],
     ].sort(),
   );
-  const fields = ["createdAt", "current", "device", "id", "lastSeenOn", "shared"];
+  const fields = ["createdAt", "current", "device", "id", "lastSeenOn", "newer", "shared"];
   for (const one of body.items) {
     assert.deepEqual(Object.keys(one).sort(), fields);
     assert.equal(one.lastSeenOn, new Date().toISOString().slice(0, 10));

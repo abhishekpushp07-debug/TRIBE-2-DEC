@@ -37,7 +37,7 @@ grant select, insert (account_id, email, note, state, reason_code) on app.recove
 
 drop table app.sms_days, app.pin_tries, app.otp_challenges, app.bound_phones;
 drop index app.sessions_one_per_phone, app.sessions_ended_idx;
-alter table app.sessions drop column device_hash, drop column last_seen_on, drop column end_reason;
+alter table app.sessions drop column device_hash, drop column last_seen_on, drop column known_since, drop column end_reason;
 revoke delete on app.sessions from auth_admin;
 alter table app.accounts
   drop column phone_key,

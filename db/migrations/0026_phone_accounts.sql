@@ -23,14 +23,16 @@ alter table app.accounts
   add column last_used_on date not null default current_date;
 grant select (phone_sealed, pin_reset_at) on app.accounts to app_user;
 
--- device_hash is the SHA-256 of the 32 random bytes the app keeps on the phone. end_reason is what the ended phone is told.
+-- device_hash is the SHA-256 of the 32 random bytes the app keeps on the phone. known_since is when this phone
+-- first signed in here, so a phone that signs in again is no news to the others. end_reason is what the ended phone is told.
 alter table app.sessions
   add column device_hash bytea not null check (length(device_hash) = 32),
   add column last_seen_on date not null default current_date,
+  add column known_since timestamptz not null default now(),
   add column end_reason text check (end_reason in ('signed_out', 'replaced', 'ended', 'pin_changed'));
 create unique index sessions_one_per_phone on app.sessions (account_id, device_hash) where revoked_at is null;
 create index sessions_ended_idx on app.sessions (revoked_at) where revoked_at is not null;
-grant select (last_seen_on) on app.sessions to app_user;
+grant select (last_seen_on, known_since) on app.sessions to app_user;
 
 -- A bound phone signs in with the PIN alone. The binding outlives sign-out; ending the phone from another one removes it.
 create table app.bound_phones (

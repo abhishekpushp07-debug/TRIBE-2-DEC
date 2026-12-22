@@ -900,7 +900,7 @@
     "/api/v1/me/pin": {
       "post": {
         "operationId": "changePin",
-        "summary": "Change the PIN. This phone stays signed in; every other session ends",
+        "summary": "Change the PIN. This phone stays signed in; every other session ends, or with endOnly just that one (not me)",
         "security": [
           {
             "session": []
@@ -920,6 +920,10 @@
                   "newPin": {
                     "type": "string",
                     "pattern": "^\\d{6}$"
+                  },
+                  "endOnly": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
                   }
                 },
                 "required": [
@@ -971,6 +975,16 @@
           },
           "401": {
             "description": "PIN_WRONG with triesLeft, SESSION_EXPIRED or NOT_AUTHENTICATED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: endOnly is no session of this account",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1114,7 +1128,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The sessions. No token and no hash",
+            "description": "The sessions. newer: a phone that came after this one, to be told once. No token and no hash",
             "content": {
               "application/json": {
                 "schema": {
@@ -1133,6 +1147,7 @@
                           "device",
                           "shared",
                           "current",
+                          "newer",
                           "createdAt",
                           "lastSeenOn"
                         ],
@@ -1151,6 +1166,9 @@
                             "type": "boolean"
                           },
                           "current": {
+                            "type": "boolean"
+                          },
+                          "newer": {
                             "type": "boolean"
                           },
                           "createdAt": {

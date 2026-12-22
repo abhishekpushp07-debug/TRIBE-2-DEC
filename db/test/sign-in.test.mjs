@@ -259,7 +259,7 @@ test("the API role reads no number hash, PIN hash, code, binding or try, even wi
       "select key from app.pin_tries",
       "select account_id from app.bound_phones",
       "select id from app.recovery_requests",
-      "select app.pin_write($1, 'x', null)",
+      "select app.pin_write($1, 'x', null, null)",
     ]) {
       const values = read.includes("$1") ? [mine.id] : [];
       await assert.rejects(c.query(read, values), { code: "42501" }, read);
