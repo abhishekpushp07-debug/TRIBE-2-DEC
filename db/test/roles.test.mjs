@@ -40,7 +40,7 @@ async function startPrivateServer(home) {
   ]);
   await appendFile(
     join(home, "postgresql.conf"),
-    "\nlisten_addresses = ''\nunix_socket_directories = '.'\n",
+    "\nlisten_addresses = ''\nunix_socket_directories = '.'\nport = 5432\n",
   );
   await server("pg_ctl", ["-D", home, "-l", join(home, "startup.log"), "-w", "start"]);
 }

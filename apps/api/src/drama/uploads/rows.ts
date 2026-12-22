@@ -138,7 +138,8 @@ async function stillOpen(c: PoolClient, id: string): Promise<Upload> {
 }
 /**
  * Notes the checksums of the parts that are about to be sent, and lets four uploads of a creator travel at once. An address
- * for a cover works after the finish too, so no second picture is let in while the address of the first one lives.
+ * for a cover works after the finish too, so no second picture is let in while the address of the first one lives. A late
+ * question keeps the upload open for an hour, once: only a part that arrives moves the end again.
  */
 export async function depart(c: PoolClient, id: string, parts: UploadPart[]): Promise<Upload> {
   const found = await stillOpen(c, id);
@@ -155,7 +156,10 @@ export async function depart(c: PoolClient, id: string, parts: UploadPart[]): Pr
     throw new Refusal("UPLOAD_LIMIT", { travelling_max: TRAVELLING });
   }
   const noted = await c.query(
-    `update app.media_assets set granted_at = now(), expires_at = greatest(expires_at, now() + interval '1 hour'), checksums = (
+    `update app.media_assets set granted_at = now(),
+       expires_at = case when granted_at is null or granted_at + interval '1 hour' < expires_at
+         then greatest(expires_at, now() + interval '1 hour') else expires_at end,
+       checksums = (
        select array_agg(coalesce(n.checksum, o.checksum) order by o.number)
        from unnest(checksums) with ordinality o (checksum, number)
        left join jsonb_to_recordset($2::jsonb) as n (number int, checksum text) using (number))

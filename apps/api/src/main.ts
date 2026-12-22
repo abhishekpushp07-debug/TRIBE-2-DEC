@@ -45,7 +45,7 @@ async function listen(root: Type, ingress: RequestHandler, limits: ReturnType<ty
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
   // The address limit stands before identity, because an opaque bearer costs a database lookup.
-  app.use(correlation(sample), drain, ingress, headers(cfg), addressLimit(limits), identity, accountLimit(limits), body);
+  app.use(correlation(sample, limits.lines), drain, ingress, headers(cfg), addressLimit(limits), identity, accountLimit(limits), body);
   app.useGlobalFilters(new ProblemFilter());
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });

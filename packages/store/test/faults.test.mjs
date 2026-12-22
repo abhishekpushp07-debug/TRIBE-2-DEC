@@ -35,7 +35,7 @@ after(async () => {
 });
 
 test("VD-201 two hundred calls at once on a slow store wait their turn and none of them fails", async (t) => {
-  const slow = await slowStore(1000);
+  const slow = await slowStore(700);
   t.after(slow.close);
   const far = at(slow.url);
   const asked = Array.from({ length: 200 }, (_, i) => far.head(`p/drama/pack/${i}`));

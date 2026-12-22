@@ -172,6 +172,18 @@ test("a reset that is sent again says yes only for the PIN that is stored", asyn
   assert.equal((await mine.enterCode(challengeId, NEXT)).status, 200);
 });
 
+test("a finished reset that is sent again and again with its PIN never locks its owner out", async () => {
+  const mine = phone();
+  await mine.join(PIN);
+  await minute();
+  const { challengeId } = await mine.prove("pin_reset");
+  for (let i = 0; i < 7; i++)
+    assert.equal((await mine.resetPin(challengeId, NEXT)).status, 204, `time ${String(i + 1)}`);
+  const wrong = await mine.resetPin(challengeId, "915372");
+  assert.partialDeepStrictEqual(wrong.body, { code: "PIN_WRONG", triesLeft: 4 });
+  assert.equal((await mine.enterCode(challengeId, NEXT)).status, 200);
+});
+
 test("asking for help again from the same phone shows where the case stands, also after the decision", async () => {
   const mine = phone();
   const form = { phone: mine.phone, device: mine.device, reason: "lost_number" };
