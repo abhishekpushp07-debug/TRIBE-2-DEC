@@ -1,0 +1,7 @@
+f95f5c88e7f80ab605307570bcef14a15ae8fabd9c268bd21c82049d872a3aee  kotlin/dev/tribe/app/shell/Home.kt
+1c4656784585ef79087f72f8e4ee9d650f4751b13b2d1f4ea44491ab2ba4c604  kotlin/dev/tribe/app/shell/Galaxy.kt
+028ab0588e11ba02e135753f9f700d706eb7345eae3692aae98f90ff82eb74c0  kotlin/dev/tribe/app/shell/ScreenState.kt
+4a6ef9d4f0a11eff674ca9ae84d5ef42396926a1a98513d0d504ceb130450004  res/values/strings.xml
+265c48656b6d49ed0aeeb3903b719962c4d2d9820b0c5b15369c619289f074d7  res/values-hi/strings.xml
+f773439d257ab9089f675bf38ed8c402f9310bf076e3c25aa34fecd15d0135c3  res/values/themes.xml
+6d34e4d837c79e865b19b94477ba86ddd0166be958b9299fade2fe56a821bb10  kotlin/dev/tribe/app/shell/LanguageSettings.kt

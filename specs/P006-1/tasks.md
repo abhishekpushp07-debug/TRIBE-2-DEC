@@ -85,4 +85,4 @@
 - [x] T083 [head] Specify R40 and R41 in `apps/android/test/shell.test.mjs` and `apps/android/test/settings.test.mjs`. Update `apps/android/test/test-names.json`, `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
 - [x] T084 [head-band] Connect the language picker in `apps/android/app/src/main/kotlin/dev/tribe/app/MainActivity.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/shell/Home.kt`, `apps/android/app/src/main/kotlin/dev/tribe/app/shell/LanguageSettings.kt`, `apps/android/app/src/main/res/values/strings.xml` and `apps/android/app/src/main/res/values-hi/strings.xml`.
 - [x] T085 [overview] Refresh `specs/P006-1/defects/restore.json`, `evidence/P006-A.1F.mut-restore/` and `evidence/P006-A.1G.mut-actions/`. Keep scoped results in `evidence/P006-1/settings/`.
-- [ ] T086 [overview] Record the local example in `PREVIEW.md` and `reports/P006-1.md`. Keep the language captures in `evidence/P006-1/settings/`.
+- [x] T086 [overview] Record the local example in `PREVIEW.md` and `reports/P006-1.md`. Keep the language captures in `evidence/P006-1/settings/`.

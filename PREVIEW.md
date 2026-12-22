@@ -1,13 +1,31 @@
 # Tribe Android preview
 
-Ab Home par Hindi aur English bina download ke badal sakte hain.
+Home par **हिन्दी** ya **English** dabakar bhasha turant badlein.
+**Settings** ya **सेटिंग्स** mein teen vikalp hain. Bhara hua gola
+maujooda chunaav batata hai. **Phone language** ya **फ़ोन की भाषा**
+chunein to app phone ki bhasha ke saath badlega. Hindi aur English
+dono bina download ke milengi. **Back** ya **वापस** se chunaav
+badle bina Home par laut sakte hain.
+
 Bhasha ke button ke peeche ab gehra rang hai. Agar setting save na ho,
 tab bhi phone ghumane par aapki chuni bhasha screen par bani rehti hai.
 Bilkul nayi shuruaat par wahi bhasha khulti hai jo save hui thi.
 Bade font par heading aur button ko alag jagah milti hai. Phone ki
 local files backup aur transfer se bahar rakhi gayi hain.
 
-## Home
+## Home aur Settings
+
+| Screen | हिन्दी | English |
+|---|---|---|
+| Home | [देखें](evidence/P006-1/settings/png/hi-100-home.png) | [View](evidence/P006-1/settings/png/en-100-home.png) |
+| Settings | [देखें](evidence/P006-1/settings/png/hi-100-settings.png) | [View](evidence/P006-1/settings/png/en-100-settings.png) |
+| Settings at 200% | [देखें](evidence/P006-1/settings/png/hi-200-settings.png) | [View](evidence/P006-1/settings/png/en-200-settings.png) |
+
+[Saari 12 tasveerein aur jaanch](reports/P006-1.md) mein dono bhashaon
+mein button aur chunaav dekh sakte hain. Ye Android ke local test mein
+li gayi hain. Phone par jaanch abhi baaki hai.
+
+## Pehle ka Home
 
 | Screen | हिन्दी | English |
 |---|---|---|
