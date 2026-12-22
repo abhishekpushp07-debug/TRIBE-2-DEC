@@ -1,0 +1,30 @@
+$ node scripts/suite.mjs --dir .lint/dialog-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 the guide opens in the picker and returns without pushing a scene (7.176026ms)
+✔ P006 the guide displays live token values and resets its own timeline (1.110975ms)
+✔ P006 both scripts describe the guide and keep matching format arguments (13.036529ms)
+✔ P006 PLAYER shows the paused full-width episode without sampling media (18.461882ms)
+✔ P006 PLAYER lets touch, keyboard and accessibility seek on the same rail (5.133132ms)
+✔ P006 PLAYER localizes the paused state, speed, timestamp and scrub label (29.26574ms)
+✔ P006 the demo routes to all five scenes and keeps feed state when returning (12.243624ms)
+✔ P006 scene picker offers localized scene labels and a reachable close action (15.05182ms)
+✔ P006 screen picker outlines only the active radio row (1.05488ms)
+✔ P006 gives the active scene one localized accessibility pane title (0.474114ms)
+✔ P006 comparison dialogs inherit the language selected in the app (0.249581ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 542.611696
+{"suite_ok":true,"tests":11,"pass":11,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:assembleDebug
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 5s
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+c376adff7f5c7fea744253be6288188c9193601557960d5825eb4bbf090ff4a7  apps/android/app/build/outputs/apk/debug/app-debug.apk
+10210711 apps/android/app/build/outputs/apk/debug/app-debug.apk

@@ -300,3 +300,14 @@ keeps the same title. Keep individual controls separate and let Android
 handle announcements. Leave the visible layout and release Home unchanged.
 
 - P006 gives the active scene one localized accessibility pane title
+
+## 2U · Dialog language
+
+R38. A language change applies to dialogs as well as screen content.
+Launch in English, select Hindi, then reopen the picker and check the
+screen list, design guide and speed choices. Repeat starting in Hindi.
+Use the language shown on the active screen for every label and action,
+including the option for switching back. Preserve the current scene,
+design, progress and Android system language.
+
+- P006 comparison dialogs inherit the language selected in the app

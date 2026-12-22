@@ -135,3 +135,12 @@ title inside the localized context, outside the picker dialog. Share one
 exhaustive mapping with the screen picker. Preserve child constraints,
 focus and semantics. Verify the mapping, then inspect native accessibility
 semantics separately. A TalkBack listening pass still requires a phone.
+
+### 2U · Dialog language
+
+At 40e6310 the native host showed a localized pane but the original
+language in the next picker in both directions. Compose stringResource
+reads LocalResources. Provide the chosen resources explicitly so a new
+dialog window does not derive them from the launch context. Keep the
+in-memory locale confined to the comparison. Check both toggle directions
+separately from captures that already start in the desired locale.

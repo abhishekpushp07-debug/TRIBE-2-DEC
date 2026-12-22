@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -82,6 +83,8 @@ internal fun Comparison() {
     CompositionLocalProvider(
         LocalContext provides localized,
         LocalConfiguration provides localized.resources.configuration,
+        // A dialog has its own window context. Keep the chosen language for stringResource.
+        LocalResources provides localized.resources,
     ) {
         val title = stringResource(history.current.label)
         Box(Modifier.semantics { paneTitle = title }, propagateMinConstraints = true) {

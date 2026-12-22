@@ -74,6 +74,7 @@
   "P006 quality starts once per process without authorizing unmeasured effects"
  ],
  "apps/android/test/scenes.test.mjs": [
+  "P006 comparison dialogs inherit the language selected in the app",
   "P006 gives the active scene one localized accessibility pane title",
   "P006 scene picker offers localized scene labels and a reachable close action",
   "P006 screen picker outlines only the active radio row",

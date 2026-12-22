@@ -77,3 +77,15 @@ test("P006 gives the active scene one localized accessibility pane title", () =>
     /announceForAccessibility|requestFocus\(|mergeDescendants|clearAndSetSemantics/u,
   );
 });
+
+test("P006 comparison dialogs inherit the language selected in the app", () => {
+  const comparison = host.slice(
+    host.indexOf("internal fun Comparison()"),
+    host.indexOf("internal fun DesignPicker("),
+  );
+  assert.ok(comparison.includes("remember(context, system, language)"));
+  assert.ok(comparison.includes("config.setLocale(Locale.forLanguageTag(language))"));
+  assert.ok(comparison.includes("LocalResources provides localized.resources,"));
+  assert.ok(comparison.indexOf("LocalResources provides") < comparison.indexOf("DesignPicker("));
+  assert.doesNotMatch(comparison, /Locale\.setDefault|updateConfiguration|recreate\(/u);
+});
