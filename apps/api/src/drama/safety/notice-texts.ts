@@ -6,7 +6,7 @@ export interface Said {
   title: string;
   body: string;
 }
-interface Text {
+export interface Text {
   title: string;
   /** Its words in braces are those of wordsOf. */
   act: string;
@@ -30,7 +30,7 @@ export type Kind =
   | "label_removed"
   | "rated"
   | "rules_reminder";
-const TEXTS: Record<Kind, Both<Text>> = {
+export const TEXTS: Record<Kind, Both<Text>> = {
   held: {
     en: {
       title: "Under review",
@@ -225,7 +225,7 @@ const TEXTS: Record<Kind, Both<Text>> = {
   },
 };
 /** {last} the last day of an appeal. */
-const APPEAL = {
+export const APPEAL = {
   possible: both(
     "If you think this is wrong, appeal here until {last}. Another person decides within 7 days.",
     "अगर आपको यह ग़लत लगता है तो {last} तक यहीं अपील करें। 7 दिनों में कोई दूसरा व्यक्ति फ़ैसला करेगा।",

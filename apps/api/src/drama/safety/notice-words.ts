@@ -6,7 +6,7 @@ export type Language = "en" | "hi";
 export type Both<T> = Record<Language, T>;
 export const both = (en: string, hi: string): Both<string> => ({ en, hi });
 
-const RULES: Readonly<Record<string, Both<string>>> = {
+export const RULES: Readonly<Record<string, Both<string>>> = {
   nudity: both("nudity or sexual content", "नग्नता या यौन सामग्री"),
   violence: both("violence", "हिंसा"),
   hate: both("hate against a group of people", "किसी समुदाय के प्रति नफ़रत"),
@@ -23,7 +23,7 @@ const RULES: Readonly<Record<string, Both<string>>> = {
   safety_review: both("our safety check", "हमारी सुरक्षा जाँच"),
 };
 const OTHER = both("our community rules", "हमारे समुदाय के नियम");
-const THINGS: Readonly<Record<string, Both<string>>> = {
+export const THINGS: Readonly<Record<string, Both<string>>> = {
   drama: both("your drama", "आपके ड्रामा"),
   episode: both("your episode", "आपके एपिसोड"),
   channel: both("your channel", "आपके चैनल"),
