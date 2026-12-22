@@ -37,6 +37,11 @@ const channels = [
     ok: Channel,
     refuses: ["NOT_FOUND", "HANDLE_TAKEN", "MOVE_REFUSED", "CHANNEL_SUSPENDED"],
   }),
+  operation("get", "/api/v1/handles/{handle}", {
+    id: "askHandle",
+    summary: "Whether the caller may have this handle, and never why not; 30 questions a minute",
+    ok: object({ answer: { type: "string", enum: ["available", "unavailable", "invalid"] } }),
+  }),
 ];
 
 const Drama = object({
@@ -86,7 +91,7 @@ const dramas = [
   }),
   operation("patch", ONE, {
     id: "editDrama",
-    summary: "Change the details named in the body",
+    summary: "Change the details named in the body; a 412 holds the newer drama as `current`",
     body: DramaEdit,
     ok: Drama,
     refuses: [...MOVES, "DETAILS_MISSING", "DECLARATION_FINAL", "EPISODES_STAY_FREE"],
@@ -136,13 +141,20 @@ const access = operation("get", `${ONE}/access`, {
       }),
     ),
   }),
-  refuses: ["NOT_FOUND"],
+  refuses: ["VALIDATION_FAILED", "NOT_FOUND"],
 });
+const wait = {
+  name: "wait",
+  in: "query",
+  required: false,
+  schema: { type: "integer", minimum: 1, maximum: 500 },
+  description: "A locked episode: the answer comes when it opens, at the latest after 20 seconds",
+};
 
 export const OPERATIONS: readonly Operation[] = [
   ...channels,
   ...dramas,
-  access,
+  { ...access, parameters: [...(access.parameters ?? []), wait] },
   ...EPISODES,
   ...PUBLIC,
 ];

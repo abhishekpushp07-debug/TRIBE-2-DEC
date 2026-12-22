@@ -1,0 +1,177 @@
+{
+ "pocket": "VD-release-and-lock-1",
+ "recorded_at": "2026-12-22T17:35:22.664Z",
+ "head": "c2814db19798a04360a854f10330fc923eb02e6a",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/api/test/drama-episodes.test.mjs",
+  "A  apps/api/test/drama-gaps.test.mjs",
+  "M  apps/api/test/drama-next.test.mjs",
+  "M  apps/api/test/drama-page.test.mjs",
+  "M  apps/api/test/drama-parallel.test.mjs",
+  "A  apps/api/test/drama-seasons.test.mjs",
+  "M  apps/api/test/drama-share.test.mjs",
+  "A  apps/api/test/drama-wall.test.mjs",
+  "M  db/test/drama-always-free.test.mjs",
+  "M  db/test/drama-api.ts",
+  "M  db/test/drama-migrate.test.mjs",
+  "M  db/test/feed-pages.test.mjs",
+  "A  db/test/feed-wall.test.mjs",
+  "A  packages/validators/test/wall.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drama-episodes.test.mjs apps/api/test/drama-seasons.test.mjs apps/api/test/drama-gaps.test.mjs apps/api/test/drama-wall.test.mjs db/test/feed-wall.test.mjs db/test/drama-migrate.test.mjs apps/api/test/drama-page.test.mjs apps/api/test/drama-next.test.mjs apps/api/test/drama-share.test.mjs db/test/feed-pages.test.mjs packages/validators/test/wall.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/validators/src/wall.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "1b68f8e8e52a07521758ba48ff229aaba947d571",
+   "at_record": "3820f58b1f6128eb78b77ff568f31a36aaa8667f"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "3da08dae3dd28a54a26a77ed2d0c441cd9f92a75",
+   "at_record": "7a79742519b5d36b0ab179c70423bf02916884a4"
+  },
+  {
+   "path": "packages/fixtures/src/drama.ts",
+   "at_base": null,
+   "at_record": "b3141cdb64d722233f3a1bd58e0a2cc0b314ae4d"
+  },
+  {
+   "path": "apps/api/src/drama/shared.ts",
+   "at_base": null,
+   "at_record": "18e6197bf4eb9594d57037aad3d7df85004f8b48"
+  },
+  {
+   "path": "apps/api/src/drama/wall.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/episodes.ts",
+   "at_base": null,
+   "at_record": "8e1ede9a8ec50a2710264c039cbd5da5dc4156d5"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/slots.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/public.ts",
+   "at_base": null,
+   "at_record": "33acbc77d815507b782b9aec35175c752bc17f89"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "b373b14aa08cac3e5f0476dec9bf172bb966beae"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": "1321644c7ec5f8c33f1501bc2df692a04d5d0223"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/moves.ts",
+   "at_base": null,
+   "at_record": "53930e26ed73a749b1cc3e195419f3a2900c2bb6"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": "c464de43107602a2310b7bf0c070cc1e8145f32b"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-episodes.ts",
+   "at_base": null,
+   "at_record": "82c27beb40ff00f1eae48a3b8d120f48ef9a870e"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/operation.ts",
+   "at_base": null,
+   "at_record": "d11170406ae7fece2594ff18d76f332ef9bd989c"
+  },
+  {
+   "path": "apps/api/src/drama/feed/cards.ts",
+   "at_base": null,
+   "at_record": "8411d59bdc34a445f60f3d86b787ed38437c3f8f"
+  },
+  {
+   "path": "apps/api/src/drama/feed/contract.ts",
+   "at_base": null,
+   "at_record": "e9078fd0e578cdcaed6d841b3095778ae6b048f7"
+  },
+  {
+   "path": "apps/api/src/drama/feed/feed.ts",
+   "at_base": null,
+   "at_record": "57dcc3d1e2b32346062c1202e4e3b8b5399c0f0e"
+  },
+  {
+   "path": "apps/api/src/drama/feed/home.ts",
+   "at_base": null,
+   "at_record": "c85df693a5c8cd312781f4a38ae494b7d9216ccb"
+  },
+  {
+   "path": "apps/api/src/drama/feed/related.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-list.ts",
+   "at_base": null,
+   "at_record": "6f5f3d949c0c19aae7e74ebbbdc52f3158e21242"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-contract.ts",
+   "at_base": null,
+   "at_record": "dcf961ceb7286d1c7b8ae7aec8449ad251fab6fb"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-sql.ts",
+   "at_base": null,
+   "at_record": "35c33d8192d53fba09a5680d35edccadbc7d8882"
+  },
+  {
+   "path": "apps/api/src/drama/feed/search-empty.ts",
+   "at_base": null,
+   "at_record": "86542b8f5a6af92cbacb5a5ea626248fdb329c56"
+  },
+  {
+   "path": "apps/api/src/drama/playback/next.ts",
+   "at_base": null,
+   "at_record": "1ed8090ad4d27f780744a4751f1e44a1a4d9fc18"
+  },
+  {
+   "path": "apps/api/src/drama/playback/index.ts",
+   "at_base": null,
+   "at_record": "a8d7495f83b6b2e276be8ddbb66ddb0b470e4f4a"
+  },
+  {
+   "path": "db/migrations/0106_seasons_gaps.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0106_seasons_gaps.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "VD-release-and-lock-1.log"
+}
