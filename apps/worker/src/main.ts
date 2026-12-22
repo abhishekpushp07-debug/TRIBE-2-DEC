@@ -17,6 +17,7 @@ import { startSearch } from "./feed/search-loop";
 import { indiaDay } from "./feed/tx";
 import { startSocial } from "./social/loop";
 import { clearOrphans } from "./media/orphans";
+import { startSafety } from "./safety";
 import { smsSender } from "./sms/api";
 import { openPurge } from "./watch/edge";
 import { edgeHandlers } from "./watch/edge-purge";
@@ -147,8 +148,10 @@ async function outboxLoop() {
   watchLoops(every, { pool, worker: workerId, log, clock, edge });  // VD-307, VD-502, VD-503
   const stopSocial = startSocial((fn) => outbox.tx("social", fn), log);  // counts, alerts and pushes (plan 07, phase 5)
   const stopSearch = startSearch(desk, log);  // search rows, their numbers and words (VD-413 to VD-419)
+  // Without a store nothing of a person or a removed file is erased and no line leaves for the list outside: both wait.
+  const stopSafety = startSafety(outbox, clock, { log, ...(store && { shelf: store, remove: (prefix: string) => store.remove(prefix) }) });
   await Promise.all([outbox, urgent].map((one) => one.run(stop.signal, Number(cfg.OUTBOX_POLL_MS), log)));
-  await Promise.all([stopSocial(), stopSearch()]);
+  await Promise.all([stopSocial(), stopSearch(), stopSafety()]);
 }
 const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
 async function shutdown() {

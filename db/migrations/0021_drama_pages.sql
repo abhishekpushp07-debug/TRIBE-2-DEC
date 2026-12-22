@@ -146,7 +146,8 @@ begin
   return null;
 end $$;
 create trigger page_channel after update on app.channels for each row
-  when ((old.state = 'active' or new.state = 'active') and (old.name, old.bio, old.state) is distinct from (new.name, new.bio, new.state))
+  when (((old.state = 'active' and not old.held) or (new.state = 'active' and not new.held))
+    and (old.name, old.bio, old.state, old.held) is distinct from (new.name, new.bio, new.state, new.held))
   execute function app.page_channel();
 create trigger page_channel after insert or update of current on app.handles for each row execute function app.page_channel();
 

@@ -35,7 +35,8 @@ alter table app.dramas
   add column planned_episodes integer check (planned_episodes between 1 and 500),
   add column listed           boolean not null default true,
   add column next_drama_id    uuid,
-  add column rating_floor     text check (rating_floor in ('U', 'UA7', 'UA13', 'UA16')), -- set by the platform; the creator cannot go below
+  add column rating_floor     text check (rating_floor in ('U', 'UA7', 'UA13', 'UA16')), -- set by staff; the creator cannot go below
+  add column ai_locked        boolean not null default false,                              -- staff set the AI label; only they take it off
   add constraint dramas_next_check check (next_drama_id <> id),
   add constraint dramas_next_drama_id_fkey foreign key (next_drama_id, owner_id) references app.dramas (id, owner_id) on delete set null (next_drama_id);
 create index dramas_next_idx on app.dramas (next_drama_id, owner_id);
@@ -54,31 +55,14 @@ update app.dramas set descriptors = array_replace(descriptors, 'fear', 'horror')
 alter table app.dramas force row level security, add constraint dramas_descriptors_check
   check (descriptors <@ array['violence', 'nudity', 'sex', 'language', 'horror', 'substance', 'themes']);
 
--- held is what the public sees. It has two causes that never lift each other: the platform's own hold (restricted) and a
--- channel that is not active (suspended). Whoever writes held writes the platform's hold; only a channel writes suspended.
-alter table app.dramas
-  add column restricted boolean not null default false,
-  add column suspended  boolean not null default false,
-  add column release_at timestamptz,
-  no force row level security;
--- What is held already, and what lies in a channel that is not active, keeps its cause.
-alter table app.channels no force row level security;
-update app.dramas d set restricted = d.held, suspended = c.state <> 'active', held = d.held or c.state <> 'active'
-  from app.channels c where c.id = d.channel_id and (d.held or c.state <> 'active');
+-- held is what the public sees, of a channel as of a drama and an episode. Nobody writes it by hand: 0036 works it out from the
+-- reasons that stand, and a channel that is not active is one of them.
+alter table app.channels add column held boolean not null default false, no force row level security;
+drop policy channels_public on app.channels;
+create policy channels_public on app.channels for select to app_user using (state = 'active' and not held);
+alter table app.dramas add column release_at timestamptz, no force row level security;
+update app.dramas d set held = true from app.channels c where c.id = d.channel_id and c.state <> 'active' and not d.held;
 alter table app.channels force row level security; alter table app.dramas force row level security;
-create function app.hold_drama() returns trigger language plpgsql set search_path = '' as $$
-begin
-  if new.suspended = old.suspended then new.restricted := new.held; end if;
-  new.held := new.restricted or new.suspended;
-  return new;
-end $$;
-create trigger hold_drama before update of held, suspended on app.dramas for each row execute function app.hold_drama();
-create function app.suspend_dramas() returns trigger language plpgsql set search_path = '' as $$
-begin
-  update app.dramas set suspended = new.state <> 'active' where channel_id = new.id and suspended = (new.state = 'active');
-  return null;
-end $$;
-create trigger suspend_dramas after update of state on app.channels for each row execute function app.suspend_dramas();
 -- A suspended creator reads everything and changes nothing. (0017 already checks the channel when a drama is written.)
 create policy channels_active      on app.channels as restrictive for update to app_user using (state = 'active') with check (state = 'active');
 create policy handles_active_add   on app.handles  as restrictive for insert to app_user with check (app.edits_channel(channel_id));
@@ -152,32 +136,41 @@ begin
   insert into app.departures as x (id, channel_id, drama_id, reason) values (p_row.id, p_row.channel_id, p_row.drama_id, p_row.reason)
     on conflict (id) do update set reason = excluded.reason where x.reason <> excluded.reason;
 end $$;
+-- Which word counts: what was decided about the thing itself, then what became of its channel, then that it is away and nothing
+-- more. The rows that decide come with 0036, which answers this from them.
+create function app.ruled_word(p_kind text, p_id uuid) returns text language sql stable set search_path = '' as $$ select null::text $$;
+create function app.drama_word(p app.dramas) returns text language sql stable set search_path = '' as $$
+  select case when p.state = 'published' and not p.held then null else coalesce(
+    case when p.state = 'removed' and p.by_law then 'legal' when p.state = 'removed' then 'rules' end, app.ruled_word('drama', p.id),
+    (select x.reason from app.departures x where x.id = p.channel_id), 'unavailable') end $$;
+create function app.episode_word(p app.episodes) returns text language sql stable set search_path = '' as $$
+  select case when p.state = 'published' and not p.held then null else coalesce(
+    case when p.state = 'removed' and p.by_law then 'legal' when p.state = 'removed' then 'rules' end, app.ruled_word('episode', p.id), 'unavailable') end $$;
 create function app.channel_away() returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_word text := app.ruled_word('channel', new.id);
 begin
-  perform app.write_departure((new.id, new.id, null, case new.state when 'active' then null when 'closed' then 'creator' else 'rules' end, null)::app.departures);
+  if (old.state <> 'active' or old.held) and not exists (select from app.departures where id = new.id) then return null; end if;
+  if v_word is null and 'active' not in (old.state, new.state) and old.state <> new.state then return null; end if; -- the first cause stays
+  perform app.write_departure((new.id, new.id, null, case when new.state = 'active' and not new.held then null
+    else coalesce(v_word, case new.state when 'active' then 'unavailable' when 'closed' then 'creator' else 'rules' end) end, null)::app.departures);
   return null;
 end $$;
-create trigger channel_away after update of state on app.channels for each row
-  when ((old.state = 'active') <> (new.state = 'active')) execute function app.channel_away();
+create trigger channel_away after update of state, held on app.channels for each row execute function app.channel_away();
 create function app.drama_away() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if (old.state = 'published' and not old.held) or exists (select from app.departures where id = new.id) then
-    perform app.write_departure((new.id, null, new.id, case when new.state = 'published' and not new.held then null
-      when new.state = 'removed' and new.by_law then 'legal' when new.state = 'removed' then 'rules'
-      when new.suspended then (select case c.state when 'closed' then 'creator' else 'rules' end from app.channels c where c.id = new.channel_id)
-      else 'unavailable' end, null)::app.departures);
+    perform app.write_departure((new.id, null, new.id, app.drama_word(new), null)::app.departures);
   end if;
   return null;
 end $$;
-create trigger drama_away after update of state, held, suspended, by_law on app.dramas for each row execute function app.drama_away();
+create trigger drama_away after update of state, held, by_law on app.dramas for each row execute function app.drama_away();
 create function app.episode_away() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   -- Seen: out while its drama was public, or already out when its drama left.
   if exists (select from app.departures where id = new.id) or (old.state = 'published' and not old.held
       and (exists (select from app.dramas d where d.id = new.drama_id and d.state = 'published' and not d.held)
         or exists (select from app.departures x where x.id = new.drama_id and x.left_at > old.published_at))) then
-    perform app.write_departure((new.id, null, new.drama_id, case when new.state = 'published' and not new.held then null
-      when new.state = 'removed' and new.by_law then 'legal' when new.state = 'removed' then 'rules' else 'unavailable' end, null)::app.departures);
+    perform app.write_departure((new.id, null, new.drama_id, app.episode_word(new), null)::app.departures);
   end if;
   return null;
 end $$;
@@ -197,6 +190,7 @@ create policy handles_away on app.handles for select to app_user using (exists (
 -- The one answer for the triggers below, the API and the release clock. It names nothing to anyone but the owner and the worker.
 create function app.five_missing(p_drama uuid) returns integer[] language sql stable security definer set search_path = '' as $$
   select array(select n from generate_series(1, 5) n where not exists (select from app.episodes e where e.drama_id = p_drama and e.number = n
+    and (session_user <> 'app_user' or e.owner_id::text = (select current_setting('try.actor_id', true))) -- whatever later policies let the migrator read
     and (e.state = 'published' and not e.held
       or e.state in ('published', 'removed') and exists (select from app.departures x where x.id = e.id))) order by n) $$;
 revoke all on function app.five_missing(uuid) from public;
@@ -205,7 +199,8 @@ grant execute on function app.five_missing(uuid) to app_user, app_worker;
 create policy episodes_five on app.episodes for select to owner_migrator
   using (number <= 5 and (session_user <> 'app_user' or owner_id::text = (select current_setting('try.actor_id', true))));
 create policy departures_five on app.departures for select to owner_migrator using (exists (select from app.episodes e where e.id = departures.id));
-revoke all on function app.write_departure(app.departures), app.channel_away(), app.drama_away(), app.episode_away() from public;
+revoke all on function app.write_departure(app.departures), app.channel_away(), app.drama_away(), app.episode_away(), app.ruled_word(text, uuid),
+  app.drama_word(app.dramas), app.episode_word(app.episodes) from public;
 
 create or replace function app.guard_episode() returns trigger language plpgsql set search_path = '' as $$
 declare v_drama text;
@@ -240,13 +235,14 @@ end $$;
 create trigger guard_release before update of state on app.dramas for each row
   when (new.state = 'published' and old.state <> 'published') execute function app.guard_release();
 
--- What a creator said in public is final: a rating only rises, a yes to AI stays, an episode that was free stays free. The
--- detail of each refusal is the issue the API sends.
+-- What a creator said in public is final: a rating only rises, a yes to AI stays, an episode that was free stays free. So is what
+-- staff said before that. Staff act through functions of their own (0037), and only as those are they not the creator. The detail
+-- of each refusal is the issue the API sends.
 create function app.rating_rank(p_rating text) returns integer language sql immutable parallel safe set search_path = '' as $$
   select coalesce(array_position(array['U', 'UA7', 'UA13', 'UA16'], p_rating), 0) $$;
 create function app.guard_details() returns trigger language plpgsql set search_path = '' as $$
 declare
-  v_creator boolean := session_user = 'app_user';
+  v_creator boolean := current_user = 'app_user';
   v_released boolean := old.published_at is not null;
   v_free integer;
 begin
@@ -259,7 +255,7 @@ begin
       (select max(app.rating_rank(e.rating)) from app.episodes e where e.drama_id = new.id and e.state = 'published') then
     raise exception 'an episode that is out is rated higher' using errcode = 'TR006', detail = jsonb_build_object('path', 'rating', 'code', 'final');
   end if;
-  if v_creator and v_released and old.ai_made and new.ai_made is distinct from true then
+  if v_creator and (v_released or old.ai_locked) and old.ai_made and new.ai_made is distinct from true then
     raise exception 'a yes to AI stays' using errcode = 'TR006', detail = jsonb_build_object('path', 'ai_made', 'code', 'final');
   end if;
   if new.free_episodes < old.free_episodes then

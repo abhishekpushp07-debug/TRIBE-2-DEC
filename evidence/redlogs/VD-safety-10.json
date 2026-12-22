@@ -1,0 +1,74 @@
+{
+ "pocket": "VD-safety-10",
+ "recorded_at": "2026-12-22T13:32:51.293Z",
+ "head": "d76bf4259b335d5d3dcf2a853d7a6633486f3303",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/worker/test/safety-erasure.test.mjs",
+  " M db/test/safety-worker.ts",
+  "?? apps/api/test/safety-grievance.test.mjs",
+  "?? apps/worker/test/safety-outside.test.mjs",
+  "?? db/test/safety-velocity.test.mjs",
+  "?? db/test/shelf.ts"
+ ],
+ "command": "node --test --test-force-exit --test-timeout=60000 --test-reporter=spec db/test/safety-velocity.test.mjs apps/worker/test/safety-outside.test.mjs apps/api/test/safety-grievance.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0039_account_rights.sql",
+   "at_base": null,
+   "at_record": "a935e8b7f78693920ccef843fc4018b664711afd"
+  },
+  {
+   "path": "db/migrations/0039_account_rights.down.sql",
+   "at_base": null,
+   "at_record": "0d0bfc58632f14d1db22a8cdf7d0be839d9714e4"
+  },
+  {
+   "path": "db/migrations/0035_safety_cases.sql",
+   "at_base": null,
+   "at_record": "9590e4792be3e496bdab4444ca346a4fb8f73f1c"
+  },
+  {
+   "path": "db/migrations/0036_restrictions.sql",
+   "at_base": null,
+   "at_record": "b706072ea2b6a72f0ffd06e5d2f5ed9cc53f1a15"
+  },
+  {
+   "path": "apps/worker/src/safety/outside.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/safety/index.ts",
+   "at_base": null,
+   "at_record": "bfda4b81a19779294dd80464643f417032298df9"
+  },
+  {
+   "path": "apps/worker/src/safety/sweeps.ts",
+   "at_base": null,
+   "at_record": "bb8cc2287f2c1a44b0ee891d6c8f927e866b65f4"
+  },
+  {
+   "path": "apps/api/src/drama/safety/grievance.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/safety/index.ts",
+   "at_base": null,
+   "at_record": "810e2d3861962cc6145590782eb5a42ee22b4a09"
+  },
+  {
+   "path": "apps/api/src/drama/safety/desk.ts",
+   "at_base": null,
+   "at_record": "4f9e1ccd8351bbb404debe38b5098cd9f306bcf5"
+  },
+  {
+   "path": "apps/api/src/drama/safety/staff.ts",
+   "at_base": null,
+   "at_record": "af315f7fc332849247d85bb925f80fd8033b09da"
+  }
+ ],
+ "log": "VD-safety-10.log"
+}

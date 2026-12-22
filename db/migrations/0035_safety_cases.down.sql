@@ -1,0 +1,16 @@
+drop function app.case_file(uuid), app.case_open(text, uuid, text), app.case_outside(uuid, integer, text), app.case_claim(uuid, integer), app.staff_case(uuid, integer);
+drop function app.report_state(text), app.file_report(jsonb, bytea, jsonb), app.join_case(text, uuid, app.clocks), app.reportable(text, uuid);
+drop function app.words_of(text, uuid), app.owner_of(text, uuid), app.velocity(text, jsonb), app.clock(text);
+drop table app.case_alerts, app.reports, app.cases, app.velocity_counts, app.velocity_rules, app.clocks;
+drop function app.guard_case();
+drop policy session_epochs_program on app.session_epochs;
+drop policy epochs_staff on app.session_epochs;
+drop policy accounts_program on app.accounts;
+drop policy channels_program on app.channels;
+drop policy dramas_program on app.dramas;
+drop policy episodes_program on app.episodes;
+drop function app.first_admins(uuid, text, bytea, uuid, text, bytea), app.role_list(), app.role_change(uuid, boolean), app.role_ask(uuid, text, integer), app.staff_end_sessions(uuid);
+drop function app.staff_enrol(bytea, text, bytea), app.staff_invite(uuid, text, bytea), app.staff_out(), app.staff_whois(bytea), app.staff_try(uuid, boolean, bigint, bytea), app.staff_door(text);
+drop function app.staff_refused(uuid, text), app.log_act(text, uuid, uuid, text), app.staff_log_parts(), app.has_role(text[]), app.staff_session();
+drop table app.staff_log, app.staff_roles, app.staff_sessions, app.staff_members;
+drop function app.by_program();

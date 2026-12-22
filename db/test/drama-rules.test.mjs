@@ -50,8 +50,14 @@ const edit = (id, set) =>
 /** @param {string} id */
 const seen = async (id) =>
   (await s.as(null, "select id from app.dramas where id = $1", [id])).length === 1;
-/** @param {string} id @param {boolean} held */
-const hold = (id, held) => s.asWorker("update app.dramas set held = $2 where id = $1", [id, held]);
+/** What the platform holds is one row per reason, and one row that ends it (0036). @param {string} id @param {boolean} held */
+const hold = (id, held) =>
+  s.asWorker(
+    held
+      ? "select app.restrict('drama', $1, 'hold', 'match', 'copyright', null)"
+      : "select app.lift(id, 'TEST') from app.restrictions where target_id = $1",
+    [id],
+  );
 /** @param {string} state */
 const setChannel = (state) =>
   s.asWorker("update app.channels set state = $2 where id = $1", [channel, state]);
@@ -96,10 +102,9 @@ test("a suspended channel hides its dramas, and lifting it never lifts another h
   assert.equal(await seen(alone), true);
 });
 
-test("no login but the platform's can hold, suspend or restrict", async () => {
+test("no login but the platform's can hold or suspend", async () => {
   const id = await newDrama();
-  for (const set of ["held = false", "suspended = false", "restricted = false"])
-    await assert.rejects(edit(id, set), { code: "42501" }, set);
+  await assert.rejects(edit(id, "held = false"), { code: "42501" });
   await assert.rejects(
     s.as(creator, "update app.channels set state = 'active' where id = $1", [channel]),
     { code: "42501" },

@@ -41,14 +41,18 @@ interface Watch extends Keeper {
 }
 export function watchLoops(every: Every, { clock, edge, ...keeper }: Watch): void {
   let kept = -Infinity;
+  // Making the partitions of a day and counting in them at the same moment would wait for each other: the days go first.
+  let started = (): void => undefined;
+  const daysFirst = new Promise<void>((done) => (started = done));
   every("watch_days", MINUTE, async () => {
     const now = clock.now().getTime();
     if (now - kept < HOUR) return false;
-    await keepDays(keeper);
+    await keepDays(keeper).finally(started);
     kept = now;
     return false;
   });
   every("watch_roll", ROLL_MS, async () => {
+    await daysFirst;
     try {
       return await roll(keeper.pool, keeper.worker);
     } catch (error) {

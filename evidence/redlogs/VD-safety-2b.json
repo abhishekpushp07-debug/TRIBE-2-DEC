@@ -1,0 +1,42 @@
+{
+ "pocket": "VD-safety-2b",
+ "recorded_at": "2026-12-22T12:02:07.797Z",
+ "head": "cf0ea3e19f3b983d61faeb26335ec4920bd9cc64",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/src/drama/safety/index.ts",
+  " M apps/api/src/drama/safety/kit.ts",
+  " M apps/api/src/drama/safety/reports.ts",
+  " M apps/worker/src/main.ts",
+  " M db/lint.mjs",
+  " M db/migrations/0035_safety_cases.down.sql",
+  " M db/migrations/0035_safety_cases.sql",
+  " M db/test/safety-kit.ts",
+  " M packages/contracts/openapi.json",
+  " M packages/contracts/src/client.gen.ts",
+  " M packages/validators/src/safety.ts",
+  "?? .venv-lint",
+  "?? apps/api/src/drama/safety/cases.ts",
+  "?? apps/api/src/drama/safety/staff.ts",
+  "?? apps/api/test/safety-cases.test.mjs",
+  "?? apps/worker/src/safety/",
+  "?? apps/worker/test/dropped-connection.test.mjs",
+  "?? apps/worker/test/safety-alerts.test.mjs",
+  "?? db/migrations/0036_restrictions.down.sql",
+  "?? db/migrations/0036_restrictions.sql",
+  "?? db/test/safety-cases.test.mjs",
+  "?? evidence/redlogs/VD-safety-1.log",
+  "?? evidence/redlogs/VD-safety-2.json",
+  "?? evidence/redlogs/VD-safety-2.log"
+ ],
+ "command": "node --test --test-timeout=60000 --test-reporter=spec apps/worker/test/dropped-connection.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "14603a1db05f32cc55a5d1530f9cea4b82f595c9",
+   "at_record": "2bf3feec81d29a467720659f00ec3da8700839f5"
+  }
+ ],
+ "log": "VD-safety-2b.log"
+}

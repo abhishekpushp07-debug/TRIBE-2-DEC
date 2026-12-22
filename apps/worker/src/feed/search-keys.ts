@@ -64,7 +64,7 @@ const MISSING = {
   dramas: `with page as (select id, state = 'published' and not held and listed and rating is not null as open from app.dramas where id > $1 order by id limit ${PAGE})
     select (select array_agg(id order by id) from page) as page, array(select p.id from page p
       where p.open and not exists (select from app.search_dramas s where s.drama_id = p.id)) as missing`,
-  channels: `with page as (select id, state = 'active' as open from app.channels where id > $1 order by id limit ${PAGE})
+  channels: `with page as (select id, state = 'active' and not held as open from app.channels where id > $1 order by id limit ${PAGE})
     select (select array_agg(id order by id) from page) as page, array(select p.id from page p
       where p.open and not exists (select from app.search_channels s where s.channel_id = p.id)) as missing`,
 };

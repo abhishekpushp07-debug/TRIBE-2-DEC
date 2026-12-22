@@ -9,7 +9,10 @@ export const ERROR_CODES = {
   BAD_JSON: { status: 400, title: "The request body is not valid JSON" },
   UNSUPPORTED_MEDIA_TYPE: { status: 415, title: "The request body must be application/json" },
   IDEMPOTENCY_KEY_REQUIRED: { status: 400, title: "This command needs an Idempotency-Key header" },
-  IDEMPOTENCY_CONFLICT: { status: 409, title: "This Idempotency-Key was used with a different request" },
+  IDEMPOTENCY_CONFLICT: {
+    status: 409,
+    title: "This Idempotency-Key was used with a different request",
+  },
   SIGNATURE_INVALID: { status: 401, title: "The provider signature is not valid" },
   INTAKE_UNAVAILABLE: { status: 503, title: "The event could not be stored; retry later" },
   NOT_AUTHENTICATED: { status: 401, title: "Sign in again" },
@@ -36,7 +39,10 @@ export const ERROR_CODES = {
   CHANNEL_REQUIRED: { status: 409, title: "Make your channel first" },
   HANDLE_TAKEN: { status: 409, title: "This handle is taken" },
   DETAILS_MISSING: { status: 409, title: "Fill in the missing details first" },
-  EPISODE_NUMBER_TAKEN: { status: 409, title: "This drama already has an episode with that number" },
+  EPISODE_NUMBER_TAKEN: {
+    status: 409,
+    title: "This drama already has an episode with that number",
+  },
   EPISODE_NUMBER_FROZEN: { status: 409, title: "A released episode keeps its number" },
   FREE_EPISODES_FIRST: { status: 409, title: "Episodes 1 to 5 come first" },
   VIDEO_NOT_READY: { status: 409, title: "The video is not ready" },
@@ -47,6 +53,9 @@ export const ERROR_CODES = {
   DECLARATION_FINAL: { status: 403, title: "After release this cannot be taken back" },
   EPISODES_STAY_FREE: { status: 409, title: "An episode that was free once stays free" },
   EPISODE_LOCKED: { status: 403, title: "This episode is locked" },
+  RULES_NOT_ACCEPTED: { status: 409, title: "Accept the current rules first" },
+  REQUEST_OPEN: { status: 409, title: "A request is already open" },
+  CHANNEL_PAUSED: { status: 403, title: "Uploads and releases are paused for this channel" },
   UPLOAD_LIMIT: { status: 429, title: "Too many uploads at once" },
   UPLOAD_INCOMPLETE: { status: 409, title: "Some parts of the file have not arrived" },
   UPLOAD_CLOSED: { status: 409, title: "This upload has ended; start again" },
@@ -62,7 +71,8 @@ export const ERROR_CODES = {
   TICKET_INVALID: { status: 401, title: "Get a new viewer ticket" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
-export const problemType = (code: ErrorCode) => `https://tribe.invalid/problems/${code.toLowerCase().replace(/_/g, "-")}`;
+export const problemType = (code: ErrorCode) =>
+  `https://tribe.invalid/problems/${code.toLowerCase().replace(/_/g, "-")}`;
 export * from "./config";
 export * from "./clock";
 export * from "./drama";

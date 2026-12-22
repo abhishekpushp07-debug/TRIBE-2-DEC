@@ -98,7 +98,7 @@ test("VD-401.02 only what a guest can start now is in a list", async () => {
   );
   await s.seed("alter table app.dramas drop constraint dramas_details_check"); // so that an unrated one can stand there
   const faults = [
-    "update app.dramas set held = true, restricted = true where id = $1",
+    "update app.dramas set held = true where id = $1",
     "update app.dramas set state = 'hidden' where id = $1",
     "update app.dramas set state = 'draft' where id = $1",
     "update app.dramas set state = 'removed' where id = $1",

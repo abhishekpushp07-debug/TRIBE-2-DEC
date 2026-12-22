@@ -19,37 +19,44 @@ const EIGHT = {
   "specs/P004/defects/retry.json": "P004.mut-retry",
 };
 
-test("VD-103.04 a touched file of a named and of an unnamed list: the daily check lists both, a release stops on the named one", (t) => {
+// One file that a named and an unnamed list bind, and one that only an unnamed list binds. A migration is never changed, so
+// nothing is said about it before the touch.
+const SHARED = "db/migrations/0010_account_scope.sql";
+const OWN = "scripts/progress.py";
+/** @param {string} list @param {string} file */
+const line = (list, file) =>
+  `evidence/${list}/mutations.json: ${file} changed since the mutation run`;
+const NAMED = line("P003.mut-row-guard", SHARED);
+const UNNAMED = [line("P003.mut-commit", SHARED), line("P001-A.PROG.mut-atomic", OWN)];
+
+test("VD-103.04 a touched file of a named and of an unnamed list: the check exits 0 and prints both, a release exits 1 for the named one only", (t) => {
   assert.deepEqual(listIn(read("gate.config.json"), "mutation"), Object.keys(EIGHT));
   const dir = mkdtempSync(join(tmpdir(), "release-"));
   t.after(() => {
     rmSync(dir, { recursive: true, force: true });
   });
   execFileSync("git", ["clone", "-q", "--shared", ROOT, dir]);
-  appendFileSync(join(dir, "db/provision/roles.sql"), "-- touched\n");
-  appendFileSync(join(dir, "scripts/progress.py"), "# touched\n");
   /** @param {string[]} flags */
   const gate = (...flags) => {
     const args = ["scripts/gate.mjs", "check", ...flags];
     const r = spawnSync(process.execPath, args, { cwd: dir, encoding: "utf8" });
     const [problems, stale] = ["problems", "stale_evidence"].map((key) => listIn(r.stdout, key));
     assert.ok(problems && stale);
-    return { status: r.status, problems, stale };
+    /** Which of the three lines these are. @param {string[]} lines */
+    const ours = (lines) => [NAMED, ...UNNAMED].filter((one) => lines.includes(one));
+    return { status: r.status, problems, stops: ours(problems), told: ours(stale) };
   };
-  const named = "db/provision/roles.sql changed since the mutation run";
-  const unnamed = "scripts/progress.py changed since the mutation run";
-  /** @param {string[]} lines @param {string} end */
-  const tells = (lines, end) => lines.some((line) => line.endsWith(end));
+  assert.deepEqual(gate().told, [], "nothing is said before the touch");
+  for (const file of [SHARED, OWN]) appendFileSync(join(dir, file), "\n");
 
   const daily = gate();
   assert.deepEqual([daily.status, daily.problems], [0, []]);
-  assert.ok(tells(daily.stale, named) && tells(daily.stale, unnamed));
+  assert.deepEqual(daily.told, [NAMED, ...UNNAMED]);
 
   const release = gate("--release");
   assert.equal(release.status, 1);
-  assert.ok(tells(release.problems, named) && !tells(release.problems, unnamed));
-  assert.ok(tells(release.stale, unnamed));
-  const ours = Object.entries(EIGHT).flat();
-  const others = release.problems.filter((line) => !ours.some((name) => line.includes(name)));
+  assert.deepEqual([release.stops, release.told], [[NAMED], UNNAMED]);
+  const eight = Object.entries(EIGHT).flat();
+  const others = release.problems.filter((text) => !eight.some((name) => text.includes(name)));
   assert.deepEqual(others, []);
 });

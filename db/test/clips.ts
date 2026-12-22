@@ -1,0 +1,152 @@
+// Small moving pictures drawn by code, and the ten ways a thief changes a copy. Same seed, same clip.
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdir, mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const [W, H, FPS] = [90, 160, 4];
+/** A repeatable stream of numbers from 0 to 1. */
+export function dice(seed: number): () => number {
+  let a = seed * 0x9e37_79b1;
+  return () => {
+    a = Math.trunc(a + 0x6d2b_79f5);
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
+interface Spot {
+  x: number;
+  y: number;
+  r: number;
+  light: number;
+  dx: number;
+  dy: number;
+}
+interface Scene {
+  frames: number;
+  low: number;
+  slope: number;
+  spots: Spot[];
+}
+function scene(roll: () => number): Scene {
+  const spots = Array.from({ length: 9 }, () => ({
+    x: roll() * W,
+    y: roll() * H,
+    r: 8 + roll() * 34,
+    light: roll() * 240 - 120,
+    dx: roll() * 0.6 - 0.3,
+    dy: roll() * 0.6 - 0.3,
+  }));
+  return {
+    frames: Math.round((2 + roll() * 4) * FPS),
+    low: 50 + roll() * 110,
+    slope: roll() - 0.5,
+    spots,
+  };
+}
+function draw({ low, slope, spots }: Scene, t: number): Buffer {
+  const at = spots.map((s) => ({ ...s, x: s.x + s.dx * t, y: s.y + s.dy * t }));
+  const light = (x: number, y: number): number => {
+    let sum = low + slope * y;
+    for (const s of at) {
+      const far = Math.hypot(x - s.x, y - s.y) / s.r;
+      if (far < 1) sum += s.light * (1 - far * far);
+    }
+    return sum;
+  };
+  return Buffer.from(
+    Array.from({ length: W * H }, (_, i) =>
+      Math.max(0, Math.min(255, light(i % W, Math.floor(i / W)))),
+    ),
+  );
+}
+/** `seconds` of scenes that change every two to six seconds. */
+export function* film(seed: number, seconds: number): Generator<Buffer> {
+  const roll = dice(seed);
+  let left = seconds * FPS;
+  while (left > 0) {
+    const s = scene(roll);
+    for (let t = 0; t < s.frames && left > 0; t++, left--) yield draw(s, t);
+  }
+}
+
+async function ffmpeg(args: string[], frames: Iterable<Buffer> = []): Promise<void> {
+  const child = spawn("ffmpeg", ["-v", "error", "-y", ...args], {
+    stdio: ["pipe", "inherit", "inherit"],
+  });
+  const done = once(child, "close");
+  for (const f of frames) if (!child.stdin.write(f)) await once(child.stdin, "drain");
+  child.stdin.end();
+  const [code] = await done;
+  if (code !== 0) throw new Error(`ffmpeg ended with ${String(code)}`);
+}
+const RAW = [
+  "-f",
+  "rawvideo",
+  "-pix_fmt",
+  "gray",
+  "-s",
+  `${String(W)}x${String(H)}`,
+  "-r",
+  String(FPS),
+  "-i",
+  "-",
+];
+const X264 = ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-threads", "1"];
+
+/** Ten kinds of change, as a filter and a quality. */
+export const CHANGES: Record<string, { filter: string; crf: number }> = {
+  "re-encoded": { filter: "null", crf: 38 },
+  smaller: { filter: "scale=54:96", crf: 30 },
+  cropped: { filter: "crop=iw*0.9:ih*0.9,scale=90:160", crf: 28 },
+  border: { filter: "scale=80:142,pad=90:160:5:9", crf: 28 },
+  logo: { filter: "drawbox=x=4:y=4:w=30:h=14:color=white:t=fill", crf: 28 },
+  text: { filter: "drawbox=x=0:y=130:w=90:h=18:color=black:t=fill", crf: 28 },
+  "1.1 speed": { filter: "setpts=PTS/1.1", crf: 28 },
+  mirrored: { filter: "hflip", crf: 28 },
+  "new intro": { filter: "tpad=start_duration=6:color=gray", crf: 28 },
+  "30 s part": { filter: "trim=start=7:duration=30,setpts=PTS-STARTPTS", crf: 28 },
+};
+/** Encodes the frames once per change; returns the files. */
+export async function copies(
+  dir: string,
+  frames: Iterable<Buffer>,
+  names: string[],
+): Promise<string[]> {
+  const files = names.map((name) => join(dir, `${name.replaceAll(/\W/g, "")}.mp4`));
+  const marks = names.map((_, i) => `[s${String(i)}]`);
+  const chains = names.map(
+    (name, i) => `[s${String(i)}]${CHANGES[name]?.filter ?? "null"}[o${String(i)}]`,
+  );
+  const graph = [`[0:v]split=${String(names.length)}${marks.join("")}`, ...chains].join(";");
+  const outputs = names.flatMap((name, i) => [
+    "-map",
+    `[o${String(i)}]`,
+    ...X264,
+    "-crf",
+    String(CHANGES[name]?.crf ?? 23),
+    String(files[i]),
+  ]);
+  await ffmpeg([...RAW, "-filter_complex", graph, ...outputs], frames);
+  return files;
+}
+/** What the media worker leaves behind: one folder per file with the pictures a print is made from. */
+export async function pictures(files: string[], filter: string): Promise<string[]> {
+  const dirs = files.map((f) => f.replace(/\.mp4$/, ""));
+  await Promise.all(dirs.map((d) => mkdir(d, { recursive: true })));
+  const outputs = dirs.flatMap((d, i) => [
+    "-map",
+    `${String(i)}:v`,
+    "-vf",
+    filter,
+    "-f",
+    "rawvideo",
+    join(d, "print.gray"),
+  ]);
+  await ffmpeg([...files.flatMap((f) => ["-i", f]), ...outputs]);
+  return dirs;
+}
+/** A new empty folder; the caller removes it. */
+export const folder = (): Promise<string> => mkdtemp(join(tmpdir(), "clips-"));

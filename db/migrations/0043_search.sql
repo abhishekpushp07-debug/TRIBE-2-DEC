@@ -267,11 +267,11 @@ declare
   v_written integer;
 begin
   perform pg_advisory_xact_lock(channel) from (select hashtextextended(id::text, 43) as channel from unnest(p_channels) id order by 1) c;
-  delete from app.search_channels s where s.channel_id = any (p_channels) and not exists (select from app.channels c where c.id = s.channel_id and c.state = 'active');
+  delete from app.search_channels s where s.channel_id = any (p_channels) and not exists (select from app.channels c where c.id = s.channel_id and c.state = 'active' and not c.held);
   insert into app.search_channels as s (channel_id, rule, words)
     select c.id, v_rule, array_to_tsvector(app.search_lexemes(v_rule, array[c.name], '{}')
       || array(select case when h.current then '@' else '~@' end || h.handle from app.handles h where h.channel_id = c.id))
-    from app.channels c where c.id = any (p_channels) and c.state = 'active' order by c.id
+    from app.channels c where c.id = any (p_channels) and c.state = 'active' and not c.held order by c.id
     on conflict (channel_id) do update set (rule, words) = (excluded.rule, excluded.words);
   get diagnostics v_written = row_count;
   return v_written;
@@ -295,7 +295,7 @@ begin
 end $$;
 create trigger search_channel after insert on app.channels for each row execute function app.search_channel();
 create trigger search_channel_change after update on app.channels for each row
-  when ((old.name, old.state) is distinct from (new.name, new.state)) execute function app.search_channel();
+  when ((old.name, old.state, old.held) is distinct from (new.name, new.state, new.held)) execute function app.search_channel();
 create trigger search_channel after insert or update of current on app.handles for each row execute function app.search_channel();
 -- A release of a hundred episodes writes its drama once.
 create function app.search_episodes() returns trigger language plpgsql security definer set search_path = '' as $$

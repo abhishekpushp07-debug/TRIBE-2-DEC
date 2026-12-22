@@ -56,25 +56,17 @@ test("holds and suspensions from before are carried over, back and over again", 
     await drama(open, "'published', false, now()"),
     await drama(shut, "'published', false, now()"),
   ];
-  const causes = "held, restricted, suspended";
   add((number) => number === "0020" || number === "0021");
   migrate(database.name, ["up"]);
-  assert.equal(await look(held, causes), "t t f");
-  assert.equal(await look(plain, causes), "f f f");
-  assert.equal(await look(away, causes), "t f t");
-  for (const state of ["suspended", "active"])
-    await admin.query("update app.channels set state = $2 where id = $1", [open, state]);
-  assert.equal(await look(held, causes), "t t f", "the platform's hold outlives the suspension");
+  const all = () => Promise.all([held, plain, away].map((id) => look(id, "held")));
+  assert.deepEqual(await all(), ["t", "f", "t"], "a suspended channel is a reason to hold");
 
   const planned = await drama(open, "'draft', false, null");
   const schedule = "update app.dramas set state = 'scheduled', release_at = now() where id = $1";
   await admin.query(schedule, [planned]);
   migrate(database.name, ["down", "2"]);
   assert.equal(await look(planned, "state"), "draft", "0017 knows no scheduled drama");
-  assert.equal(await look(held, "held"), "t");
-  assert.equal(await look(away, "held"), "f", "a suspension is no hold of the platform");
+  assert.deepEqual(await all(), ["t", "f", "t"], "the way back opens nothing");
   migrate(database.name, ["up"]);
-  assert.equal(await look(away, causes), "t f t");
-  await admin.query("update app.channels set state = 'active' where id = $1", [shut]);
-  assert.equal(await look(away, causes), "f f f");
+  assert.deepEqual(await all(), ["t", "f", "t"]);
 });

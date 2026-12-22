@@ -36,7 +36,7 @@ drop trigger channel_away on app.channels;
 drop function app.episode_away();
 drop function app.drama_away();
 drop function app.channel_away();
-drop function app.write_departure(app.departures);
+drop function app.write_departure(app.departures), app.episode_word(app.episodes), app.drama_word(app.dramas), app.ruled_word(text, uuid);
 drop policy episodes_pages on app.episodes;
 drop policy dramas_pages on app.dramas;
 drop policy channels_pages on app.channels;
@@ -68,20 +68,19 @@ drop policy dramas_active on app.dramas;
 drop policy handles_active_edit on app.handles;
 drop policy handles_active_add on app.handles;
 drop policy channels_active on app.channels;
-drop trigger suspend_dramas on app.channels;
-drop function app.suspend_dramas();
-drop trigger hold_drama on app.dramas;
-drop function app.hold_drama();
+-- What is held stays held: the way back opens nothing.
+drop policy channels_public on app.channels;
+create policy channels_public on app.channels for select to app_user using (state = 'active');
+alter table app.channels drop column held;
 alter table app.dramas no force row level security;
-update app.dramas set held = restricted where held <> restricted; -- a suspension is not the platform's hold
-alter table app.dramas drop column restricted, drop column suspended, drop column release_at, drop constraint dramas_descriptors_check;
+alter table app.dramas drop column release_at, drop constraint dramas_descriptors_check;
 update app.dramas set descriptors = array_remove(array_remove(array_replace(descriptors, 'horror', 'fear'), 'nudity'), 'sex')
   where descriptors && array['horror', 'nudity', 'sex'];
 alter table app.dramas force row level security,
   add constraint dramas_descriptors_check check (descriptors <@ array['violence', 'language', 'fear', 'substance', 'themes']);
 alter table app.episodes drop column synopsis, drop column rating, drop column descriptors;
 alter table app.dramas drop constraint dramas_next_drama_id_fkey, drop constraint dramas_next_check, drop constraint dramas_id_owner_id_key,
-  drop column planned_episodes, drop column listed, drop column next_drama_id, drop column rating_floor;
+  drop column planned_episodes, drop column listed, drop column next_drama_id, drop column rating_floor, drop column ai_locked;
 alter table app.handles drop constraint handles_look_excl, drop column look, drop constraint handles_reserved;
 drop function app.handle_reserved(text);
 drop function app.handle_shape(text);

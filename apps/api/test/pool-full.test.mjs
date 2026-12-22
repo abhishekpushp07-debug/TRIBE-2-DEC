@@ -36,6 +36,7 @@ async function fullPool(t) {
   const made = await fetch(api.url + "/api/_probe/actors", { method: "POST" });
   /** @type {{ actorId: string }} */
   const { actorId } = JSON.parse(await made.text());
+  await (await fetch(api.url + "/api/health")).text(); // the test's own connection is open before the clock runs
   await lock.query("begin");
   await lock.query("lock table _spine_probe.notes in access exclusive mode");
   const holders = Array.from({ length: 10 }, () => command(api.url, actorId));
@@ -52,9 +53,10 @@ async function fullPool(t) {
   return { url: api.url, actorId, held, release };
 }
 
-test("VD-101.06 with all ten connections held for 20 seconds, health answers 200 at once", async (t) => {
+test("VD-101.06 with all ten connections held for 20 seconds, health stays 200 in under 50 ms", async (t) => {
   const { url, held, release } = await fullPool(t);
   const took = [];
+  const since = performance.now();
   for (let i = 0; i < 100; i++) {
     const started = performance.now();
     const health = await fetch(url + "/api/health");
@@ -63,16 +65,13 @@ test("VD-101.06 with all ten connections held for 20 seconds, health answers 200
     assert.equal(health.status, 200);
     await wait(200);
   }
+  assert.ok(performance.now() - since >= 20_000);
   assert.equal(await held(), 10, "the pool was held to the end");
   assert.deepEqual(await release(), new Set([201]));
-  const slowest = Math.round(Math.max(...took));
+  const slowest = Math.ceil(Math.max(...took));
   const load = loadavg()[0]?.toFixed(1);
   console.log(JSON.stringify({ evidence: "health on a held pool", asked: 100, slowest, load }));
-  // The first call opens the test's own connection to the API; all the others are the answer alone.
-  assert.ok(
-    took.slice(1).every((ms) => ms < 50),
-    `${String(slowest)} ms`,
-  );
+  assert.ok(slowest < 50, `${String(slowest)} ms`);
 });
 
 test("VD-101.07 fifty callers on a held pool of ten: 503 within 1.2 seconds, and they come back apart", async (t) => {
