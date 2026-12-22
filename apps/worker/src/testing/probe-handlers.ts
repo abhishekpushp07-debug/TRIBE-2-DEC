@@ -15,7 +15,11 @@ export function probeHandlers(providerUrl: string): Record<string, Handler> {
     deliver.remote = async (job, signal) => (await fetch(`${providerUrl}/charge`, { method: "POST", signal, headers: { "content-type": "application/json" }, body: JSON.stringify({ op_key: job.op_key }) })).json();
     deliver.reconcile = async (job, signal) => { const r = await fetch(`${providerUrl}/status/${encodeURIComponent(job.op_key)}`, { signal }); return r.status === 200 ? r.json() : null; };
   }
+  /** Holds its connection for three seconds, as a big write or a wait for a lock does. */
+  const slow: Handler = { apply: async (c) => { await c.query("select pg_sleep(3)"); } };
   return {
+    "probe.slow.a": slow, "probe.slow.b": slow, "probe.slow.c": slow,
+    "edge.purge": { apply: () => Promise.resolve() },  // where a worker has the real consumer, that one runs
     "probe.deliver": deliver,
     "probe.fail": { apply: async () => { throw new Error("probe consumer failure (planned)"); } },
   };
