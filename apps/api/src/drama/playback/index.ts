@@ -38,7 +38,7 @@ const PASS_LIST = list(
 const PASSES = object({
   file: text,
   passes: PASS_LIST,
-  episodes: list(object({ id: text, number: whole, pass: whole, path: text })),
+  episodes: list(object({ id: text, number: whole, pass: whole, path: text, file: text })),
   renew_after: orNull(time),
   next: orNull(whole),
   renew: orNull(text),

@@ -5,7 +5,7 @@ import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
 import { isId } from "../shared";
-import { freePlay } from "./play";
+import { freePlay, type Pack, packOf } from "./play";
 import { missing, publicJson } from "./shared-answer";
 
 const CARDS = 5;
@@ -15,7 +15,7 @@ const NUMBER = /^(?:0|[1-9]\d{0,3})$/u;
 
 /** What lies inside the package of a free episode. */
 interface Inside {
-  package: string | null;
+  pack: Pack | null;
   poster: string | null;
 }
 interface Card {
@@ -36,7 +36,7 @@ interface Found {
 const NEXT = `
   select d.rating, d.completed, (select coalesce(json_agg(card), '[]') from (
       select e.id, e.number, e.season, e.title, m.duration_ms,
-        case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest ->> 'card') end as inside
+        case when e.number <= d.free_episodes then json_build_object('pack', ${packOf("m")}, 'poster', m.manifest ->> 'card') end as inside
       from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
       where e.drama_id = d.id and e.number > $2 and e.state = 'published' and not e.held
       order by e.number limit ${CARDS}) card) as episodes
@@ -50,7 +50,7 @@ async function nextCards(drama: string, after: number): Promise<object | null> {
   const { rating, completed } = found;
   const episodes = found.episodes.map(({ inside, ...card }) => {
     if (!inside) return { ...card, free: false, poster: null };
-    const play = inside.package === null ? null : freePlay(drama, inside.package, rating);
+    const play = inside.pack && freePlay(drama, inside.pack, rating);
     return { ...card, free: true, poster: inside.poster, play };
   });
   return { episodes, completed, age_step: rating === "UA16" };
