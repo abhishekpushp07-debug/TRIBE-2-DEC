@@ -14,7 +14,16 @@ async function load() {
 const bucket = "tribe-local-test";
 const key = "abcd".repeat(8);
 const base = "https://" + bucket + ".blr1.digitaloceanspaces.com/";
-const grant = base + key + "?fixture=only";
+const grant =
+  base +
+  key +
+  "?" +
+  new URLSearchParams({
+    "X-Amz-Expires": "120",
+    "X-Amz-SignedHeaders": "host",
+    "X-Amz-Signature": "fixture",
+    "x-id": "GetObject",
+  }).toString();
 
 // TEST-DOUBLE(provider=spaces, paid=yes) Offline fixture for the paid object store.
 function signed() {
@@ -206,4 +215,36 @@ test("P002-A.STORE reports a failed log on the next alert without losing reads",
   }
   const event = { message: "storage_private_read_rate", fields: { count: 400, windowMs: 1000 } };
   assert.deepEqual(entries, [event, { ...event, fields: { ...event.fields, missed: 1 } }, event]);
+});
+
+test("P002-A.STORE reads check the returned expiry and host binding before counting", async () => {
+  const { privateReads } = await load();
+  const clock = new TestClock("2026-01-01T00:00:00.999Z");
+  const bad = [base + key + "?fixture=only", grant + "&partNumber=1", grant + "&uploadId=other"];
+  for (const [name, value] of Object.entries({
+    "X-Amz-Expires": "121",
+    "X-Amz-SignedHeaders": "host;range",
+    "X-Amz-Signature": "",
+  })) {
+    const url = new URL(grant);
+    url.searchParams.append(name, value);
+    bad.push(url.href);
+    url.searchParams.set(name, value);
+    bad.push(url.href);
+    url.searchParams.delete(name);
+    bad.push(url.href);
+  }
+  let alerts = 0;
+  const read = privateReads(bucket, () => Promise.resolve(bad.shift() ?? grant), {
+    clock,
+    log: () => {
+      alerts++;
+    },
+  });
+  const refused = await Promise.all(Array.from({ length: bad.length }, () => read(key)));
+  for (const reply of refused) assert.equal(reply.kind, "unavailable");
+  await Promise.all(Array.from({ length: 399 }, () => read(key)));
+  assert.equal(alerts, 0);
+  assert.deepEqual(await read(key), { kind: "private-read", url: grant });
+  assert.equal(alerts, 1);
 });

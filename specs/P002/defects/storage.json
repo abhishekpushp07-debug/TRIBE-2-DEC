@@ -31,8 +31,8 @@
   {
    "id": "lifetime",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "expiresIn: 120",
-   "replace": "expiresIn: 121",
+   "find": "READ_SECONDS = 120",
+   "replace": "READ_SECONDS = 121",
    "covers": "R54 private read lifetime"
   },
   {
@@ -45,15 +45,15 @@
   {
    "id": "wrong-path",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "url.startsWith(prefix)",
-   "replace": "url.startsWith(origin)",
+   "find": "!url.startsWith(target + \"?\")",
+   "replace": "false",
    "covers": "R54 require the exact key"
   },
   {
    "id": "no-query",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "url.length > prefix.length",
-   "replace": "url.length >= prefix.length",
+   "find": "  return boundOperation(parsed.searchParams, op);",
+   "replace": "  return parsed.search === \"\" || boundOperation(parsed.searchParams, op);",
    "covers": "R54 a query is required"
   },
   {
@@ -94,8 +94,8 @@
   {
    "id": "count-failures",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "      url = await signGet({ bucket, key, expiresIn: 120 });\n    } catch {\n      return { kind: \"unavailable\" };",
-   "replace": "      url = await signGet({ bucket, key, expiresIn: 120 });\n    } catch {\n      minted();\n      return { kind: \"unavailable\" };",
+   "find": "      url = await signGet({ bucket, key, expiresIn: READ_SECONDS });\n    } catch {\n      return { kind: \"unavailable\" };",
+   "replace": "      url = await signGet({ bucket, key, expiresIn: READ_SECONDS });\n    } catch {\n      minted();\n      return { kind: \"unavailable\" };",
    "covers": "R55 failed private reads do not count"
   },
   {
@@ -150,7 +150,7 @@
   {
    "id": "put-unsigned",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "single(\"X-Amz-SignedHeaders\") === required",
+   "find": "single(\"X-Amz-SignedHeaders\") === expected.headers",
    "replace": "true",
    "covers": "R57 require the exact signed headers"
   },
@@ -171,8 +171,8 @@
   {
    "id": "put-target",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "if (!exactGrant(url, origin, key) || !boundPut(url))",
-   "replace": "if (!boundPut(url))",
+   "find": "exactGrant(url, origin + key, \"put\")",
+   "replace": "boundOperation(new URL(url).searchParams, \"put\")",
    "covers": "R57 only the allocated private target"
   },
   {
@@ -269,22 +269,22 @@
   {
    "id": "part-upload",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "single(\"uploadId\") === part.uploadId",
+   "find": "single(\"uploadId\") === op.uploadId",
    "replace": "true",
    "covers": "R61 require the original upload identifier"
   },
   {
    "id": "part-number",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "single(\"partNumber\") === String(part.partNumber)",
+   "find": "single(\"partNumber\") === String(op.partNumber)",
    "replace": "true",
    "covers": "R61 require the requested part number"
   },
   {
    "id": "part-url",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "!exactGrant(url, origin, key) || !boundPut(url, part)",
-   "replace": "!boundPut(url, part)",
+   "find": "exactGrant(url, origin + key, part)",
+   "replace": "boundOperation(new URL(url).searchParams, part)",
    "covers": "R61 lock target and origin on the signed part"
   },
   {
@@ -293,6 +293,34 @@
    "find": "!query.has(\"uploadId\") && !query.has(\"partNumber\")",
    "replace": "true",
    "covers": "R61 remove multipart coordinates from single uploads"
+  },
+  {
+   "id": "read-wrong-delay",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "get: { expires: READ_SECONDS",
+   "replace": "get: { expires: PUT_SECONDS",
+   "covers": "R62 distinguish GET and PUT lifetimes"
+  },
+  {
+   "id": "read-skip-binding",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "return boundOperation(parsed.searchParams, op);",
+   "replace": "return op === \"get\" || boundOperation(parsed.searchParams, op);",
+   "covers": "R62 no unbound read can be emitted"
+  },
+  {
+   "id": "read-wrong-headers",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "headers: \"host\"",
+   "replace": "headers: \"host;range\"",
+   "covers": "R62 only a host-bound GET is usable"
+  },
+  {
+   "id": "read-count-rejected",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "    if (!exactGrant(url, origin + key, \"get\")) return { kind: \"unavailable\" };",
+   "replace": "    if (!exactGrant(url, origin + key, \"get\")) { minted(); return { kind: \"unavailable\" }; }",
+   "covers": "R62 only accepted URLs affect the rate"
   }
  ]
 }

@@ -380,3 +380,11 @@ field paths or change the handling of an explicit application refusal.
   unbound required headers, bad expiration or missing signature.
   Single-file grants cannot carry multipart coordinates. The provider
   sets private ACL at initiation. No part can override it.
+
+## A.STORE · Verify the returned private read (D-225)
+
+- R62. Before counting or returning a read, require exactly one
+  120-second expiry, the host header alone and a non-empty signature
+  field in the provider's URL. Reject multipart coordinates on reads.
+  Keep ordinary SDK query fields intact and return the original URL.
+  Failed validation must not count toward the rate alert.

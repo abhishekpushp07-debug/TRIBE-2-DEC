@@ -78,3 +78,6 @@
 - [x] T076 [head] Pin R60 and R61 in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/test-names.json`.
 - [x] T077 [head] Bind multipart grants to the private upload snapshot in `apps/api/src/suppliers/storage.ts`.
 - [x] T078 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Record checks in `evidence/P002-A.STORE/`.
+- [x] T079 [head] Reproduce the missing response validation in `apps/api/test/storage.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T080 [head] Check the GET response and consolidate grant parsing in `apps/api/src/suppliers/storage.ts`.
+- [x] T081 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Record GET validation under `evidence/P002-A.STORE/`.

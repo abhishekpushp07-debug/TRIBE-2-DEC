@@ -63,13 +63,6 @@ function mintCounter(monitoring: Monitoring) {
   };
 }
 
-// Compare the raw path before normalization. A grant must survive a URL round trip.
-function exactGrant(url: unknown, origin: string, key: string): url is string {
-  if (typeof url !== "string" || url.includes("#")) return false;
-  const prefix = origin + key + "?";
-  return url.startsWith(prefix) && url.length > prefix.length && URL.parse(url)?.href === url;
-}
-
 const OBJECT_KEY = /^[a-f0-9]{32}$/u;
 
 function privateOrigin(bucket: string): string {
@@ -85,11 +78,11 @@ export function privateReads(bucket: string, signGet: PrivateGet, monitoring: Mo
     if (!OBJECT_KEY.test(key)) return { kind: "unavailable" };
     let url: string;
     try {
-      url = await signGet({ bucket, key, expiresIn: 120 });
+      url = await signGet({ bucket, key, expiresIn: READ_SECONDS });
     } catch {
       return { kind: "unavailable" };
     }
-    if (!exactGrant(url, origin, key)) return { kind: "unavailable" };
+    if (!exactGrant(url, origin + key, "get")) return { kind: "unavailable" };
     minted();
     return { kind: "private-read", url };
   };
@@ -117,6 +110,7 @@ type UploadResult =
   | { kind: "invalid" }
   | { kind: "unavailable" };
 
+const READ_SECONDS = 120;
 const PUT_SECONDS = 300;
 const MULTIPART = 5 * 1024 * 1024;
 const PART_SIGNED = "content-length;host;x-amz-checksum-sha256";
@@ -128,22 +122,36 @@ function validDigest(value: string): boolean {
   return bytes.length === 32 && bytes.toString("base64") === value;
 }
 
-// Require the exact operation as well as the header set chosen at signing.
-function boundPut(url: string, part?: Coordinates): boolean {
-  const query = new URL(url).searchParams;
+type Operation = "get" | "put" | Coordinates;
+const rules = {
+  get: { expires: READ_SECONDS, headers: "host" },
+  put: { expires: PUT_SECONDS, headers: SIGNED },
+  part: { expires: PUT_SECONDS, headers: PART_SIGNED },
+};
+
+// Verify the raw path before normalization. Never serialize a replacement for the SDK URL.
+function exactGrant(url: unknown, target: string, op: Operation): boolean {
+  if (typeof url !== "string" || !url.startsWith(target + "?") || url.includes("#")) return false;
+  const parsed = URL.parse(url);
+  if (parsed?.href !== url) return false;
+  return boundOperation(parsed.searchParams, op);
+}
+
+function boundOperation(query: URLSearchParams, op: Operation): boolean {
   const single = (name: string) => {
     const values = query.getAll(name);
     return values.length === 1 ? values[0] : undefined;
   };
   const plain = !query.has("uploadId") && !query.has("partNumber");
-  const operation = part
-    ? single("uploadId") === part.uploadId && single("partNumber") === String(part.partNumber)
-    : plain;
-  if (!operation) return false;
-  const required = part ? PART_SIGNED : SIGNED;
+  const matches =
+    typeof op === "object"
+      ? single("uploadId") === op.uploadId && single("partNumber") === String(op.partNumber)
+      : plain;
+  if (!matches) return false;
+  const expected = rules[typeof op === "object" ? "part" : op];
   return (
-    single("X-Amz-Expires") === String(PUT_SECONDS) &&
-    single("X-Amz-SignedHeaders") === required &&
+    single("X-Amz-Expires") === String(expected.expires) &&
+    single("X-Amz-SignedHeaders") === expected.headers &&
     Boolean(single("X-Amz-Signature"))
   );
 }
@@ -166,7 +174,7 @@ export function privateUploads(bucket: string, signPut: PrivatePut) {
     } catch {
       return { kind: "unavailable" };
     }
-    if (!exactGrant(url, origin, key) || !boundPut(url)) return { kind: "unavailable" };
+    if (!exactGrant(url, origin + key, "put")) return { kind: "unavailable" };
     return { kind: "private-upload", key, url, headers };
   };
 }
@@ -256,7 +264,7 @@ export function privateParts(
     } catch {
       return { kind: "unavailable" };
     }
-    if (!exactGrant(url, origin, key) || !boundPut(url, part)) return { kind: "unavailable" };
+    if (!exactGrant(url, origin + key, part)) return { kind: "unavailable" };
     return { kind: "private-part", url, headers };
   }
   return { kind: "parts", grant };

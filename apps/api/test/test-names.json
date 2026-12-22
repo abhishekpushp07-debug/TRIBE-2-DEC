@@ -60,6 +60,7 @@
   "P002-A.STORE failed grants and other buckets cannot trigger an alert",
   "P002-A.STORE issues fresh opaque targets and a two minute private read",
   "P002-A.STORE logs only aggregate rate data",
+  "P002-A.STORE reads check the returned expiry and host binding before counting",
   "P002-A.STORE releases only an exact private origin and object",
   "P002-A.STORE reports a failed log on the next alert without losing reads"
  ],

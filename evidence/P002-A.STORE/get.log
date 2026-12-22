@@ -1,0 +1,22 @@
+{"t":"2026-12-22T03:00:48.540Z","msg":"storage_private_read_rate","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:00:48.555Z","msg":"storage_private_read_rate","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:00:48.561Z","msg":"storage_private_read_rate","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:00:48.562Z","msg":"storage_private_read_alert_failed","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:00:48.567Z","msg":"storage_private_read_rate","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:00:48.572Z","msg":"storage_private_read_rate","count":402,"windowMs":1000}
+✔ P002-A.STORE issues fresh opaque targets and a two minute private read (15.695886ms)
+✔ P002-A.STORE releases only an exact private origin and object (1.387808ms)
+✔ P002-A.STORE alerts on the 400th successful mint across a second boundary (25.75043ms)
+✔ P002-A.STORE failed grants and other buckets cannot trigger an alert (6.111267ms)
+✔ P002-A.STORE counts completed reads while the alert sink is busy (9.849298ms)
+✔ P002-A.STORE logs only aggregate rate data (107.613387ms)
+✔ P002-A.STORE reports a failed log on the next alert without losing reads (12.541906ms)
+✔ P002-A.STORE reads check the returned expiry and host binding before counting (4.63341ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 306.311919

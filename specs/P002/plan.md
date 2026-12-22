@@ -339,3 +339,11 @@ The signed URL must use the grant's exact operation and contain one of
 each required query field. Compare the decoded upload ID once, preserving
 the original URL for transport. Keep ACL at initiation and SHA-256 on
 each part. See P001-A.N sources 31–33, 105, 131–136 and D-225.
+
+### A.STORE · Returned grant constraints
+
+The SDK owns signing and the provider verifies the signature. The storage
+file checks the original path and the operation fields once. Check the
+issued lifetime as well as the requested lifetime. Only a host-bound GET
+can be opened without additional headers by the image loader. Apply the
+same duplicate-field rule across the three grant types.
