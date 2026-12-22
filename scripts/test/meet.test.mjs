@@ -86,3 +86,31 @@ test("one code with two different sentences is left to a head", () => {
   const said = spawnSync("python3", [MEET], { cwd: home, env, encoding: "utf8" });
   assert.deepEqual([said.status, said.stdout], [3, `${WORDS}\n`]);
 });
+
+test("imports are joined by name, a start file keeps what both add, and a changed line is left to a head", () => {
+  const START = "apps/api/src/main.ts";
+  /** @param {string} imports @param {string} calls */
+  const code = (imports, calls) => `${imports}\nconst a = 1;\n${calls}const b = 2;\n`;
+  const USED = 'import { a, gone } from "./a";';
+  git("merge", "--abort");
+  git("switch", "-qC", "base3", "a~1");
+  save({ [START]: code(USED, ""), "src/x.ts": code(USED, ""), "src/y.ts": "let y = 1;\n" }, "0");
+  git("switch", "-qC", "one");
+  const one = 'import { a, gone, one } from "./a";\nimport { x } from "./x";';
+  save(
+    { [START]: code(one, "startOne();\n"), "src/x.ts": code(one, ""), "src/y.ts": "let y = 2;\n" },
+    "1",
+  );
+  git("switch", "-qC", "two", "base3");
+  const two = 'import { a, two } from "./a";';
+  save(
+    { [START]: code(two, "startTwo();\n"), "src/x.ts": code(two, ""), "src/y.ts": "let y = 3;\n" },
+    "2",
+  );
+  spawnSync("git", ["merge", "-q", "one"], { cwd: home, env });
+  const said = spawnSync("python3", [MEET], { cwd: home, env, encoding: "utf8" });
+  assert.deepEqual([said.status, said.stdout], [3, "src/y.ts\n"], said.stderr);
+  const both = 'import { a, two, one } from "./a";\nimport { x } from "./x";';
+  assert.equal(now("src/x.ts"), code(both, ""));
+  assert.equal(now(START), code(both, "startTwo();\nstartOne();\n"));
+});

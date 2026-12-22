@@ -4837,6 +4837,17 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "description": "A locked episode: the answer comes when it opens, at the latest after 20 seconds"
           }
         ],
         "security": [
@@ -4885,6 +4896,16 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -9554,6 +9575,181 @@
           },
           "503": {
             "description": "STORE_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/player": {
+      "get": {
+        "operationId": "getPlayerChoice",
+        "summary": "Whether the next episode starts by itself; chosen_at is null before the first tap",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the next episode starts by itself; chosen_at is null before the first tap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "autoplay",
+                    "chosen_at"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "autoplay": {
+                      "type": "boolean"
+                    },
+                    "chosen_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "setPlayerChoice",
+        "summary": "The caller's tap; the newest chosen_at stands, whichever phone sends it last",
+        "parameters": [],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "autoplay": {
+                    "type": "boolean"
+                  },
+                  "chosen_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                },
+                "required": [
+                  "autoplay",
+                  "chosen_at"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The caller's tap; the newest chosen_at stands, whichever phone sends it last",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "autoplay",
+                    "chosen_at"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "autoplay": {
+                      "type": "boolean"
+                    },
+                    "chosen_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -16618,13 +16814,22 @@
     "/api/v1/me/list": {
       "get": {
         "operationId": "myList",
-        "summary": "My saved dramas in my order",
+        "summary": "My saved dramas in my own order, by when they were added or by when they were last watched; new: an episode came out since the drama was last opened",
         "parameters": [
           {
             "name": "after",
             "in": "query",
             "required": false,
             "description": "next of the last page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "own, added or watched; own when left out",
             "schema": {
               "type": "string"
             }
@@ -16648,18 +16853,54 @@
                       "items": {
                         "type": "object",
                         "required": [
+                          "item_id",
                           "drama_id",
+                          "episode",
                           "gone",
+                          "access_kept",
                           "title",
                           "language",
+                          "rating",
                           "completed",
                           "channel_id",
-                          "channel"
+                          "channel",
+                          "cover",
+                          "new"
                         ],
                         "additionalProperties": false,
                         "properties": {
+                          "item_id": {
+                            "type": "string"
+                          },
                           "drama_id": {
                             "type": "string"
+                          },
+                          "episode": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "id",
+                              "number",
+                              "title",
+                              "free"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "free": {
+                                "type": "boolean"
+                              }
+                            }
                           },
                           "gone": {
                             "type": [
@@ -16667,12 +16908,15 @@
                               "null"
                             ],
                             "enum": [
-                              "withdrawn",
+                              "creator",
                               "rules",
                               "legal",
                               "unavailable",
                               null
                             ]
+                          },
+                          "access_kept": {
+                            "type": "boolean"
                           },
                           "title": {
                             "type": [
@@ -16681,6 +16925,12 @@
                             ]
                           },
                           "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "rating": {
                             "type": [
                               "string",
                               "null"
@@ -16703,6 +16953,53 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "cover": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "new": {
+                            "type": "boolean"
                           }
                         }
                       }
@@ -16850,6 +17147,227 @@
         ]
       }
     },
+    "/api/v1/me/list/{id}/opened": {
+      "put": {
+        "operationId": "openedFromMyList",
+        "summary": "A saved drama was opened: its New mark goes on every phone",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "on"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/list/clear": {
+      "post": {
+        "operationId": "clearMyList",
+        "summary": "Take out every finished drama, or every one that went away; undo is how many come back",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "what"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "what": {
+                    "type": "string",
+                    "enum": [
+                      "finished",
+                      "gone"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "undo"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "undo": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/list/undo": {
+      "post": {
+        "operationId": "undoMyList",
+        "summary": "Bring back what the last clearing took out, to its old places; for 30 seconds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "back"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "back": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/playlists": {
       "get": {
         "operationId": "myPlaylists",
@@ -16874,9 +17392,12 @@
                         "required": [
                           "id",
                           "title",
+                          "description",
                           "visibility",
                           "code",
-                          "size"
+                          "revision",
+                          "size",
+                          "covers"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -16884,6 +17405,9 @@
                             "type": "string"
                           },
                           "title": {
+                            "type": "string"
+                          },
+                          "description": {
                             "type": "string"
                           },
                           "visibility": {
@@ -16897,8 +17421,55 @@
                           "code": {
                             "type": "string"
                           },
+                          "revision": {
+                            "type": "integer"
+                          },
                           "size": {
                             "type": "integer"
+                          },
+                          "covers": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "manifest",
+                                "play"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "manifest": {
+                                  "type": "object"
+                                },
+                                "play": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "required": [
+                                    "base",
+                                    "file",
+                                    "query",
+                                    "expires_at"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "base": {
+                                      "type": "string"
+                                    },
+                                    "file": {
+                                      "type": "string"
+                                    },
+                                    "query": {
+                                      "type": "string"
+                                    },
+                                    "expires_at": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -16975,6 +17546,9 @@
                   "title": {
                     "type": "string"
                   },
+                  "description": {
+                    "type": "string"
+                  },
                   "visibility": {
                     "type": "string",
                     "enum": [
@@ -16998,8 +17572,10 @@
                   "required": [
                     "id",
                     "title",
+                    "description",
                     "visibility",
-                    "code"
+                    "code",
+                    "revision"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -17007,6 +17583,9 @@
                       "type": "string"
                     },
                     "title": {
+                      "type": "string"
+                    },
+                    "description": {
                       "type": "string"
                     },
                     "visibility": {
@@ -17019,6 +17598,9 @@
                     },
                     "code": {
                       "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -17056,7 +17638,7 @@
             }
           },
           "4XX": {
-            "description": "LIST_LIMIT, TEXT_REFUSED or VALIDATION_FAILED",
+            "description": "LIST_LIMIT, LIST_DAY_LIMIT, NAME_NEEDED, TEXT_REFUSED, CHANNEL_SUSPENDED or VALIDATION_FAILED",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -17146,7 +17728,7 @@
     "/api/v1/me/playlists/{id}/items": {
       "get": {
         "operationId": "playlistItems",
-        "summary": "The dramas in my playlist",
+        "summary": "My playlist: its words, how much is in it, and its items page by page",
         "parameters": [
           {
             "name": "id",
@@ -17174,28 +17756,141 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "title",
+                    "description",
+                    "visibility",
+                    "code",
+                    "revision",
                     "items",
                     "next"
                   ],
                   "additionalProperties": false,
                   "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "unlisted",
+                        "private"
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "covers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "manifest",
+                          "play"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "manifest": {
+                            "type": "object"
+                          },
+                          "play": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "base",
+                              "file",
+                              "query",
+                              "expires_at"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "base": {
+                                "type": "string"
+                              },
+                              "file": {
+                                "type": "string"
+                              },
+                              "query": {
+                                "type": "string"
+                              },
+                              "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "away": {
+                      "type": "integer"
+                    },
+                    "duration_ms": {
+                      "type": "integer"
+                    },
                     "items": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "required": [
+                          "item_id",
                           "drama_id",
+                          "episode",
                           "gone",
+                          "access_kept",
                           "title",
                           "language",
+                          "rating",
                           "completed",
                           "channel_id",
-                          "channel"
+                          "channel",
+                          "cover"
                         ],
                         "additionalProperties": false,
                         "properties": {
+                          "item_id": {
+                            "type": "string"
+                          },
                           "drama_id": {
                             "type": "string"
+                          },
+                          "episode": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "id",
+                              "number",
+                              "title",
+                              "free"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "free": {
+                                "type": "boolean"
+                              }
+                            }
                           },
                           "gone": {
                             "type": [
@@ -17203,12 +17898,15 @@
                               "null"
                             ],
                             "enum": [
-                              "withdrawn",
+                              "creator",
                               "rules",
                               "legal",
                               "unavailable",
                               null
                             ]
+                          },
+                          "access_kept": {
+                            "type": "boolean"
                           },
                           "title": {
                             "type": [
@@ -17217,6 +17915,12 @@
                             ]
                           },
                           "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "rating": {
                             "type": [
                               "string",
                               "null"
@@ -17239,6 +17943,50 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "cover": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -17292,10 +18040,10 @@
         ]
       }
     },
-    "/api/v1/me/playlists/{id}/items/{drama}": {
+    "/api/v1/me/playlists/{id}/items/{item}": {
       "put": {
-        "operationId": "putPlaylistItem",
-        "summary": "Add a drama at the end, or place it",
+        "operationId": "addPlaylistItem",
+        "summary": "Add a drama, or one episode, at the end",
         "parameters": [
           {
             "name": "id",
@@ -17306,7 +18054,7 @@
             }
           },
           {
-            "name": "drama",
+            "name": "item",
             "in": "path",
             "required": true,
             "schema": {
@@ -17314,26 +18062,6 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [],
-                "additionalProperties": false,
-                "properties": {
-                  "after": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "The answer",
@@ -17342,12 +18070,16 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "on"
+                    "on",
+                    "revision"
                   ],
                   "additionalProperties": false,
                   "properties": {
                     "on": {
                       "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -17403,7 +18135,7 @@
       },
       "delete": {
         "operationId": "removePlaylistItem",
-        "summary": "Take a drama out of my playlist",
+        "summary": "Take a drama or an episode out of my playlist",
         "parameters": [
           {
             "name": "id",
@@ -17414,7 +18146,7 @@
             }
           },
           {
-            "name": "drama",
+            "name": "item",
             "in": "path",
             "required": true,
             "schema": {
@@ -17430,12 +18162,16 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "on"
+                    "on",
+                    "revision"
                   ],
                   "additionalProperties": false,
                   "properties": {
                     "on": {
                       "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -17480,10 +18216,134 @@
         ]
       }
     },
+    "/api/v1/me/playlists/{id}/items/{item}/place": {
+      "put": {
+        "operationId": "placePlaylistItem",
+        "summary": "Move an item behind another one, or on top with null",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "after"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "after": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "on",
+                    "revision"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "revision": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "PRECONDITION_REQUIRED or REVISION_CHANGED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
     "/api/v1/public/playlists/{code}": {
       "get": {
         "operationId": "publicPlaylist",
-        "summary": "A public or unlisted playlist by its code",
+        "summary": "A public or unlisted playlist by its code; what is away is counted, not shown",
         "parameters": [
           {
             "name": "code",
@@ -17511,32 +18371,145 @@
                 "schema": {
                   "type": "object",
                   "required": [
+                    "by",
                     "title",
+                    "description",
                     "items",
                     "next"
                   ],
                   "additionalProperties": false,
                   "properties": {
+                    "by": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "handle",
+                        "name"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "handle": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
                     "title": {
                       "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer"
+                    },
+                    "covers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "manifest",
+                          "play"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "manifest": {
+                            "type": "object"
+                          },
+                          "play": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "base",
+                              "file",
+                              "query",
+                              "expires_at"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "base": {
+                                "type": "string"
+                              },
+                              "file": {
+                                "type": "string"
+                              },
+                              "query": {
+                                "type": "string"
+                              },
+                              "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "away": {
+                      "type": "integer"
+                    },
+                    "duration_ms": {
+                      "type": "integer"
                     },
                     "items": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "required": [
+                          "item_id",
                           "drama_id",
+                          "episode",
                           "gone",
+                          "access_kept",
                           "title",
                           "language",
+                          "rating",
                           "completed",
                           "channel_id",
-                          "channel"
+                          "channel",
+                          "cover"
                         ],
                         "additionalProperties": false,
                         "properties": {
+                          "item_id": {
+                            "type": "string"
+                          },
                           "drama_id": {
                             "type": "string"
+                          },
+                          "episode": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "id",
+                              "number",
+                              "title",
+                              "free"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "integer"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "free": {
+                                "type": "boolean"
+                              }
+                            }
                           },
                           "gone": {
                             "type": [
@@ -17544,12 +18517,15 @@
                               "null"
                             ],
                             "enum": [
-                              "withdrawn",
+                              "creator",
                               "rules",
                               "legal",
                               "unavailable",
                               null
                             ]
+                          },
+                          "access_kept": {
+                            "type": "boolean"
                           },
                           "title": {
                             "type": [
@@ -17558,6 +18534,12 @@
                             ]
                           },
                           "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "rating": {
                             "type": [
                               "string",
                               "null"
@@ -17580,6 +18562,50 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "cover": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "manifest",
+                              "play"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "manifest": {
+                                "type": "object"
+                              },
+                              "play": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "required": [
+                                  "base",
+                                  "file",
+                                  "query",
+                                  "expires_at"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "base": {
+                                    "type": "string"
+                                  },
+                                  "file": {
+                                    "type": "string"
+                                  },
+                                  "query": {
+                                    "type": "string"
+                                  },
+                                  "expires_at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                  }
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -17650,7 +18676,9 @@
                         "type": "object",
                         "required": [
                           "title",
-                          "code"
+                          "code",
+                          "size",
+                          "covers"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -17659,6 +18687,53 @@
                           },
                           "code": {
                             "type": "string"
+                          },
+                          "size": {
+                            "type": "integer"
+                          },
+                          "covers": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "manifest",
+                                "play"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "manifest": {
+                                  "type": "object"
+                                },
+                                "play": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "required": [
+                                    "base",
+                                    "file",
+                                    "query",
+                                    "expires_at"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "base": {
+                                      "type": "string"
+                                    },
+                                    "file": {
+                                      "type": "string"
+                                    },
+                                    "query": {
+                                      "type": "string"
+                                    },
+                                    "expires_at": {
+                                      "type": "string",
+                                      "format": "date-time"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -27594,6 +28669,470 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/studio/home": {
+      "get": {
+        "operationId": "getStudioHome",
+        "summary": "Every drama of the channel with its state and the first open item its creator can mend",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every drama of the channel with its state and the first open item its creator can mend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "channel",
+                    "card",
+                    "dramas"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "channel": {
+                      "type": "string"
+                    },
+                    "card": {
+                      "type": "object",
+                      "required": [
+                        "day",
+                        "views",
+                        "watch_ms",
+                        "followers",
+                        "unanswered"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "day": {
+                          "type": "string"
+                        },
+                        "views": {
+                          "type": "integer"
+                        },
+                        "watch_ms": {
+                          "type": "integer"
+                        },
+                        "followers": {
+                          "type": "integer"
+                        },
+                        "unanswered": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "dramas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "title",
+                          "state",
+                          "reason"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "draft",
+                              "scheduled",
+                              "hidden",
+                              "held",
+                              "removed"
+                            ]
+                          },
+                          "reason": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "required": [
+                              "code",
+                              "wait",
+                              "field",
+                              "episode",
+                              "detail",
+                              "percent",
+                              "seconds_left"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "VIDEO_FORMAT",
+                                  "VIDEO_SOUND",
+                                  "VIDEO_LENGTH",
+                                  "VIDEO_REFUSED",
+                                  "CONVERSION_FAILED",
+                                  "COVER_MISSING",
+                                  "TITLE_REFUSED",
+                                  "LANGUAGE_NOT_OPEN",
+                                  "GENRE_MISSING",
+                                  "RATING_MISSING",
+                                  "RATING_REASON_MISSING",
+                                  "AI_ANSWER_MISSING",
+                                  "RIGHTS_MISSING",
+                                  "UPLOAD_UNFINISHED",
+                                  "FREE_FIVE_MISSING",
+                                  "RULES_NOT_ACCEPTED",
+                                  "MISSED_TIME",
+                                  "NOT_RELEASED",
+                                  "HIDDEN",
+                                  "REMOVED",
+                                  "WAITING_FOR_CHECK",
+                                  "CONVERTING",
+                                  "HELD",
+                                  "PAUSED",
+                                  "SCHEDULED"
+                                ]
+                              },
+                              "wait": {
+                                "type": "boolean",
+                                "description": "Nothing to do for the creator: we or the clock end it"
+                              },
+                              "field": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "episode": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "detail": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "percent": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "seconds_left": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CHANNEL_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/studio/find": {
+      "get": {
+        "operationId": "findInStudio",
+        "summary": "The channel's dramas and episodes by title or number, 50 to a page",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "live",
+                "draft",
+                "scheduled",
+                "hidden",
+                "held",
+                "removed"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "views",
+                "comments"
+              ]
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The channel's dramas and episodes by title or number, 50 to a page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "next"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "kind",
+                          "id",
+                          "drama_id",
+                          "number",
+                          "title",
+                          "drama",
+                          "state",
+                          "views",
+                          "comments",
+                          "created_at"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "drama",
+                              "episode"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "drama_id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "drama": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "draft",
+                              "scheduled",
+                              "hidden",
+                              "held",
+                              "removed"
+                            ]
+                          },
+                          "views": {
+                            "type": "integer"
+                          },
+                          "comments": {
+                            "type": "integer"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CHANNEL_REQUIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB_UNAVAILABLE",
             "content": {
               "application/problem+json": {
                 "schema": {
