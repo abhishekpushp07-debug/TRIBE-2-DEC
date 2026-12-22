@@ -1,0 +1,24 @@
+<resources>
+    <string name="guide_title">Design guide</string>
+    <string name="guide_back">Back</string>
+    <string name="guide_colours">Colours</string>
+    <string name="guide_ink">Text</string>
+    <string name="guide_surface">Surface</string>
+    <string name="guide_action">Action</string>
+    <string name="guide_type">Type</string>
+    <string name="guide_sizes">Title\u00a0%1$d\u00a0sp · Body\u00a0%2$d\u00a0sp</string>
+    <string name="guide_timeline">Try the timeline</string>
+    <string name="guide_reset">Reset</string>
+    <string name="guide_states">Screen states · %1$d/5</string>
+    <string name="guide_next_state">Next state</string>
+    <string name="upload_title">Upload preview</string>
+    <string name="upload_active">Uploading</string>
+    <string name="upload_paused">Paused</string>
+    <string name="upload_complete">Complete</string>
+    <string name="upload_pause">Pause</string>
+    <string name="upload_resume">Resume</string>
+    <string name="upload_next">Next part</string>
+    <string name="upload_restart">Start over</string>
+    <string name="upload_amount">%1$d of %2$d\u00a0MB confirmed</string>
+    <string name="upload_percent">%1$d%%</string>
+</resources>

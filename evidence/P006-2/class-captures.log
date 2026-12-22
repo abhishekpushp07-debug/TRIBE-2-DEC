@@ -1,0 +1,9 @@
+compactHindi passed
+largeEnglish passed
+compactEnglish passed
+largeHindi passed
+en 640x1280 10 distinct images
+en 824x1830 10 distinct images
+hi 640x1280 10 distinct images
+hi 824x1830 10 distinct images
+40 expected PNG names, 40 distinct SHA-256 checksums, all dimensions and chunk CRCs correct

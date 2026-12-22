@@ -24,3 +24,4 @@
 - Known limits: SN6, and an exit 2 after the run can still cut the printed output short through a pipe.
 **Cost:** see the cost ledger, plan/cost-ledger.csv.
 - P003-A.U adds two bench-count cases to `scripts/test/test-names.json`. The scoped run covers count validation before any cluster setup.
+- P006-A.2P adds the standalone Android contrast check to verify after gate. The five-layer test recipe stays unchanged.

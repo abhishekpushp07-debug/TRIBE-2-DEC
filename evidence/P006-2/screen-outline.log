@@ -1,0 +1,19 @@
+$ node scripts/suite.mjs --dir .lint/screen-outline-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 the demo routes to all five scenes and keeps feed state when returning (6.918047ms)
+✔ P006 scene picker offers localized scene labels and a reachable close action (14.787609ms)
+✔ P006 screen picker outlines only the active radio row (0.628586ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 237.929092
+{"suite_ok":true,"tests":3,"pass":3,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:testDebugUnitTest --tests dev.tribe.app.glass.DirectionTest.screenOutlineContrastsWithRowAndSheet
+> Task :app:testDebugUnitTest
+BUILD SUCCESSFUL in 11s
+<testsuite name="dev.tribe.app.glass.DirectionTest" tests="1" skipped="0" failures="0" errors="0">
+  <testcase name="screenOutlineContrastsWithRowAndSheet" classname="dev.tribe.app.glass.DirectionTest" time="0.169"/>

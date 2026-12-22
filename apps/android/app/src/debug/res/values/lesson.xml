@@ -1,0 +1,18 @@
+<resources>
+    <string name="lesson_demo">Demo · %1$s</string>
+    <string name="lesson_change">Switch design, now %1$s</string>
+    <string name="lesson_title">Music lesson</string>
+    <string name="lesson_progress">%1$d of %2$d lessons complete</string>
+    <string name="lesson_open">Next lesson</string>
+    <string name="lesson_finish">Mark complete</string>
+    <string name="lesson_close">Back to class</string>
+    <string name="lesson_undo">Undo last lesson</string>
+    <string name="lesson_reset">Reset demo</string>
+    <string name="lesson_done">All five lessons complete</string>
+    <string name="lesson_pulse">Count to four. Clap on the first and third beats.</string>
+    <string name="lesson_pause">Clap three beats. Stay silent on the fourth.</string>
+    <string name="lesson_rhythm">Tap four steady beats. Clap twice between each pair.</string>
+    <string name="lesson_credit">Finished lesson %1$d</string>
+    <string name="lesson_remaining">Lessons left · %1$d</string>
+    <string name="lesson_revert">Undo</string>
+</resources>

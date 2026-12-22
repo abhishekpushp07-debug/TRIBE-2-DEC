@@ -1,0 +1,11 @@
+<resources>
+    <string name="paywall_episode">एक एपिसोड</string>
+    <string name="paywall_price">एक बार ₹19</string>
+    <string name="paywall_notice">सिर्फ़ डेमो है। कोई शुल्क नहीं लगेगा।</string>
+    <string name="paywall_slide">डेमो की पुष्टि के लिए दाईं ओर खिसकाएँ</string>
+    <string name="paywall_confirm">डेमो की पुष्टि करें · ₹19</string>
+    <string name="paywall_later">अभी नहीं</string>
+    <string name="paywall_result">डेमो की पुष्टि हो गई। कोई शुल्क नहीं लिया गया।</string>
+    <string name="paywall_reset">फिर से आज़माएँ</string>
+    <string name="paywall_back">वापस जाएँ</string>
+</resources>

@@ -1,0 +1,49 @@
+Matched 43 source inputs to 0a5fa00ba9eb1ceb4dea788074878199aa163a65
+Robolectric 4.18.1, Android 37, native graphics, en-US, 320 x 640 dp at xhdpi, CompareActivity.
+Dispatched touchscreen MotionEvents, 8 moves per drag. No requests allowed before UP or CANCEL.
+A host-only shadow on View.performHapticFeedback(int) recorded each request and returned true.
+4 = CLOCK_TICK, 16 = CONFIRM, 17 = REJECT. These requests do not establish device vibration.
+TRACE launch_idle NONE
+TRACE lesson_next NONE
+REQUEST lesson_complete ACTION_UP 16
+TRACE lesson_complete (ACTION_UP, 16)
+TRACE lesson_undo NONE
+TRACE navigate_feed NONE
+TRACE feed_same_tab NONE
+REQUEST feed_change_tab ACTION_UP 4
+TRACE feed_change_tab (ACTION_UP, 4)
+TRACE feed_repeat_latest NONE
+REQUEST feed_like ACTION_UP 4
+TRACE feed_like (ACTION_UP, 4)
+REQUEST feed_unlike ACTION_UP 4
+TRACE feed_unlike (ACTION_UP, 4)
+TRACE navigate_player NONE
+TRACE speed_open NONE
+TRACE speed_same NONE
+TRACE speed_reopen NONE
+REQUEST speed_change ACTION_UP 4
+TRACE speed_change (ACTION_UP, 4)
+TRACE speed_repeat NONE
+TRACE back_to_feed NONE
+TRACE navigate_price NONE
+TRACE slide_off_thumb NONE
+TRACE slide_no_motion NONE
+TRACE slide_below_slop NONE
+TRACE slide_cancel NONE
+TRACE slide_cancel_at_end NONE
+REQUEST slide_incomplete ACTION_UP 17
+TRACE slide_incomplete (ACTION_UP, 17)
+TRACE slide_complete NONE
+TRACE demo_retry_and_button NONE
+TRACE idle NONE
+TOTAL [16, 4, 4, 4, 4, 17]
+PASS 1 HapticTouch.requests
+
+BUILD SUCCESSFUL in 3s
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+10017030 Tribe-Design-Demo.apk
+31ee81b1deb36514ed9e35947a75821a39f79da713a4b1f94834db8d1bee6ecf  Tribe-Design-Demo.apk
+APK signature verified against the previous debug signer. No INTERNET or VIBRATE permission.
+Repackaging the debug APK retained the same 119 payload hashes. Secondary DEX files were reordered.

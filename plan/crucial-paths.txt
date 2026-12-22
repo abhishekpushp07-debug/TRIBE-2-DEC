@@ -389,3 +389,13 @@ apps/android/test/health-body.test.mjs
 specs/P006-1/defects/health-body.json
 evidence/P006-A.1O.mut-body/
 evidence/P006-1/health/
+
+# P006-2 Android contrast enforcement (kind 11)
+apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt
+apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.test.kt
+evidence/redlogs/P006-A.2P.*
+evidence/P006-2/contrast.log
+specs/P006-2/defects/contrast.json
+evidence/P006-A.2P.mut-contrast/
+apps/android/test/contrast-make.test.mjs
+evidence/P006-2/contrast-make.log

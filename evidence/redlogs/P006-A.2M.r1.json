@@ -1,0 +1,54 @@
+{
+ "pocket": "P006-A.2M.r1",
+ "recorded_at": "2026-12-22T01:46:44.828Z",
+ "head": "4d3f19f43bd2d4f19f543e3ba79bc3e13980c1a4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/SceneHistory.test.kt",
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/test/mini-player.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/mini-player.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerScene.kt",
+   "at_base": null,
+   "at_record": "7490714f37b4674c2cb365f11cc1415b1b8b1920"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/FeedScene.kt",
+   "at_base": null,
+   "at_record": "0fd349bd2112873c38378f7d0b671edda130a618"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniPlayer.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt",
+   "at_base": null,
+   "at_record": "e6d35e72c2b5f220fab6b4a9bde9b4d1282e89cd"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/SceneHistory.kt",
+   "at_base": null,
+   "at_record": "8fae9d20dac84034709a8b39e4f8df07bba3ca28"
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/mini_player.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/mini_player.xml",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.2M.r1.log"
+}

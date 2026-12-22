@@ -1,0 +1,8 @@
+picker-en-large.png screen (824, 1830) dialog (824, 1278) top 276 rounded channels 1 largest delta 1 text region identical
+picker-en-small.png screen (640, 1280) dialog (640, 1278) top 1 rounded channels 1 largest delta 1 text region identical
+picker-hi-large.png screen (824, 1830) dialog (824, 1283) top 273 rounded channels 3 largest delta 1 text region identical
+picker-hi-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 3 largest delta 1 text region identical
+compactHindi passed
+largeEnglish passed
+compactEnglish passed
+largeHindi passed

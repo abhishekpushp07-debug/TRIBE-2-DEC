@@ -1,0 +1,43 @@
+✖ P006 the demo routes to all five scenes and keeps feed state when returning (7.077401ms)
+✖ P006 scene picker offers localized scene labels and a reachable close action (10.391062ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156.895955
+
+✖ failing tests:
+
+test at apps/android/test/scenes.test.mjs:16:1
+✖ P006 the demo routes to all five scenes and keeps feed state when returning (7.077401ms)
+  AssertionError [ERR_ASSERTION]: CLASS
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/scenes.test.mjs:19:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/scenes.test.mjs:33:1
+✖ P006 scene picker offers localized scene labels and a reachable close action (10.391062ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(button.includes("48.dp"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/scenes.test.mjs:35:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

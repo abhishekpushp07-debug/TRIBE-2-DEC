@@ -1,0 +1,13 @@
+<resources>
+    <string name="club_title">ऑर्बिट क्लब</string>
+    <string name="club_tier">स्टूडियो सदस्यता</string>
+    <string name="club_details">नए गाने सबसे पहले सुनें और हर महीने साथ मिलकर संगीत का आनंद लें।</string>
+    <string name="club_price">₹99 प्रति माह</string>
+    <string name="club_notice">सिर्फ़ डेमो है। कोई शुल्क नहीं लगेगा।</string>
+    <string name="club_join">जुड़ें</string>
+    <string name="club_joining">जुड़ रहे हैं…</string>
+    <string name="club_joined">जुड़ गए</string>
+    <string name="club_leave">डेमो क्लब छोड़ें</string>
+    <string name="club_open">क्लब खोलें</string>
+    <string name="club_lesson">क्लास में लौटें</string>
+</resources>

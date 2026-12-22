@@ -1,0 +1,9 @@
+<resources>
+    <string name="scenes_class">संगीत की क्लास</string>
+    <string name="scenes_club">ऑर्बिट क्लब</string>
+    <string name="scenes_feed">फ़ीड</string>
+    <string name="scenes_player">एपिसोड प्लेयर</string>
+    <string name="scenes_paywall">कीमत का डेमो</string>
+    <string name="scenes_choose">स्क्रीन चुनें</string>
+    <string name="scenes_designs">डिज़ाइन पर लौटें</string>
+</resources>

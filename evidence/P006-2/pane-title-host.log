@@ -1,0 +1,35 @@
+P006-A.2U · CompareActivity · 99ad634395171f65631938ab0bbac0d5a65ae836
+Robolectric 4.18.1 · API 37 · native graphics · en-US, hi-IN · 320 × 640 dp · xhdpi · night
+All 43 source inputs matched the checkout before and after the run.
+Only CompareActivity.kt differed from the 43 inputs bound to 40e6310.
+CompareActivity.kt SHA-256 78fddc66408b703dc5cb2d147feaba040e3d210748c5342d8fed2666fe62982e
+Touchscreen taps and the activity Back dispatcher, with the in-app language toggle.
+At each stop the merged and unmerged Compose trees each contained one visible pane.
+The pane exposed only PaneTitle, without merging or clearing descendants.
+Clickable child semantics remained present. Both locales matched all five screen labels.
+PANE en launch | Music lesson | Astra Tribe
+PANE en screen_list | Feed | Astra Tribe
+PANE en design_only | Feed | Tidal Nebula
+PANE en episode | Episode player | Tidal Nebula
+PANE en back | Feed | Tidal Nebula
+PANE en screen_list | Orbit Club | Tidal Nebula
+PANE en screen_list | Price preview | Tidal Nebula
+PANE en back | Orbit Club | Tidal Nebula
+PANE hi locale_toggle | ऑर्बिट क्लब | Tidal Nebula
+PANE hi after_toggle_screen_list | एपिसोड प्लेयर | Tidal Nebula
+PANE hi after_speed_close | एपिसोड प्लेयर | Tidal Nebula
+PANE hi back | ऑर्बिट क्लब | Tidal Nebula
+PANE hi launch | संगीत की क्लास | Astra Tribe
+PANE hi screen_list | फ़ीड | Astra Tribe
+PANE hi design_only | फ़ीड | Tidal Nebula
+PANE hi episode | एपिसोड प्लेयर | Tidal Nebula
+PANE hi back | फ़ीड | Tidal Nebula
+PANE hi screen_list | ऑर्बिट क्लब | Tidal Nebula
+PANE hi screen_list | कीमत का डेमो | Tidal Nebula
+PANE hi back | ऑर्बिट क्लब | Tidal Nebula
+PANE en locale_toggle | Orbit Club | Tidal Nebula
+PANE en after_toggle_screen_list | Episode player | Tidal Nebula
+PANE en after_speed_close | Episode player | Tidal Nebula
+PANE en back | Orbit Club | Tidal Nebula
+PASS · PaneTouch.localizedPanes · 24 pane observations, 8 dialog checks
+This host check does not measure TalkBack speech or focus behavior.

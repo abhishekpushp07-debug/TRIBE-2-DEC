@@ -1,0 +1,27 @@
+{
+ "pocket": "P006-A.2W.r2",
+ "recorded_at": "2026-12-22T01:23:30.293Z",
+ "head": "bb890a52027d41c26943d1b2835db0fcc181c540",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/guide.test.mjs",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/guide.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/res/values/guide.xml",
+   "at_base": null,
+   "at_record": "381912d5f67cfb5ec5a00e3c240eca954a9d9d90"
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/guide.xml",
+   "at_base": null,
+   "at_record": "0c50c161f4e1e61532d58eff0eda3f2b697e93ac"
+  }
+ ],
+ "log": "P006-A.2W.r2.log"
+}

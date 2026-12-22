@@ -1,0 +1,112 @@
+[club]
+compactHindi passed
+largeEnglish passed
+compactEnglish passed
+largeHindi passed
+en 640x1280 10 distinct images
+en 824x1830 10 distinct images
+hi 640x1280 10 distinct images
+hi 824x1830 10 distinct images
+40 expected PNG names, 40 distinct SHA-256 checksums, all dimensions and chunk CRCs correct
+[club-picker]
+picker-en-large.png screen (824, 1830) dialog (824, 1382) top 224 rounded channels 1 largest delta 1 text region identical
+picker-en-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 1 largest delta 1 text region identical
+picker-hi-large.png screen (824, 1830) dialog (824, 1387) top 221 rounded channels 3 largest delta 1 text region identical
+picker-hi-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 3 largest delta 1 text region identical
+compactHindi passed
+largeEnglish passed
+compactEnglish passed
+largeHindi passed
+[club-back-picker]
+picker-en-large.png screen (824, 1830) dialog (824, 1382) top 224 rounded channels 1 largest delta 1 text region identical
+picker-en-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 1 largest delta 1 text region identical
+picker-hi-large.png screen (824, 1830) dialog (824, 1387) top 221 rounded channels 3 largest delta 1 text region identical
+picker-hi-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 3 largest delta 1 text region identical
+compactHindi passed
+largeEnglish passed
+compactEnglish passed
+largeHindi passed
+[selector]
+file first_row last_row visible_height_px visible_height_dp
+astra-en-large.png 24 119 96 48.0
+astra-en-small.png 24 119 96 48.0
+astra-hi-large.png 24 119 96 48.0
+astra-hi-small.png 24 119 96 48.0
+bloom-en-large.png 24 119 96 48.0
+bloom-en-small.png 24 119 96 48.0
+bloom-hi-large.png 24 119 96 48.0
+bloom-hi-small.png 24 119 96 48.0
+dune-en-large.png 24 119 96 48.0
+dune-en-small.png 24 119 96 48.0
+dune-hi-large.png 24 119 96 48.0
+dune-hi-small.png 24 119 96 48.0
+film-en-large.png 24 119 96 48.0
+film-en-small.png 24 119 96 48.0
+film-hi-large.png 24 119 96 48.0
+film-hi-small.png 24 119 96 48.0
+night-en-large.png 24 119 96 48.0
+night-en-small.png 24 119 96 48.0
+night-hi-large.png 24 119 96 48.0
+night-hi-small.png 24 119 96 48.0
+stage-en-large.png 24 119 96 48.0
+stage-en-small.png 24 119 96 48.0
+stage-hi-large.png 24 119 96 48.0
+stage-hi-small.png 24 119 96 48.0
+sticker-en-large.png 24 119 96 48.0
+sticker-en-small.png 24 119 96 48.0
+sticker-hi-large.png 24 119 96 48.0
+sticker-hi-small.png 24 119 96 48.0
+tidal-en-large.png 24 119 96 48.0
+tidal-en-small.png 24 119 96 48.0
+tidal-hi-large.png 24 119 96 48.0
+tidal-hi-small.png 24 119 96 48.0
+velocity-en-large.png 24 119 96 48.0
+velocity-en-small.png 24 119 96 48.0
+velocity-hi-large.png 24 119 96 48.0
+velocity-hi-small.png 24 119 96 48.0
+warm-en-large.png 24 119 96 48.0
+warm-en-small.png 24 119 96 48.0
+warm-hi-large.png 24 119 96 48.0
+warm-hi-small.png 24 119 96 48.0
+[action]
+file first_row last_row visible_height_px visible_height_dp raw_lower_margin_dp
+astra-en-large.png 1315 1418 104 52.0 205.5
+astra-en-small.png 966 1069 104 52.0 105.0
+astra-hi-large.png 1328 1431 104 52.0 199.0
+astra-hi-small.png 979 1082 104 52.0 98.5
+bloom-en-large.png 1317 1420 104 52.0 204.5
+bloom-en-small.png 968 1071 104 52.0 104.0
+bloom-hi-large.png 1331 1434 104 52.0 197.5
+bloom-hi-small.png 982 1085 104 52.0 97.0
+dune-en-large.png 1317 1420 104 52.0 204.5
+dune-en-small.png 968 1071 104 52.0 104.0
+dune-hi-large.png 1331 1434 104 52.0 197.5
+dune-hi-small.png 982 1085 104 52.0 97.0
+film-en-large.png 1315 1418 104 52.0 205.5
+film-en-small.png 966 1069 104 52.0 105.0
+film-hi-large.png 1328 1431 104 52.0 199.0
+film-hi-small.png 979 1082 104 52.0 98.5
+night-en-large.png 1312 1415 104 52.0 207.0
+night-en-small.png 963 1066 104 52.0 106.5
+night-hi-large.png 1325 1428 104 52.0 200.5
+night-hi-small.png 976 1079 104 52.0 100.0
+stage-en-large.png 1319 1422 104 52.0 203.5
+stage-en-small.png 970 1073 104 52.0 103.0
+stage-hi-large.png 1333 1436 104 52.0 196.5
+stage-hi-small.png 984 1087 104 52.0 96.0
+sticker-en-large.png 1317 1420 104 52.0 204.5
+sticker-en-small.png 968 1071 104 52.0 104.0
+sticker-hi-large.png 1331 1434 104 52.0 197.5
+sticker-hi-small.png 982 1085 104 52.0 97.0
+tidal-en-large.png 1317 1420 104 52.0 204.5
+tidal-en-small.png 968 1071 104 52.0 104.0
+tidal-hi-large.png 1331 1434 104 52.0 197.5
+tidal-hi-small.png 982 1085 104 52.0 97.0
+velocity-en-large.png 1312 1415 104 52.0 207.0
+velocity-en-small.png 963 1066 104 52.0 106.5
+velocity-hi-large.png 1325 1428 104 52.0 200.5
+velocity-hi-small.png 976 1079 104 52.0 100.0
+warm-en-large.png 1315 1418 104 52.0 205.5
+warm-en-small.png 966 1069 104 52.0 105.0
+warm-hi-large.png 1328 1431 104 52.0 199.0
+warm-hi-small.png 979 1082 104 52.0 98.5

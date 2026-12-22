@@ -1,0 +1,41 @@
+✔ P006 CLUB keeps the sample price on a solid surface in both locales (11.462961ms)
+✔ P006 CLUB state is reversible and confined to the composition (4.946032ms)
+✔ P006 comparison opens the club, dismisses the menu first and goes back to class (9.243625ms)
+✔ P006 normal debug and release installs keep their own launcher (18.005141ms)
+✔ P006 the local picker preserves the lesson and needs no stored identity (12.000814ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 351.041971
+{"suite_ok":true,"tests":5,"pass":5,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:testDebugUnitTest --tests dev.tribe.app.glass.ClubStateTest :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 10s
+<testsuite name="dev.tribe.app.glass.ClubStateTest" tests="2" skipped="0" failures="0" errors="0">
+  <testcase name="repeatedAndLateTransitionsHaveNoEffect" classname="dev.tribe.app.glass.ClubStateTest" time="0.005"/>
+  <testcase name="joinRequiresARequestAndCanBeUndone" classname="dev.tribe.app.glass.ClubStateTest" time="0.001"/>
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Tribe Demo'
+application-label-hi:'Tribe डेमो'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+    resource 0x7f090015 string/club_notice
+      () "Demo only. No charge."
+      (hi) "सिर्फ़ डेमो है। कोई शुल्क नहीं लगेगा।"
+--
+    resource 0x7f090017 string/club_price
+      () "₹99 per month"
+      (hi) "₹99 प्रति माह"
+--
+    resource 0x7f090019 string/club_title
+      () "Orbit Club"
+      (hi) "ऑर्बिट क्लब"
+Local demo signature verified.
+647ef72ba26cff8a017eefb6798a49393ebd2959d5a4efa8e37089bfd0a89522  Tribe-Design-Demo.apk
+10034315 Tribe-Design-Demo.apk

@@ -1,0 +1,19 @@
+$ ./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests dev.tribe.app.glass.ContrastTest --tests dev.tribe.app.glass.DirectionTest
+<testsuite name="dev.tribe.app.glass.ContrastTest" tests="3" skipped="0" failures="0" errors="0">
+  <testcase name="glassRolesAcrossAllDirections" classname="dev.tribe.app.glass.ContrastTest" time="0.108"/>
+  <testcase name="reportsTheFailingClubLabel" classname="dev.tribe.app.glass.ContrastTest" time="0.002"/>
+  <testcase name="largeTitleAndBodyHaveDifferentFloors" classname="dev.tribe.app.glass.ContrastTest" time="0.008"/>
+<testsuite name="dev.tribe.app.glass.DirectionTest" tests="6" skipped="0" failures="0" errors="0">
+  <testcase name="darkInkOnWhiteIsAsLegibleAsWhiteOnBlack" classname="dev.tribe.app.glass.DirectionTest" time="0.001"/>
+  <testcase name="textSupportsBothScripts" classname="dev.tribe.app.glass.DirectionTest" time="0.003"/>
+  <testcase name="fadingInkCanFailEvenWhenTheSolidInkPasses" classname="dev.tribe.app.glass.DirectionTest" time="0.002"/>
+  <testcase name="screenOutlineContrastsWithRowAndSheet" classname="dev.tribe.app.glass.DirectionTest" time="0.0"/>
+  <testcase name="readableAcrossAllDirections" classname="dev.tribe.app.glass.DirectionTest" time="0.002"/>
+  <testcase name="lessonMarksRemainDistinctOnTheBrightestPanel" classname="dev.tribe.app.glass.DirectionTest" time="0.0"/>
+$ ./gradlew --offline --console=plain --max-workers=2 :app:check --dry-run
+:app:testDebugUnitTest SKIPPED
+:app:test SKIPPED
+:app:check SKIPPED
+BUILD SUCCESSFUL in 1s
+$ node scripts/mutate.mjs specs/P006-2/defects/contrast.json
+{"planted":4,"caught":4,"survived":[]}

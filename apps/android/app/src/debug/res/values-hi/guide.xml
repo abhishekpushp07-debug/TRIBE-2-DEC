@@ -1,0 +1,24 @@
+<resources>
+    <string name="guide_title">डिज़ाइन गाइड</string>
+    <string name="guide_back">वापस</string>
+    <string name="guide_colours">रंग</string>
+    <string name="guide_ink">लिखावट</string>
+    <string name="guide_surface">सतह</string>
+    <string name="guide_action">बटन</string>
+    <string name="guide_type">अक्षरों का आकार</string>
+    <string name="guide_sizes">शीर्षक\u00a0%1$d\u00a0sp · पाठ\u00a0%2$d\u00a0sp</string>
+    <string name="guide_timeline">टाइमलाइन आज़माएँ</string>
+    <string name="guide_reset">रीसेट करें</string>
+    <string name="guide_states">स्क्रीन की स्थितियाँ · %1$d/5</string>
+    <string name="guide_next_state">अगली स्थिति</string>
+    <string name="upload_title">अपलोड का नमूना</string>
+    <string name="upload_active">अपलोड जारी है</string>
+    <string name="upload_paused">रुका हुआ है</string>
+    <string name="upload_complete">पूरा हुआ</string>
+    <string name="upload_pause">रोकें</string>
+    <string name="upload_resume">जारी रखें</string>
+    <string name="upload_next">अगला भाग</string>
+    <string name="upload_restart">फिर शुरू करें</string>
+    <string name="upload_amount">%2$d में से %1$d\u00a0एमबी की पुष्टि</string>
+    <string name="upload_percent">%1$d%%</string>
+</resources>

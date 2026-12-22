@@ -1,0 +1,6 @@
+<resources>
+    <string name="mini_minimize">छोटा करें</string>
+    <string name="mini_open">प्लेयर खोलें</string>
+    <string name="mini_dismiss">छोटा प्लेयर बंद करें</string>
+    <string name="mini_paused">रुका है · 00:%1$02d · %2$s</string>
+</resources>

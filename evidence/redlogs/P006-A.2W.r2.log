@@ -1,0 +1,27 @@
+✔ P006 the guide opens in the picker and returns without pushing a scene (12.244499ms)
+✔ P006 the guide displays live token values and resets its own timeline (0.911078ms)
+✖ P006 both scripts describe the guide and keep matching format arguments (15.488865ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 456.309606
+
+✖ failing tests:
+
+test at apps/android/test/guide.test.mjs:46:1
+✖ P006 both scripts describe the guide and keep matching format arguments (15.488865ms)
+  AssertionError [ERR_ASSERTION]: Title %1$d sp · Body %2$d sp
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/guide.test.mjs:69:16)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

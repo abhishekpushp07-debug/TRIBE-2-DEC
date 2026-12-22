@@ -1,0 +1,46 @@
+✖ P006 feedback delegates to Android with no vibration permission or override (11.090788ms)
+✖ P006 feedback follows state changes and intentional release only (21.487672ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 201.003198
+
+✖ failing tests:
+
+test at apps/android/test/feedback.test.mjs:5:1
+✖ P006 feedback delegates to Android with no vibration permission or override (11.090788ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(map.includes("performHapticFeedback(effect)"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/feedback.test.mjs:7:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/feedback.test.mjs:13:1
+✖ P006 feedback follows state changes and intentional release only (21.487672ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(host.includes("if (feed != it) view.signal(Feedback.SELECTION)"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/feedback.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

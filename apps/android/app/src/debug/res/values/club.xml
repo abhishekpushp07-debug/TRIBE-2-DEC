@@ -1,0 +1,13 @@
+<resources>
+    <string name="club_title">Orbit Club</string>
+    <string name="club_tier">Studio membership</string>
+    <string name="club_details">Get early access to new tracks and join the monthly listening session.</string>
+    <string name="club_price">₹99 per month</string>
+    <string name="club_notice">Demo only. No charge.</string>
+    <string name="club_join">Join</string>
+    <string name="club_joining">Joining…</string>
+    <string name="club_joined">Joined</string>
+    <string name="club_leave">Leave demo club</string>
+    <string name="club_open">Open club</string>
+    <string name="club_lesson">Back to class</string>
+</resources>

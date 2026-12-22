@@ -1,0 +1,65 @@
+✖ P006 debug directions match the ten written recipes (9.658408ms)
+✖ P006 static skies cache every direction without frame scheduling (4.099864ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.660918
+
+✖ failing tests:
+
+test at apps/android/test/directions.test.mjs:27:1
+✖ P006 debug directions match the ten written recipes (9.658408ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'ASTRA',
+  -   'TIDAL',
+  -   'DUNE',
+  -   'NIGHT',
+  -   'STAGE',
+  -   'FILM',
+  -   'BLOOM',
+  -   'WARM',
+  -   'STICKER',
+  -   'VELOCITY'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/directions.test.mjs:31:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [
+      'ASTRA',   'TIDAL',
+      'DUNE',    'NIGHT',
+      'STAGE',   'FILM',
+      'BLOOM',   'WARM',
+      'STICKER', 'VELOCITY'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/android/test/directions.test.mjs:52:1
+✖ P006 static skies cache every direction without frame scheduling (4.099864ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Modifier\.galaxy\(direction: Direction\)/u. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/directions.test.mjs:54:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /Modifier\.galaxy\(direction: Direction\)/u,
+    operator: 'match',
+    diff: 'simple'
+  }

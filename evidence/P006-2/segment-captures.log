@@ -1,0 +1,29 @@
+Matched 36 source inputs to 7166e09d9604110bdf53c05281bc85ab2510e8a8
+lesson-class • 40 distinct PNGs, correct dimensions, RGB and CRCs
+lesson-menu • 4 distinct PNGs, correct dimensions, RGB and CRCs
+compact-ClassRender • 2 methods passed
+remaining-ClassRender • 4 methods passed
+remaining-LessonPickerRender • 4 methods passed
+44 file hashes and 44 distinct decoded images
+picker-en-large.png screen (824, 1830) dialog (824, 1296) top 267 rounded channels 1 largest delta 1 text region identical
+picker-en-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 1 largest delta 1 text region identical
+picker-hi-large.png screen (824, 1830) dialog (824, 1296) top 267 rounded channels 1 largest delta 1 text region identical
+picker-hi-small.png screen (640, 1280) dialog (640, 1280) top 0 rounded channels 1 largest delta 1 text region identical
+compactHindi passed
+largeEnglish passed
+compactEnglish passed
+largeHindi passed
+small 20 frames x inclusive [('274-363', '376-465', '478-567')] top y 871 885 bottom y 882 896 changed pixel range 3180 3180
+large 20 frames x inclusive [('352-471', '484-603', '616-735')] top y 1228 1242 bottom y 1239 1253 changed pixel range 4260 4260
+Sampled center contrast before 1.75–2.16 after 8.07–9.66
+Picker out 4 of 4 byte-identical
+Picker dialog 4 of 4 byte-identical
+✔ P006 keeps 200 unique resting captures and eight separate menu cases (715.003815ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 816.89399

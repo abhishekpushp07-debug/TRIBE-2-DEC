@@ -1,0 +1,99 @@
+# P006-2 · Design comparison tasks
+
+- [x] T001 [overview] Restate 2A with the reference map in `specs/P006-2/brief.md`, acceptance checks in `specs/P006-2/spec.md` and approach in `specs/P006-2/plan.md`.
+- [x] T002 [head-band] Record 2B primary sources, dates and limits in `specs/P006-2/research.md`.
+- [x] T003 [overview] Record 2C source observations at the P006-1 checkpoint in `evidence/P006-2/home-source.md`.
+- [ ] T004 [head-band] Complete 2C after captures and phone evidence with the native audit in `evidence/P006-2/home-review.md`.
+- [x] T005 [head-band] Write 2D's ten proposals, common screen content and motion targets in `specs/P006-2/directions.md`.
+- [x] T006 [overview] Record the first 2E slice in `specs/P006-2/spec.md`, `specs/P006-2/plan.md` and `specs/P006-2/tasks.md`.
+- [x] T007 [head-band] Pin R10 and R11 in `apps/android/test/directions.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt` before code.
+- [x] T008 [head-band] Implement the static comparison in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Direction.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GalaxyBackdrop.kt`.
+- [x] T009 [overview] Record 2E recipe, type, contrast and debug compilation checks in `evidence/P006-2/directions.log`.
+- [x] T010 [head-band] Pin the demo lesson in `apps/android/test/lesson.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Lesson.test.kt`.
+- [x] T011 [head-band] Build the local fixture and reversible lesson flow in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Lesson.kt`.
+- [x] T012 [head-band] Render the class in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt` and the cached record art in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/RecordCover.kt`.
+- [x] T013 [head-band] Localize `apps/android/app/src/debug/res/values/lesson.xml` and `apps/android/app/src/debug/res/values-hi/lesson.xml`. Record the scoped result in `evidence/P006-2/lesson.log`.
+- [x] T014 [head-band] Check the selector's measured target in `apps/android/test/lesson.test.mjs` and center the button in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt`.
+- [x] T015 [overview] Save CLASS reference images in `apps/android/app/src/test/screenshots/class/` and index them in `reports/P006-2.md` and `PREVIEW.md`. Capture notes are in `evidence/P006-2/class-captures.log` and `evidence/P006-2/selector-bounds.txt`.
+- [x] T016 [head-band] Cover the optional comparison build in `apps/android/test/comparison.test.mjs`.
+- [x] T017 [head-band] Bind the opt-in variant in `apps/android/app/build.gradle.kts` and `apps/android/app/src/debug/compare/AndroidManifest.xml`.
+- [x] T018 [head-band] Add the local picker in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt` and `apps/android/app/src/debug/res/values/compare.xml` and `apps/android/app/src/debug/res/values-hi/compare.xml`.
+- [x] T019 [overview] Record package isolation and instructions in `evidence/P006-2/comparison.log` and `PREVIEW.md`.
+- [x] T020 [overview] Record the design dialog at both sizes in `apps/android/app/src/test/screenshots/picker/`, `evidence/P006-2/picker-captures.log`, `reports/P006-2.md` and `PREVIEW.md`.
+- [x] T021 [head-band] Specify membership and the navigation contract in `apps/android/test/club.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/ClubState.test.kt`.
+- [x] T022 [head-band] Implement the local tier with `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubState.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubScene.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClubCover.kt`.
+- [x] T023 [head-band] Connect `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt` to `apps/android/app/src/debug/res/values/club.xml` and `apps/android/app/src/debug/res/values-hi/club.xml`.
+- [x] T024 [overview] Record build and interaction scope in `evidence/P006-2/club.log` and image checks in `reports/P006-2.md`. Update `PREVIEW.md`.
+- [x] T025 [overview] Add `apps/android/app/src/test/screenshots/club/`, refresh `apps/android/app/src/test/screenshots/picker/`, and capture `apps/android/app/src/test/screenshots/club-picker/`. Keep the measured heights and dialog checks in `evidence/P006-2/club-captures.log`.
+- [x] T026 [head-band] Pin Player behavior in `apps/android/test/player.test.mjs`, `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/PlayerState.test.kt`.
+- [x] T027 [head-band] Implement Player in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerScene.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerState.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/EpisodeCover.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Timeline.kt`, `apps/android/app/src/debug/res/values/player.xml`, `apps/android/app/src/debug/res/values-hi/player.xml`.
+- [x] T028 [head-band] Pin Feed behavior in `apps/android/test/feed.test.mjs`, `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/FeedState.test.kt`.
+- [x] T029 [head-band] Implement Feed in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/FeedScene.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/FeedState.kt`, `apps/android/app/src/debug/res/values/feed.xml`, `apps/android/app/src/debug/res/values-hi/feed.xml`.
+- [x] T030 [head-band] Pin Paywall behavior in `apps/android/test/paywall.test.mjs`, `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/PaywallState.test.kt`.
+- [x] T031 [head-band] Implement Paywall in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PaywallScene.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PaywallState.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ConfirmationRail.kt`, `apps/android/app/src/debug/res/values/paywall.xml`, `apps/android/app/src/debug/res/values-hi/paywall.xml`.
+- [x] T032 [head-band] Pin Comparison behavior in `apps/android/test/scenes.test.mjs`, `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/SceneHistory.test.kt`.
+- [x] T033 [head-band] Implement Comparison in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/SceneHistory.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignButton.kt`, `apps/android/app/src/debug/res/values/scenes.xml`, `apps/android/app/src/debug/res/values-hi/scenes.xml`.
+- [x] T034 [overview] Record the five-screen build and scoped checks in `evidence/P006-2/scenes.log`. Share the debug reader in `apps/android/test/glass-source.ts`. Update `apps/android/test/club.test.mjs`, `apps/android/test/test-names.json` and `PREVIEW.md` for the expanded picker.
+- [x] T035 [overview] Exercise all five scenes through the comparison activity and its windows. Save the local trace in `evidence/P006-2/scenes-touch.log`.
+- [x] T036 [overview] Save the remaining 120 base views in `apps/android/app/src/test/screenshots/feed/`, `apps/android/app/src/test/screenshots/player/` and `apps/android/app/src/test/screenshots/paywall/`. Record both menus in the existing picker folders and results in `evidence/P006-2/scenes-captures.log`, `reports/P006-2.md` and `PREVIEW.md`.
+- [x] T037 [overview] Reject missing or repeated cases and mismatched PNG dimensions in `apps/android/test/comparison-images.test.mjs`. Record the R8 result with the captures.
+- [x] T038 [overview] Exercise 200% text with both languages in the 320 × 640 dp Android host. Preserve width flags in `evidence/P006-2/large-text.log` and record the limits in `reports/P006-2.md`.
+- [x] T039 [head-band] Pin R24–R26 in `apps/android/test/quality.test.mjs` and `apps/android/app/src/test/kotlin/dev/tribe/app/design/QualitySession.test.kt`.
+- [x] T040 [head-band] Implement `apps/android/app/src/main/kotlin/dev/tribe/app/design/QualitySession.kt` and `apps/android/app/src/main/kotlin/dev/tribe/app/design/PhoneSignals.kt`.
+- [x] T041 [overview] Save the scoped results in `evidence/P006-2/quality.log` and refresh `apps/android/test/test-names.json`.
+- [x] T042 [overview] Supplement the large-type trace with `evidence/P006-2/price-text.log` and `reports/P006-2.md`.
+- [x] T043 [head] Initialize once in `apps/android/app/src/main/kotlin/dev/tribe/app/TribeApplication.kt`.
+- [x] T044 [overview] Verify R5 and R26 after the five-screen build. Inspect the unsigned release manifest, resources and R8 class mapping locally and record the scope in `evidence/P006-2/isolation.log` and `reports/P006-2.md`.
+- [x] T045 [overview] Compare the native captures and record the static results in `design/scorecard.md` and `evidence/P006-2/panel-contrast.log`.
+- [ ] T046 [overview] Add device timing, bundle cost and the final choice in `design/scorecard.md` once measured.
+- [x] T047 [head-band] Distinguish completion by shape in `apps/android/test/lesson.test.mjs`, check worst-case contrast in `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt` and update `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt`.
+- [x] T048 [overview] Refresh the isolated build and progress checks in `evidence/P006-2/segments.log` and `apps/android/test/test-names.json`.
+- [x] T049 [overview] Recheck `apps/android/app/src/test/screenshots/class/` and `apps/android/app/src/test/screenshots/picker/`. Record the new scope in `reports/P006-2.md` and `evidence/P006-2/segment-captures.log`.
+- [x] T050 [head-band] Check R29 in `apps/android/test/scenes.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt`.
+- [x] T051 [head-band] Outline the selected screen in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
+- [x] T052 [overview] Update `apps/android/test/test-names.json` and save the focused checks in `evidence/P006-2/screen-outline.log`.
+- [x] T053 [overview] Refresh `apps/android/app/src/test/screenshots/club-picker/`, `reports/P006-2.md` and `PREVIEW.md` with the separate comparison build.
+- [x] T054 [head-band] Specify R30 and R31 in `apps/android/test/guide.test.mjs`.
+- [x] T055 [head-band] Add `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`. Translate `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
+- [x] T056 [overview] Record the checks in `evidence/P006-2/guide.log` and update `apps/android/test/test-names.json`.
+- [x] T057 [overview] Refresh `apps/android/app/src/test/screenshots/picker/`, add `apps/android/app/src/test/screenshots/guide/` and document navigation in `PREVIEW.md` and `reports/P006-2.md`.
+- [x] T058 [head-band] Publish the local reference for future screens in `design/galaxy-glass.md` and link it from `design/scorecard.md`.
+- [x] T059 [head-band] Keep the type sizes together at large scale in `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml` with a regression check in `apps/android/test/guide.test.mjs`.
+- [x] T060 [head-band] Pin R33 and R34 in `apps/android/test/mini-player.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/SceneHistory.test.kt`.
+- [x] T061 [head-band] Connect the paused snapshot in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/SceneHistory.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
+- [x] T062 [head-band] Add the controls to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerScene.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/FeedScene.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniPlayer.kt`. Translate `apps/android/app/src/debug/res/values/mini_player.xml` and `apps/android/app/src/debug/res/values-hi/mini_player.xml`.
+- [x] T063 [overview] Refresh `apps/android/test/test-names.json` and record scoped checks in `evidence/P006-2/mini-player.log`.
+- [x] T064 [overview] Verify the bilingual interaction on the Android host. Refresh the Player and mini player captures in `apps/android/app/src/test/screenshots/player/` and `apps/android/app/src/test/screenshots/mini-player/`, `PREVIEW.md` and `reports/P006-2.md`.
+- [x] T065 [head-band] Pin R35 and R36 in `apps/android/test/feedback.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Feedback.test.kt`.
+- [x] T066 [head-band] Apply the platform map in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Feedback.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerScene.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ConfirmationRail.kt`.
+- [x] T067 [overview] Refresh `apps/android/test/test-names.json`, record `evidence/P006-2/feedback.log` and describe behavior in `PREVIEW.md`.
+- [x] T068 [overview] Verify host events and debug permissions in `evidence/P006-2/feedback-host.log` and `reports/P006-2.md`.
+- [x] T069 [head-band] Pin R37 in `apps/android/test/scenes.test.mjs`.
+- [x] T070 [head-band] Give the current scene its localized pane title in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
+- [x] T071 [overview] Update `apps/android/test/test-names.json` and record the checks and comparison build in `evidence/P006-2/pane-title.log`.
+- [x] T072 [overview] Record the localized native pane checks in `evidence/P006-2/pane-title-host.log` and `reports/P006-2.md`.
+- [x] T073 [head-band] Pin R38 in `apps/android/test/scenes.test.mjs` and carry the selected resources into dialogs in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
+- [x] T074 [overview] Refresh `apps/android/test/test-names.json` and save the scoped results in `evidence/P006-2/dialog-language.log`.
+- [x] T075 [overview] Compare both language switches on the native host in `evidence/P006-2/dialog-language-host.log` and `reports/P006-2.md`.
+- [x] T076 [head-band] Reproduce the opacity and reversed text errors in `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt` and reuse the corrected check.
+- [x] T077 [head] Cover the role matrix and failing pairs in `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.test.kt`. Implement `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt` and apply the checks in `specs/P006-2/defects/contrast.json` and register the paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T078 [overview] Save the focused Android checks in `evidence/P006-2/contrast.log` and document their scope in `design/scorecard.md`.
+- [x] T079 [overview] Connect the Android contrast check to the root verification recipe during integration and verify its bound P001-A.B cases.
+- [x] T080 [head-band] Pin R41 and R42 in `apps/android/test/guide.test.mjs`.
+- [x] T081 [head-band] Add the state panel to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` with labels in `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
+- [x] T082 [overview] Update `apps/android/test/test-names.json`, `PREVIEW.md` and `evidence/P006-2/guide-states.log`.
+- [x] T083 [overview] Check the sample on the native host and record scope and limits in `evidence/P006-2/guide-states-host.log` and `reports/P006-2.md`.
+- [x] T084 [head] Pin R43 in `apps/android/test/contrast-make.test.mjs`, connect `Makefile` and register the checks in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T085 [overview] Refresh `apps/android/test/test-names.json`, `specs/P001-A.SUITE/CARD.md`, `evidence/P001-A.B.mut-make/mutations.json`, `evidence/P006-2/contrast-make.log` and the command in `design/scorecard.md`.
+- [x] T086 [head-band] Pin R44 and R45 in `apps/android/test/mini-player.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/MiniSwipe.test.kt`.
+- [x] T087 [head-band] Handle swipes in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniSwipe.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniPlayer.kt`.
+- [x] T088 [overview] Update `apps/android/test/test-names.json` and record scoped checks in `evidence/P006-2/mini-swipe.log`.
+- [x] T089 [overview] Verify native input in `evidence/P006-2/mini-swipe-host.log` and `evidence/P006-2/mini-swipe-inputs.txt` and document the gesture in `reports/P006-2.md` and `PREVIEW.md`.
+- [x] T090 [head-band] Pin R46 and R47 in `apps/android/test/upload.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/UploadProgress.test.kt`.
+- [x] T091 [head-band] Add `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadProgress.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/UploadRing.kt` to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt` with `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml`.
+- [x] T092 [overview] Refresh `apps/android/test/test-names.json` and record the focused checks in `evidence/P006-2/upload.log`.
+- [x] T093 [overview] Record the host checks in `evidence/P006-2/upload-host.log`, `evidence/P006-2/upload-inputs.txt` and `evidence/P006-2/guide-upload/`. Document the example in `reports/P006-2.md` and `PREVIEW.md`.
+- [x] T094 [head-band] Pin R48 and R49 in `apps/android/test/lesson-toast.test.mjs` and refresh `apps/android/test/test-names.json`.
+- [x] T095 [head-band] Add the confirmation to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt` with `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/GlassToast.kt` and `apps/android/app/src/debug/res/values/lesson.xml` and `apps/android/app/src/debug/res/values-hi/lesson.xml`.
+- [x] T096 [overview] Record the focused checks in `evidence/P006-2/lesson-toast.log` and `evidence/P006-2/lesson-toast-host.log`, input hashes in `evidence/P006-2/lesson-toast-inputs.txt` and captures in `evidence/P006-2/lesson-toast/`. Document the preview in `reports/P006-2.md` and `PREVIEW.md`.
+- [x] T097 [head-band] Check only lesson confirmation faults in `specs/P006-2/defects/lesson-toast.json` and `evidence/P006-A.2M.mut-toast/mutations.json`.

@@ -1,0 +1,61 @@
+P006-A.2W at 0f3d360, comparison launcher only
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:assembleDebug
+BUILD SUCCESSFUL in 5s
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+Verified signature and same certificate as the preceding local demo.
+ecccf51b3e57e2dcb102307991ae8431a73b4fcc86beb3e915134b44c94e17cb  Tribe-Design-Demo.apk
+10230237 Tribe-Design-Demo.apk
+aapt2 resource dump, string/guide_ entries in English and Hindi
+Comparison 10. Existing unsigned release at d7ae79c 0.
+No changes to main, release or app build configuration since the release measurement.
+08c18df2df201c83cd4d28547e3e33654d0903a8b951f984e7d4023d0e85e8e0  apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+Native Android 37 test host. Default font scale.
+units matched 39 source inputs to 0f3d3607af60470275f6977b87846a33c7afcca2 before and after capture
+picker-en-large.png screen 824x1830 dialog 824x1392 top 219 opaque pixels 1144830 rounded channels 1 max delta 1
+guide-en-large.png screen 824x1830 dialog 824x1830 top 0 opaque pixels 1507920 rounded channels 7 max delta 6
+guide-en-large.png 4 differing pixels on line cap or sky only. All text pixels identical.
+en-large all 10 design actions, only Astra selected. Guide label, three swatches, sample and timeline at 13/42 seconds passed.
+picker-en-small.png screen 640x1280 dialog 640x1280 top 0 opaque pixels 817022 rounded channels 1 max delta 1
+guide-en-small.png screen 640x1280 dialog 640x1280 top 0 opaque pixels 819200 rounded channels 5 max delta 6
+guide-en-small.png 2 differing pixels on line cap or sky only. All text pixels identical.
+en-small all 10 design actions, only Astra selected. Guide label, three swatches, sample and timeline at 13/42 seconds passed.
+picker-hi-large.png screen 824x1830 dialog 824x1392 top 219 opaque pixels 1144830 rounded channels 1 max delta 1
+guide-hi-large.png screen 824x1830 dialog 824x1830 top 0 opaque pixels 1507920 rounded channels 6 max delta 6
+guide-hi-large.png 3 differing pixels on line cap or sky only. All text pixels identical.
+hi-large all 10 design actions, only Astra selected. Guide label, three swatches, sample and timeline at 13/42 seconds passed.
+picker-hi-small.png screen 640x1280 dialog 640x1280 top 0 opaque pixels 817022 rounded channels 1 max delta 1
+guide-hi-small.png screen 640x1280 dialog 640x1280 top 0 opaque pixels 819200 rounded channels 5 max delta 6
+guide-hi-small.png 2 differing pixels on line cap or sky only. All text pixels identical.
+hi-small all 10 design actions, only Astra selected. Guide label, three swatches, sample and timeline at 13/42 seconds passed.
+8 distinct stacked captures in verified/0f3d360
+English Small guide contains full caption and four nonbreaking spaces.
+guide-out/guide-en-small.png byte-identical to ccd44f2
+picker-out/picker-en-small.png byte-identical to ccd44f2
+English Large guide contains full caption and four nonbreaking spaces.
+guide-out/guide-en-large.png byte-identical to ccd44f2
+picker-out/picker-en-large.png byte-identical to ccd44f2
+Hindi Small guide contains full caption and four nonbreaking spaces.
+guide-out/guide-hi-small.png byte-identical to ccd44f2
+picker-out/picker-hi-small.png byte-identical to ccd44f2
+Hindi Large guide contains full caption and four nonbreaking spaces.
+guide-out/guide-hi-large.png byte-identical to ccd44f2
+picker-out/picker-hi-large.png byte-identical to ccd44f2
+Large Hindi text differences from ccd44f2 at 200% scale
+hi-200-swatches.png 7058 changed pixels within (64, 931, 540, 1068) exclusive.
+No changes outside type caption.
+hi-200-timeline.png 7058 changed pixels within (64, 631, 540, 768) exclusive.
+No changes outside type caption.
+883e94aa8614d32ab7ff9ab4f470ecba8e11b62e1862674ce2b7d8384c937db2  picker-en-large.png
+990279151a8426ed545afa50641320dbca446dcd97f330f000bd83384a3590fb  picker-en-small.png
+83138874b7cf4504a126c36c77fb3de10c25ad37f83cc7307fe3f44e04ae7199  picker-hi-large.png
+59e6aed5479c1236c092887e837e29006629e6fd320f48bc51918378677a6919  picker-hi-small.png
+e95e3391b1813f2e5ddab5a464c21cf241dddb4cbe21567abfcc197533564186  guide-en-large.png
+cfea53759a328a91339ffac945ae315acfb7a410e30699dc3fce1bb1ce9bb0fb  guide-en-small.png
+be61cbe7541b38d65a0b46c6922144fb42887c6217375177df9a90bf0ac63b2b  guide-hi-large.png
+6565ea0e7b65a7d7c67e4d10d0a037e7adba82cd4d6b2a15d51c1f441c4553f3  guide-hi-small.png
+df8281d3830623b1eaca1ab3b908d9880312d0e6d6c9d33dcf6991f313375292  en-200-swatches.png
+c2e8da2b8f296ade35019eade991fa8bf7432e28c4ff693fa3e86f066639183e  en-200-timeline.png
+e91e2719ace2a7b8ef7f561e09610fbd19b78985067e02ebfdab19fc9d21922a  hi-200-swatches.png
+1b480d542f217052fc139aa6143ddb10d67e1db420d156d8934995ad9d9f1937  hi-200-timeline.png

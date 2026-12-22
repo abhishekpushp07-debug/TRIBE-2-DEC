@@ -1,0 +1,9 @@
+<resources>
+    <string name="scenes_class">Music lesson</string>
+    <string name="scenes_club">Orbit Club</string>
+    <string name="scenes_feed">Feed</string>
+    <string name="scenes_player">Episode player</string>
+    <string name="scenes_paywall">Price preview</string>
+    <string name="scenes_choose">Choose a screen</string>
+    <string name="scenes_designs">Back to designs</string>
+</resources>

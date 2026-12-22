@@ -1,0 +1,11 @@
+<resources>
+    <string name="paywall_episode">Single episode</string>
+    <string name="paywall_price">One-time ₹19</string>
+    <string name="paywall_notice">Demo only. No charge.</string>
+    <string name="paywall_slide">Slide to confirm the demo</string>
+    <string name="paywall_confirm">Confirm demo · ₹19</string>
+    <string name="paywall_later">Not now</string>
+    <string name="paywall_result">Demo confirmed. No payment was taken.</string>
+    <string name="paywall_reset">Try again</string>
+    <string name="paywall_back">Go back</string>
+</resources>

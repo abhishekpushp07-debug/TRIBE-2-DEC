@@ -42,3 +42,6 @@
 - P006-1 registers session and screen state, encrypted phone, query and draft storage, notification routing, tests and evidence. The query cases include delivery deadlines and the bound mutations.
 - P006-1 lists account cancellation, identity checks, sign-out and superseded navigation evidence.
 - P006-1 covers the network-state permission, startup bounds, reconnect handling, language setting tests, failure messages and device transfer exclusions. It includes the draft record budget, acknowledgement bounds, health body checks and their mutation results.
+- P006-1 registers session and screen state, encrypted phone, query and draft storage, notification routing, tests and evidence.
+- P006-1 lists account cancellation, identity checks and sign-out evidence.
+- P006-1 covers the network-state-only permission, startup bounds, reconnect handling and failure message checks. P006-2 registers the Android contrast checker, its JVM cases, Makefile wiring checks and evidence.

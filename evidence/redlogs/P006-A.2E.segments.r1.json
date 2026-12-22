@@ -1,0 +1,24 @@
+{
+ "pocket": "P006-A.2E.segments.r1",
+ "recorded_at": "2026-12-22T00:37:25.177Z",
+ "head": "3ab7b64a7b18b73dd10bee267e92ae2be0b81ce4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt",
+  " M apps/android/test/lesson.test.mjs",
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/lesson.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "at_base": null,
+   "at_record": "fb77668f9332e7576bd733c6c461af18c1edb307"
+  }
+ ],
+ "log": "P006-A.2E.segments.r1.log"
+}

@@ -1,0 +1,29 @@
+{
+ "pocket": "P006-A.2M.swipe.r1",
+ "recorded_at": "2026-12-22T03:13:18.950Z",
+ "head": "f5bb4197bba0cdb67b597033a2e72e82a8bc848b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/mini-player.test.mjs",
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/MiniSwipe.test.kt"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/mini-player.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniSwipe.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniPlayer.kt",
+   "at_base": null,
+   "at_record": "d97755d6b2cff06c954d9c0d236a116d2119d076"
+  }
+ ],
+ "log": "P006-A.2M.swipe.r1.log"
+}

@@ -1,0 +1,22 @@
+{
+ "pocket": "P006-A.2E.lesson.r2",
+ "recorded_at": "2026-12-21T23:58:24.864Z",
+ "head": "7ba53b18f3cf9b18eee5243491ac52eae6f8f9ce",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/android/test/lesson.test.mjs",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern minimum 48 dp hit apps/android/test/lesson.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ClassScene.kt",
+   "at_base": null,
+   "at_record": "7d1724b309f04c207615141b745a8158b0467023"
+  }
+ ],
+ "log": "P006-A.2E.lesson.r2.log"
+}

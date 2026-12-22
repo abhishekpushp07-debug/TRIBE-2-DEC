@@ -1,0 +1,56 @@
+{
+ "pocket": "P006-A.2E.paywall.r1",
+ "recorded_at": "2026-12-22T00:17:28.970Z",
+ "head": "055d61237466f6d934c1103cab43a1cf9bbc3ba8",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/FeedState.test.kt",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/PaywallState.test.kt",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/PlayerState.test.kt",
+  "?? apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/SceneHistory.test.kt",
+  "?? apps/android/test/feed.test.mjs",
+  "?? apps/android/test/paywall.test.mjs",
+  "?? apps/android/test/player.test.mjs",
+  "?? apps/android/test/scenes.test.mjs",
+  "?? evidence/redlogs/P006-A.2E.feed.r1.json",
+  "?? evidence/redlogs/P006-A.2E.feed.r1.log",
+  "?? evidence/redlogs/P006-A.2E.player.r1.json",
+  "?? evidence/redlogs/P006-A.2E.player.r1.log",
+  "?? evidence/redlogs/P006-A.2E.scenes.r1.json",
+  "?? evidence/redlogs/P006-A.2E.scenes.r1.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/paywall.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PaywallScene.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PaywallState.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/ConfirmationRail.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/paywall.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/paywall.xml",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.2E.paywall.r1.log"
+}

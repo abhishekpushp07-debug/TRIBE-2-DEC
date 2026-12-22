@@ -1,0 +1,23 @@
+✔ P006 quality starts once per process without authorizing unmeasured effects (2.274008ms)
+✔ P006 display hints are local, optional and do not start any watchers (23.845827ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 223.908263
+{"suite_ok":true,"tests":2,"pass":2,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests dev.tribe.app.design.QualitySessionTest
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:testDebugUnitTest
+BUILD SUCCESSFUL in 9s
+<testsuite name="dev.tribe.app.design.QualitySessionTest" tests="6" skipped="0" failures="0" errors="0">
+  <testcase name="aMissOnlyDowngradesTheActiveLevelToAProvenFallback" classname="dev.tribe.app.design.QualitySessionTest" time="0.008"/>
+  <testcase name="optionalSignalFailureIsSafeAndCancellationPropagates" classname="dev.tribe.app.design.QualitySessionTest" time="0.003"/>
+  <testcase name="noProofDoesNotTouchDisplayServicesOrRetryOnAnotherActivity" classname="dev.tribe.app.design.QualitySessionTest" time="0.001"/>
+  <testcase name="reducedMotionAndVisibilityOnlyRestrictTheCurrentLevel" classname="dev.tribe.app.design.QualitySessionTest" time="0.0"/>
+  <testcase name="unsupportedOrUnknownPhonesStayStatic" classname="dev.tribe.app.design.QualitySessionTest" time="0.048"/>
+  <testcase name="proofIsSpecificToTheSelectedApiAndLevel" classname="dev.tribe.app.design.QualitySessionTest" time="0.001"/>

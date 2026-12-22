@@ -1,0 +1,245 @@
+Matched 36 source inputs to dd64cf1572e7d702f2346dd7de0ea4b5fb191862
+accessibleComparisons passed
+Android 37 · en_US · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: Switch design, now Astra Tribe · 256.0×50.5 dp
+tap: Switch design, now Astra Tribe
+scroll: 0.0 → 103.0
+visible: Velocity · 296.0×49.0 dp
+layout flag: Velocity · leaf 199 x 66, layout 199 x 66, para 476.0×66.0, last right 198.79688, last bottom 66.0, width overflow true, height overflow false
+text: Velocity · 1 lines, end 8/8, no ellipsis
+visible: Close · 124.0×49.0 dp
+layout flag: Close · leaf 141 x 66, layout 141 x 66, para 216.0×66.0, last right 141.0, last bottom 66.0, width overflow true, height overflow false
+text: Close · 1 lines, end 5/5, no ellipsis
+tap: Close
+visible: Switch design, now Astra Tribe · 256.0×50.5 dp
+tap: Switch design, now Astra Tribe
+visible: Choose a screen · 296.0×49.0 dp
+layout flag: Choose a screen · leaf 416 x 66, layout 416 x 66, para 560.0×66.0, last right 415.48047, last bottom 66.0, width overflow true, height overflow false
+text: Choose a screen · 1 lines, end 15/15, no ellipsis
+tap: Choose a screen
+visible: Orbit Club · 296.0×57.0 dp
+text: Orbit Club · 1 lines, end 10/10, no ellipsis
+tap: Orbit Club
+visible: ₹99 per month · 182.5×33.0 dp
+layout flag: ₹99 per month · leaf 365 x 66, layout 365 x 66, para 440.0×66.0, last right 365.0, last bottom 66.0, width overflow true, height overflow false
+text: ₹99 per month · 1 lines, end 13/13, no ellipsis
+scroll: 0.0 → 130.0
+visible: Join · 252.0×57.0 dp
+layout flag: Join · leaf 108 x 66, layout 108 x 66, para 456.0×66.0, last right 282.0, last bottom 66.0, width overflow true, height overflow false
+text: Join · 1 lines, end 4/4, no ellipsis
+tap: Join
+visible: Joined · 252.0×33.0 dp
+text: Joined · 1 lines, end 6/6, no ellipsis
+scroll: 130.0 → 220.0
+visible: Leave demo club · 252.0×57.0 dp
+layout flag: Leave demo club · leaf 425 x 66, layout 425 x 66, para 456.0×66.0, last right 441.0, last bottom 66.0, width overflow true, height overflow false
+text: Leave demo club · 1 lines, end 15/15, no ellipsis
+tap: Leave demo club
+scroll: 130.0 → 0.0
+visible: Switch design, now Astra Tribe · 256.0×50.5 dp
+tap: Switch design, now Astra Tribe
+visible: Choose a screen · 296.0×49.0 dp
+layout flag: Choose a screen · leaf 416 x 66, layout 416 x 66, para 560.0×66.0, last right 415.48047, last bottom 66.0, width overflow true, height overflow false
+text: Choose a screen · 1 lines, end 15/15, no ellipsis
+tap: Choose a screen
+visible: Price preview · 296.0×57.0 dp
+text: Price preview · 1 lines, end 13/13, no ellipsis
+tap: Price preview
+visible: One-time ₹19 · 168.5×33.0 dp
+layout flag: One-time ₹19 · leaf 337 x 66, layout 337 x 66, para 504.0×66.0, last right 337.0, last bottom 66.0, width overflow true, height overflow false
+text: One-time ₹19 · 1 lines, end 12/12, no ellipsis
+visible: Demo only. No charge. · 252.0×69.5 dp
+text: Demo only. No charge. · 2 lines, end 21/21, no ellipsis
+visible: Confirm demo · ₹19 · 288.0×53.0 dp
+layout flag: Confirm demo · ₹19 · leaf 496 x 66, layout 496 x 66, para 504.0×66.0, last right 500.0, last bottom 66.0, width overflow true, height overflow false
+text: Confirm demo · ₹19 · 1 lines, end 18/18, no ellipsis
+scroll: 0.0 → 120.0
+visible: Not now · 288.0×53.0 dp
+layout flag: Not now · leaf 210 x 66, layout 210 x 66, para 504.0×66.0, last right 357.0, last bottom 66.0, width overflow true, height overflow false
+text: Not now · 1 lines, end 7/7, no ellipsis
+tap: Not now
+visible: Orbit Club · 165.5×43.5 dp
+layout flag: Orbit Club · leaf 331 x 87, layout 331 x 87, para 504.0×87.0, last right 331.0, last bottom 87.0, width overflow true, height overflow false
+text: Orbit Club · 1 lines, end 10/10, no ellipsis
+visible: Switch design, now Astra Tribe · 256.0×50.5 dp
+tap: Switch design, now Astra Tribe
+visible: Choose a screen · 296.0×49.0 dp
+layout flag: Choose a screen · leaf 416 x 66, layout 416 x 66, para 560.0×66.0, last right 415.48047, last bottom 66.0, width overflow true, height overflow false
+text: Choose a screen · 1 lines, end 15/15, no ellipsis
+tap: Choose a screen
+visible: Feed · 296.0×57.0 dp
+text: Feed · 1 lines, end 4/4, no ellipsis
+tap: Feed
+visible: Latest · 140.0×49.0 dp
+layout flag: Latest · leaf 155 x 66, layout 155 x 66, para 248.0×66.0, last right 202.0, last bottom 66.0, width overflow true, height overflow false
+text: Latest · 1 lines, end 6/6, no ellipsis
+tap: Latest
+visible: Like this episode, 128 likes · 97.0×57.0 dp
+tap: Like this episode, 128 likes
+visible: Like this episode, 129 likes · 96.5×57.0 dp
+visible: After the rain · 288.0×283.0 dp
+layout flag: After the rain · leaf 433 x 87, layout 433 x 87, para 512.0×87.0, last right 432.91797, last bottom 87.0, width overflow true, height overflow false
+text: After the rain · 1 lines, end 14/14, no ellipsis
+tap: After the rain
+visible: Scrub · 256.0×48.0 dp
+visible: Scrub · 256.0×48.0 dp
+visible: Speed · 1× · 256.0×53.0 dp
+layout flag: Speed · 1× · leaf 260 x 66, layout 260 x 66, para 472.0×66.0, last right 366.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 1× · 1 lines, end 10/10, no ellipsis
+tap: Speed · 1×
+visible: Playback speed · 261.0×43.5 dp
+layout flag: Playback speed · leaf 522 x 87, layout 522 x 87, para 576.0×87.0, last right 521.45703, last bottom 87.0, width overflow true, height overflow false
+text: Playback speed · 1 lines, end 14/14, no ellipsis
+visible: 0.5× · 288.0×57.0 dp
+text: 0.5× · 1 lines, end 4/4, no ellipsis
+visible: 1× · 288.0×57.0 dp
+text: 1× · 1 lines, end 2/2, no ellipsis
+visible: 1.5× · 288.0×57.0 dp
+text: 1.5× · 1 lines, end 4/4, no ellipsis
+visible: 2× · 288.0×57.0 dp
+text: 2× · 1 lines, end 2/2, no ellipsis
+tap: 2×
+visible: Speed · 2× · 256.0×53.0 dp
+layout flag: Speed · 2× · leaf 260 x 66, layout 260 x 66, para 472.0×66.0, last right 366.0, last bottom 66.0, width overflow true, height overflow false
+text: Speed · 2× · 1 lines, end 10/10, no ellipsis
+visible: Orbit Club · 288.0×126.5 dp
+layout flag: Orbit Club · leaf 252 x 66, layout 252 x 66, para 356.0×66.0, last right 252.0, last bottom 66.0, width overflow true, height overflow false
+text: Orbit Club · 1 lines, end 10/10, no ellipsis
+tap: Orbit Club
+visible: ₹99 per month · 182.5×33.0 dp
+layout flag: ₹99 per month · leaf 365 x 66, layout 365 x 66, para 440.0×66.0, last right 365.0, last bottom 66.0, width overflow true, height overflow false
+text: ₹99 per month · 1 lines, end 13/13, no ellipsis
+scroll: 0.0 → 526.0
+visible: Music lesson · 288.0×126.5 dp
+layout flag: Music lesson · leaf 331 x 66, layout 331 x 66, para 356.0×66.0, last right 331.0, last bottom 66.0, width overflow true, height overflow false
+text: Music lesson · 1 lines, end 12/12, no ellipsis
+tap: Music lesson
+visible: Next lesson · 248.0×69.0 dp
+text: Next lesson · 1 lines, end 11/11, no ellipsis
+visible: Latest · 140.0×49.0 dp
+layout flag: Latest · leaf 155 x 66, layout 155 x 66, para 248.0×66.0, last right 202.0, last bottom 66.0, width overflow true, height overflow false
+text: Latest · 1 lines, end 6/6, no ellipsis
+large text path completed · en
+Android 37 · hi_IN · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 225.5×54.5 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+scroll: 0.0 → 60.0
+visible: Velocity · 296.0×49.0 dp
+layout flag: Velocity · leaf 199 x 66, layout 199 x 66, para 476.0×66.0, last right 198.79688, last bottom 66.0, width overflow true, height overflow false
+text: Velocity · 1 lines, end 8/8, no ellipsis
+visible: बंद करें · 124.0×53.5 dp
+layout flag: बंद करें · leaf 141 x 75, layout 141 x 75, para 216.0×75.0, last right 141.0, last bottom 75.0, width overflow true, height overflow false
+text: बंद करें · 1 lines, end 8/8, no ellipsis
+tap: बंद करें
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 225.5×54.5 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+visible: स्क्रीन चुनें · 296.0×53.5 dp
+layout flag: स्क्रीन चुनें · leaf 192 x 75, layout 192 x 75, para 560.0×75.0, last right 192.0, last bottom 75.0, width overflow true, height overflow false
+text: स्क्रीन चुनें · 1 lines, end 13/13, no ellipsis
+tap: स्क्रीन चुनें
+visible: ऑर्बिट क्लब · 296.0×61.5 dp
+text: ऑर्बिट क्लब · 1 lines, end 11/11, no ellipsis
+tap: ऑर्बिट क्लब
+visible: ₹99 प्रति माह · 145.0×37.5 dp
+layout flag: ₹99 प्रति माह · leaf 290 x 75, layout 290 x 75, para 440.0×75.0, last right 290.0, last bottom 75.0, width overflow true, height overflow false
+text: ₹99 प्रति माह · 1 lines, end 13/13, no ellipsis
+scroll: 0.0 → 193.0
+visible: जुड़ें · 252.0×61.5 dp
+layout flag: जुड़ें · leaf 85 x 75, layout 85 x 75, para 456.0×75.0, last right 271.0, last bottom 75.0, width overflow true, height overflow false
+text: जुड़ें · 1 lines, end 6/6, no ellipsis
+tap: जुड़ें
+visible: जुड़ गए · 252.0×37.5 dp
+text: जुड़ गए · 1 lines, end 7/7, no ellipsis
+scroll: 193.0 → 292.0
+visible: डेमो क्लब छोड़ें · 252.0×61.5 dp
+layout flag: डेमो क्लब छोड़ें · leaf 327 x 75, layout 327 x 75, para 456.0×75.0, last right 392.0, last bottom 75.0, width overflow true, height overflow false
+text: डेमो क्लब छोड़ें · 1 lines, end 16/16, no ellipsis
+tap: डेमो क्लब छोड़ें
+scroll: 193.0 → 0.0
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 225.5×54.5 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+visible: स्क्रीन चुनें · 296.0×53.5 dp
+layout flag: स्क्रीन चुनें · leaf 192 x 75, layout 192 x 75, para 560.0×75.0, last right 192.0, last bottom 75.0, width overflow true, height overflow false
+text: स्क्रीन चुनें · 1 lines, end 13/13, no ellipsis
+tap: स्क्रीन चुनें
+visible: कीमत का डेमो · 296.0×61.5 dp
+text: कीमत का डेमो · 1 lines, end 12/12, no ellipsis
+tap: कीमत का डेमो
+visible: एक बार ₹19 · 138.5×37.5 dp
+layout flag: एक बार ₹19 · leaf 277 x 75, layout 277 x 75, para 504.0×75.0, last right 277.0, last bottom 75.0, width overflow true, height overflow false
+text: एक बार ₹19 · 1 lines, end 10/10, no ellipsis
+visible: सिर्फ़ डेमो है। कोई शुल्क नहीं लगेगा। · 252.0×73.5 dp
+text: सिर्फ़ डेमो है। कोई शुल्क नहीं लगेगा। · 2 lines, end 37/37, no ellipsis
+scroll: 0.0 → 192.0
+visible: डेमो की पुष्टि करें · ₹19 · 288.0×57.5 dp
+layout flag: डेमो की पुष्टि करें · ₹19 · leaf 488 x 75, layout 488 x 75, para 504.0×75.0, last right 496.0, last bottom 75.0, width overflow true, height overflow false
+text: डेमो की पुष्टि करें · ₹19 · 1 lines, end 25/25, no ellipsis
+visible: अभी नहीं · 288.0×57.5 dp
+layout flag: अभी नहीं · leaf 203 x 75, layout 203 x 75, para 504.0×75.0, last right 354.0, last bottom 75.0, width overflow true, height overflow false
+text: अभी नहीं · 1 lines, end 8/8, no ellipsis
+tap: अभी नहीं
+visible: ऑर्बिट क्लब · 177.5×49.5 dp
+layout flag: ऑर्बिट क्लब · leaf 355 x 99, layout 355 x 99, para 504.0×99.0, last right 354.38672, last bottom 99.0, width overflow true, height overflow false
+text: ऑर्बिट क्लब · 1 lines, end 11/11, no ellipsis
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 225.5×54.5 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+visible: स्क्रीन चुनें · 296.0×53.5 dp
+layout flag: स्क्रीन चुनें · leaf 192 x 75, layout 192 x 75, para 560.0×75.0, last right 192.0, last bottom 75.0, width overflow true, height overflow false
+text: स्क्रीन चुनें · 1 lines, end 13/13, no ellipsis
+tap: स्क्रीन चुनें
+visible: फ़ीड · 296.0×61.5 dp
+text: फ़ीड · 1 lines, end 4/4, no ellipsis
+tap: फ़ीड
+visible: नया · 140.0×53.5 dp
+layout flag: नया · leaf 78 x 75, layout 78 x 75, para 248.0×75.0, last right 163.0, last bottom 75.0, width overflow true, height overflow false
+text: नया · 1 lines, end 3/3, no ellipsis
+tap: नया
+visible: एपिसोड पसंद करें, 128 पसंद · 97.0×57.0 dp
+tap: एपिसोड पसंद करें, 128 पसंद
+visible: एपिसोड पसंद करें, 129 पसंद · 96.5×57.0 dp
+visible: बारिश के बाद · 288.0×293.0 dp
+layout flag: बारिश के बाद · leaf 384 x 99, layout 384 x 99, para 512.0×99.0, last right 384.0, last bottom 99.0, width overflow true, height overflow false
+text: बारिश के बाद · 1 lines, end 12/12, no ellipsis
+tap: बारिश के बाद
+visible: आगे या पीछे करें · 256.0×48.0 dp
+visible: आगे या पीछे करें · 256.0×48.0 dp
+visible: गति · 1× · 256.0×57.5 dp
+layout flag: गति · 1× · leaf 183 x 75, layout 183 x 75, para 472.0×75.0, last right 328.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 1× · 1 lines, end 8/8, no ellipsis
+tap: गति · 1×
+visible: चलाने की गति · 203.0×49.5 dp
+layout flag: चलाने की गति · leaf 406 x 99, layout 406 x 99, para 576.0×99.0, last right 406.0, last bottom 99.0, width overflow true, height overflow false
+text: चलाने की गति · 1 lines, end 12/12, no ellipsis
+visible: 0.5× · 288.0×57.0 dp
+text: 0.5× · 1 lines, end 4/4, no ellipsis
+visible: 1× · 288.0×57.0 dp
+text: 1× · 1 lines, end 2/2, no ellipsis
+visible: 1.5× · 288.0×57.0 dp
+text: 1.5× · 1 lines, end 4/4, no ellipsis
+visible: 2× · 288.0×57.0 dp
+text: 2× · 1 lines, end 2/2, no ellipsis
+tap: 2×
+visible: गति · 2× · 256.0×57.5 dp
+layout flag: गति · 2× · leaf 183 x 75, layout 183 x 75, para 472.0×75.0, last right 328.0, last bottom 75.0, width overflow true, height overflow false
+text: गति · 2× · 1 lines, end 8/8, no ellipsis
+visible: ऑर्बिट क्लब · 288.0×98.0 dp
+layout flag: ऑर्बिट क्लब · leaf 269 x 75, layout 269 x 75, para 356.0×75.0, last right 268.26562, last bottom 75.0, width overflow true, height overflow false
+text: ऑर्बिट क्लब · 1 lines, end 11/11, no ellipsis
+tap: ऑर्बिट क्लब
+visible: ₹99 प्रति माह · 145.0×37.5 dp
+layout flag: ₹99 प्रति माह · leaf 290 x 75, layout 290 x 75, para 440.0×75.0, last right 290.0, last bottom 75.0, width overflow true, height overflow false
+text: ₹99 प्रति माह · 1 lines, end 13/13, no ellipsis
+scroll: 0.0 → 74.0
+visible: संगीत की क्लास · 288.0×98.0 dp
+layout flag: संगीत की क्लास · leaf 350 x 75, layout 350 x 75, para 356.0×75.0, last right 349.26562, last bottom 75.0, width overflow true, height overflow false
+text: संगीत की क्लास · 1 lines, end 14/14, no ellipsis
+tap: संगीत की क्लास
+visible: अगला पाठ · 248.0×73.5 dp
+text: अगला पाठ · 1 lines, end 8/8, no ellipsis
+visible: नया · 140.0×53.5 dp
+layout flag: नया · leaf 78 x 75, layout 78 x 75, para 248.0×75.0, last right 163.0, last bottom 75.0, width overflow true, height overflow false
+text: नया · 1 lines, end 3/3, no ellipsis
+large text path completed · hi
+touch taps: 42

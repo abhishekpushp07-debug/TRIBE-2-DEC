@@ -1,0 +1,12 @@
+Surface worst case. Round each composite channel up to whole 8-bit sRGB.
+id muted_on_panel action_on_panel star_on_panel deep_ink_on_action lowest
+ASTRA 5.918 5.041 9.693 9.315 5.041
+TIDAL 6.275 5.725 10.279 9.977 5.725
+DUNE 5.639 4.803 9.237 9.315 4.803
+NIGHT 6.579 6.002 10.776 9.977 6.002
+STAGE 5.918 5.041 9.693 9.315 5.041
+FILM 6.275 5.725 10.279 9.977 5.725
+BLOOM 5.639 4.803 9.237 9.315 4.803
+WARM 5.817 5.307 9.528 9.977 5.307
+STICKER 5.918 5.041 9.693 9.315 5.041
+VELOCITY 6.401 5.839 10.484 9.977 5.839

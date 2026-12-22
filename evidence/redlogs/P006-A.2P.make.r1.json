@@ -1,0 +1,26 @@
+{
+ "pocket": "P006-A.2P.make.r1",
+ "recorded_at": "2026-12-22T03:01:40.820Z",
+ "head": "25d5d4774206a72229f4ab7851a9bfc1f625b582",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P001-A.SUITE/CARD.md",
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/test/contrast-make.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/contrast-make.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "Makefile",
+   "at_base": "1ba15f41165850c29847b08611da1dd4034f0f55",
+   "at_record": "ff49134f63e8e341bbf160617922a3c9bc42abd5"
+  }
+ ],
+ "log": "P006-A.2P.make.r1.log"
+}

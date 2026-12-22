@@ -1,0 +1,38 @@
+{
+ "pocket": "P006-A.2W.r1",
+ "recorded_at": "2026-12-22T01:14:51.302Z",
+ "head": "0facb9391586f77e2019c1367129a2e2b38b8995",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P006-2/plan.md",
+  " M specs/P006-2/spec.md",
+  " M specs/P006-2/tasks.md",
+  "?? .venv-lint",
+  "?? apps/android/test/guide.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/android/test/guide.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt",
+   "at_base": null,
+   "at_record": "95c6f7dfe3984e0f102ee5e430da8a20df83836b"
+  },
+  {
+   "path": "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/DesignGuide.kt",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values/guide.xml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/android/app/src/debug/res/values-hi/guide.xml",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-A.2W.r1.log"
+}

@@ -1,0 +1,35 @@
+✔ P006 the demo routes to all five scenes and keeps feed state when returning (10.21553ms)
+✔ P006 scene picker offers localized scene labels and a reachable close action (13.933525ms)
+✔ P006 screen picker outlines only the active radio row (0.579422ms)
+✖ P006 gives the active scene one localized accessibility pane title (1.541607ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 283.702674
+
+✖ failing tests:
+
+test at apps/android/test/scenes.test.mjs:60:1
+✖ P006 gives the active scene one localized accessibility pane title (1.541607ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/scenes.test.mjs:65:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

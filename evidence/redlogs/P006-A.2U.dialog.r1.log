@@ -1,0 +1,36 @@
+✔ P006 the demo routes to all five scenes and keeps feed state when returning (12.287416ms)
+✔ P006 scene picker offers localized scene labels and a reachable close action (14.87545ms)
+✔ P006 screen picker outlines only the active radio row (0.761716ms)
+✔ P006 gives the active scene one localized accessibility pane title (0.978646ms)
+✖ P006 comparison dialogs inherit the language selected in the app (8.343605ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 478.565892
+
+✖ failing tests:
+
+test at apps/android/test/scenes.test.mjs:81:1
+✖ P006 comparison dialogs inherit the language selected in the app (8.343605ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(comparison.includes("LocalResources provides localized.resources,"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/scenes.test.mjs:88:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

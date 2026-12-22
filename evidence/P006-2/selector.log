@@ -1,0 +1,14 @@
+✔ P006 CLASS keeps practice local while changing the sky (14.133399ms)
+✔ P006 CLASS has the same localized actions and prompts in both scripts (7.386483ms)
+✔ P006 CLASS gives the design button a minimum 48 dp hit area (4.054798ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151.836993
+{"suite_ok":true,"tests":3,"pass":3,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+> Task :app:compileDebugKotlin
+BUILD SUCCESSFUL in 2s

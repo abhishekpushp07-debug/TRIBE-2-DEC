@@ -1,0 +1,127 @@
+Matched 39 source inputs to 0f3d3607af60470275f6977b87846a33c7afcca2
+Android 37 · en_US · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: Switch design, now Astra Tribe · 256.0×50.5 dp
+tap: Switch design, now Astra Tribe
+visible: Choose a design · 164.0×75.0 dp
+text: Choose a design · 2 lines, end 15/15, no ellipsis
+visible: Design guide · 296.0×49.0 dp
+layout flag: Design guide · leaf 324 x 66, layout 324 x 66, para 560.0×66.0, last right 324.0, last bottom 66.0, width overflow true, height overflow false
+text: Design guide · 1 lines, end 12/12, no ellipsis
+tap: Design guide
+visible: Design guide · 163.0×33.0 dp
+text: Design guide · 1 lines, end 12/12, no ellipsis
+visible: Astra Tribe · 182.5×43.5 dp
+layout flag: Astra Tribe · leaf 365 x 87, layout 365 x 87, para 528.0×87.0, last right 364.5703, last bottom 87.0, width overflow true, height overflow false
+text: Astra Tribe · 1 lines, end 11/11, no ellipsis
+visible: Text · 256.0×33.0 dp
+text: Text · 1 lines, end 4/4, no ellipsis
+visible: #F5F7FF · 256.0×33.0 dp
+layout flag: #F5F7FF · leaf 206 x 61, layout 206 x 61, para 448.0×61.0, last right 206.0, last bottom 61.0, width overflow true, height overflow false
+text: #F5F7FF · 1 lines, end 7/7, no ellipsis
+visible: Surface · 256.0×33.0 dp
+text: Surface · 1 lines, end 7/7, no ellipsis
+visible: #0A0D24 · 256.0×33.0 dp
+layout flag: #0A0D24 · leaf 216 x 61, layout 216 x 61, para 448.0×61.0, last right 216.0, last bottom 61.0, width overflow true, height overflow false
+text: #0A0D24 · 1 lines, end 7/7, no ellipsis
+visible: Action · 256.0×33.0 dp
+text: Action · 1 lines, end 6/6, no ellipsis
+visible: #59BEFD · 256.0×33.0 dp
+layout flag: #59BEFD · leaf 215 x 61, layout 215 x 61, para 448.0×61.0, last right 215.0, last bottom 61.0, width overflow true, height overflow false
+text: #59BEFD · 1 lines, end 7/7, no ellipsis
+visible: After the rain · 216.5×43.5 dp
+layout flag: After the rain · leaf 433 x 87, layout 433 x 87, para 512.0×87.0, last right 432.91797, last bottom 87.0, width overflow true, height overflow false
+text: After the rain · 1 lines, end 14/14, no ellipsis
+visible: Title 28 sp · Body 16 sp · 256.0×75.0 dp
+text: Title 28 sp · Body 16 sp · 2 lines, end 24/24, no ellipsis
+size lines: Title 28 sp · // Body 16 sp
+Intact labels, values and units at 200%
+visible: Try the timeline · 194.5×33.0 dp
+layout flag: Try the timeline · leaf 389 x 66, layout 389 x 66, para 512.0×66.0, last right 388.71484, last bottom 66.0, width overflow true, height overflow false
+text: Try the timeline · 1 lines, end 16/16, no ellipsis
+visible: Scrub · 256.0×48.0 dp
+scroll: 0.0 → 173.0
+visible: Reset · 95.0×48.0 dp
+layout flag: Reset · leaf 142 x 66, layout 142 x 66, para 464.0×66.0, last right 142.0, last bottom 66.0, width overflow true, height overflow false
+text: Reset · 1 lines, end 5/5, no ellipsis
+position 13 of 42
+visible: Scrub · 256.0×48.0 dp
+drag: Offset(320.0, 1045.0) → Offset(575.0, 1045.0) release
+position 42 of 42
+visible: Reset · 95.0×48.0 dp
+layout flag: Reset · leaf 142 x 66, layout 142 x 66, para 464.0×66.0, last right 142.0, last bottom 66.0, width overflow true, height overflow false
+text: Reset · 1 lines, end 5/5, no ellipsis
+tap: Reset
+position 13 of 42
+visible: Back · 85.0×48.0 dp
+layout flag: Back · leaf 122 x 66, layout 122 x 66, para 480.0×66.0, last right 122.0, last bottom 66.0, width overflow true, height overflow false
+text: Back · 1 lines, end 4/4, no ellipsis
+tap: Back
+visible: Choose a design · 164.0×75.0 dp
+text: Choose a design · 2 lines, end 15/15, no ellipsis
+Back restored picker with Astra Tribe selected
+
+English complete. Four taps, one horizontal drag and 1 Compose scroll actions.
+Android 37 · hi_IN · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+visible: डिज़ाइन बदलें, अभी Astra Tribe · 225.5×54.5 dp
+tap: डिज़ाइन बदलें, अभी Astra Tribe
+visible: डिज़ाइन चुनें · 164.0×37.5 dp
+text: डिज़ाइन चुनें · 1 lines, end 13/13, no ellipsis
+visible: डिज़ाइन गाइड · 296.0×53.5 dp
+layout flag: डिज़ाइन गाइड · leaf 288 x 75, layout 288 x 75, para 560.0×75.0, last right 288.0, last bottom 75.0, width overflow true, height overflow false
+text: डिज़ाइन गाइड · 1 lines, end 12/12, no ellipsis
+tap: डिज़ाइन गाइड
+visible: डिज़ाइन गाइड · 166.0×37.5 dp
+text: डिज़ाइन गाइड · 1 lines, end 12/12, no ellipsis
+visible: Astra Tribe · 182.5×43.5 dp
+layout flag: Astra Tribe · leaf 365 x 87, layout 365 x 87, para 528.0×87.0, last right 364.5703, last bottom 87.0, width overflow true, height overflow false
+text: Astra Tribe · 1 lines, end 11/11, no ellipsis
+visible: लिखावट · 256.0×37.5 dp
+text: लिखावट · 1 lines, end 6/6, no ellipsis
+visible: #F5F7FF · 256.0×37.5 dp
+layout flag: #F5F7FF · leaf 206 x 61, layout 206 x 61, para 448.0×61.0, last right 206.0, last bottom 61.0, width overflow true, height overflow false
+text: #F5F7FF · 1 lines, end 7/7, no ellipsis
+visible: सतह · 256.0×37.5 dp
+text: सतह · 1 lines, end 3/3, no ellipsis
+visible: #0A0D24 · 256.0×37.5 dp
+layout flag: #0A0D24 · leaf 216 x 61, layout 216 x 61, para 448.0×61.0, last right 216.0, last bottom 61.0, width overflow true, height overflow false
+text: #0A0D24 · 1 lines, end 7/7, no ellipsis
+visible: बटन · 256.0×37.5 dp
+text: बटन · 1 lines, end 3/3, no ellipsis
+visible: #59BEFD · 256.0×37.5 dp
+layout flag: #59BEFD · leaf 215 x 61, layout 215 x 61, para 448.0×61.0, last right 215.0, last bottom 61.0, width overflow true, height overflow false
+text: #59BEFD · 1 lines, end 7/7, no ellipsis
+visible: बारिश के बाद · 192.0×49.5 dp
+layout flag: बारिश के बाद · leaf 384 x 99, layout 384 x 99, para 512.0×99.0, last right 384.0, last bottom 99.0, width overflow true, height overflow false
+text: बारिश के बाद · 1 lines, end 12/12, no ellipsis
+visible: शीर्षक 28 sp · पाठ 16 sp · 256.0×79.5 dp
+text: शीर्षक 28 sp · पाठ 16 sp · 2 lines, end 24/24, no ellipsis
+size lines: शीर्षक 28 sp · // पाठ 16 sp
+Intact labels, values and units at 200%
+visible: टाइमलाइन आज़माएँ · 221.0×37.5 dp
+layout flag: टाइमलाइन आज़माएँ · leaf 442 x 75, layout 442 x 75, para 512.0×75.0, last right 442.0, last bottom 75.0, width overflow true, height overflow false
+text: टाइमलाइन आज़माएँ · 1 lines, end 16/16, no ellipsis
+scroll: 0.0 → 300.0
+visible: आगे या पीछे करें · 256.0×48.0 dp
+visible: रीसेट करें · 116.0×48.0 dp
+layout flag: रीसेट करें · leaf 184 x 75, layout 184 x 75, para 464.0×75.0, last right 184.0, last bottom 75.0, width overflow true, height overflow false
+text: रीसेट करें · 1 lines, end 10/10, no ellipsis
+position 13 of 42
+visible: आगे या पीछे करें · 256.0×48.0 dp
+drag: Offset(320.0, 1002.0) → Offset(575.0, 1002.0) release
+position 42 of 42
+visible: रीसेट करें · 116.0×48.0 dp
+layout flag: रीसेट करें · leaf 184 x 75, layout 184 x 75, para 464.0×75.0, last right 184.0, last bottom 75.0, width overflow true, height overflow false
+text: रीसेट करें · 1 lines, end 10/10, no ellipsis
+tap: रीसेट करें
+position 13 of 42
+visible: वापस · 82.0×48.0 dp
+layout flag: वापस · leaf 116 x 75, layout 116 x 75, para 480.0×75.0, last right 116.0, last bottom 75.0, width overflow true, height overflow false
+text: वापस · 1 lines, end 4/4, no ellipsis
+tap: वापस
+visible: डिज़ाइन चुनें · 164.0×37.5 dp
+text: डिज़ाइन चुनें · 1 lines, end 13/13, no ellipsis
+Back restored picker with Astra Tribe selected
+
+Hindi complete. Four taps, one horizontal drag and 1 Compose scroll actions.

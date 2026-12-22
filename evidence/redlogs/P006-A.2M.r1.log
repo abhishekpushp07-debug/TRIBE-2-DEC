@@ -1,0 +1,52 @@
+✖ P006 minimizes the current paused episode into one Feed card (12.607162ms)
+✖ P006 mini player exposes separate bilingual open and dismiss controls (0.895369ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 283.338518
+
+✖ failing tests:
+
+test at apps/android/test/mini-player.test.mjs:10:1
+✖ P006 minimizes the current paused episode into one Feed card (12.607162ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(player.includes("minimize(state)"))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/mini-player.test.mjs:11:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/android/test/mini-player.test.mjs:27:1
+✖ P006 mini player exposes separate bilingual open and dismiss controls (0.895369ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(player.includes("FlowRow("))
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/mini-player.test.mjs:28:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

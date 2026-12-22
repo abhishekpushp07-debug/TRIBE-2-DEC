@@ -1,0 +1,23 @@
+P006-A.2O · Guide and Home preview · Node 24.22.3
+$ node --test --test-reporter=spec apps/android/test/guide.test.mjs
+✔ P006 the guide opens in the picker and returns without pushing a scene (7.57094ms)
+✔ P006 the guide displays live token values and resets its own timeline (0.762659ms)
+✔ P006 both scripts describe the guide and keep matching format arguments (7.344584ms)
+✔ P006 the Home preview advances independently and retries locally (0.485145ms)
+✔ P006 the glass panel replaces content across all five shell states (0.524719ms)
+✔ P006 state preview copy includes the current step in both languages (3.204474ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.716001
+$ ./gradlew --offline -PtribeCompare=true :app:packageDebug --rerun :app:assembleDebug
+BUILD SUCCESSFUL in 5s
+package: name='dev.tribe.local.compare'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'
+apksigner verify passed. The existing local debug signer matched.
+Static tier. No frame loop. No phone timing, speech or focus claim.

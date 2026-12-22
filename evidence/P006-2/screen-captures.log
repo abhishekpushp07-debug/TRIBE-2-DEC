@@ -1,0 +1,34 @@
+Matched 36 source inputs to 7e0e1bd12d262d8f28257ff2c6c1aa6868b28686
+Capture harness unchanged. Android API 37 runtime SHA-512 verified.
+picker-en-large.png screen (824, 1830) dialog (824, 720) top 555 rounded channels 0 largest delta 0 text region identical
+picker-en-small.png screen (640, 1280) dialog (640, 720) top 280 rounded channels 0 largest delta 0 text region identical
+picker-hi-large.png screen (824, 1830) dialog (824, 720) top 555 rounded channels 0 largest delta 0 text region identical
+picker-hi-small.png screen (640, 1280) dialog (640, 720) top 280 rounded channels 0 largest delta 0 text region identical
+picker-en-small.png 5 clickable, only Club selected. Changed 5436 pixels. Bounds (24, 592, 616, 688) exclusive. Outside outline 0. Text changes 0. Opaque dialog differences 0. Contrast 7.42 on fill and 9.31 on backdrop.
+picker-hi-small.png 5 clickable, only Club selected. Changed 5436 pixels. Bounds (24, 592, 616, 688) exclusive. Outside outline 0. Text changes 0. Opaque dialog differences 0. Contrast 7.42 on fill and 9.31 on backdrop.
+picker-en-large.png 5 clickable, only Club selected. Changed 6908 pixels. Bounds (24, 867, 800, 963) exclusive. Outside outline 0. Text changes 0. Opaque dialog differences 0. Contrast 7.42 on fill and 9.31 on backdrop.
+picker-hi-large.png 5 clickable, only Club selected. Changed 6908 pixels. Bounds (24, 867, 800, 963) exclusive. Outside outline 0. Text changes 0. Opaque dialog differences 0. Contrast 7.42 on fill and 9.31 on backdrop.
+63ae1141ddc6b40e478b3bda8fb071e4feda5720f5203df13b4a620d136d14f9  picker-en-large.png
+2f54d5ddc4aebe05cd6dc1e10d0dea4cb20a2df551b44735caf243bec5199537  picker-en-small.png
+0a44e395e3d6a5509be8674c62785b4c8fa302b51d1881646eb530b2e7894275  picker-hi-large.png
+ea14dbe2aed90560d1336b3b93b8bcf41ec0a4e60faa4c4ca37106e818475d7a  picker-hi-small.png
+✔ P006 keeps 200 unique resting captures and eight separate menu cases (717.461544ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1281.668275
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:assembleDebug
+> Task :app:assembleDebug
+BUILD SUCCESSFUL in 5s
+package: name='dev.tribe.local.compare' versionCode='1' versionName='0.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+uses-permission: name='dev.tribe.local.compare.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Tribe Demo'
+application-label-hi:'Tribe डेमो'
+launchable-activity: name='dev.tribe.app.glass.CompareActivity'  label='' icon=''
+APK signature verified. Same signing certificate as the previous local demo.
+cc2f0923ed5c6e6e70c39e94649f757325b5d17ae700d8464b5547d924e5654c  Tribe-Design-Demo.apk
+10047157 Tribe-Design-Demo.apk

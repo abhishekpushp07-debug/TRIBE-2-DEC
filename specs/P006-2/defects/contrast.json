@@ -1,0 +1,45 @@
+{
+ "id": "P006-A.2P.mut-contrast",
+ "test": [
+  "bash",
+  "-c",
+  "cd apps/android || exit 2\n./gradlew --offline --console=plain --max-workers=2 :app:testDebugUnitTest --tests dev.tribe.app.glass.ContrastTest --tests dev.tribe.app.glass.DirectionTest && exit 0\nsed -n 's/.*failure message=\"java.lang.\\(AssertionError:[^\"]*\\)\".*/\\1/p' app/build/test-results/testDebugUnitTest/TEST-dev.tribe.app.glass.{ContrastTest,DirectionTest}.xml\nexit 1"
+ ],
+ "binds": [
+  "apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.test.kt",
+  "apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Direction.test.kt",
+  "apps/android/app/src/debug/kotlin/dev/tribe/app/glass/Direction.kt",
+  "apps/android/app/src/main/kotlin/dev/tribe/app/shell/Galaxy.kt"
+ ],
+ "timeout_s": 120,
+ "defects": [
+  {
+   "id": "ignore-opacity",
+   "file": "apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt",
+   "find": "ink.compositeOver(surface).luminance()",
+   "replace": "ink.luminance()",
+   "covers": "R40 faded labels vanish on a dark backing"
+  },
+  {
+   "id": "bright-text-only",
+   "file": "apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt",
+   "find": "(maxOf(text, background) + 0.05f) / (minOf(text, background) + 0.05f)",
+   "replace": "(text + 0.05f) / (background + 0.05f)",
+   "covers": "R40 a legitimate dark label on white fails"
+  },
+  {
+   "id": "loose-small-type",
+   "file": "apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt",
+   "find": "size.value >= 24f",
+   "replace": "size.value >= 16f",
+   "covers": "R40 ordinary labels get the large title limit"
+  },
+  {
+   "id": "drop-bright-sky",
+   "file": "apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/Contrast.kt",
+   "find": "for (bright in listOf(true, false))",
+   "replace": "for (bright in listOf(false))",
+   "covers": "R39 the bright Club card goes unchecked"
+  }
+ ]
+}

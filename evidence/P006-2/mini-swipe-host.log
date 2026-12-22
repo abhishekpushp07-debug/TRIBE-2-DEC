@@ -1,0 +1,46 @@
+P006-A.2M · mini player dismissal · decf804358637cba35724e3c04750baba89fd21b
+Robolectric 4.18.1 · native API 37 · CompareActivity · 320 × 640 dp · xhdpi · night
+47 source inputs matched before and after the run.
+Android touchscreen events with 10 moves per segment. Horizontal distances use card width.
+The card measured 288 × 64 dp in English and 288 × 88 dp in Hindi. Close measured 48 × 48 dp.
+The Android decor returned false for both CANCEL events. The card remained and the next tap restored time and speed.
+Each intermediate endpoint kept the mini and both actions until the final UP or CANCEL.
+The vertical-first case moved up 32% of card height before moving right. Excess drift moved up 75%.
+The open and close actions remained separate, visible and at least 48 dp.
+Android 37 · en_US · 320 × 640 dp · fontScale 1.0
+sp [14, 16, 28] · Android px [28.0, 32.0, 56.0] · Compose px [28.0, 32.0, 56.0]
+TRACE en-100 minimized 00:31 1.5×
+TRACE en-100 short-right-18% UP mini kept 00:31 1.5×
+TRACE en-100 short-left-18%-from-close UP mini kept 00:31 1.5×
+TRACE en-100 vertical UP mini kept 00:31 1.5×
+TRACE en-100 vertical-then-right UP mini kept 00:31 1.5×
+TRACE en-100 right-then-drift UP mini kept 00:31 1.5×
+TRACE en-100 reverse-60%-to-18% UP mini kept 00:31 1.5×
+ACTION_CANCEL returned false
+TRACE en-100 cancel-60% CANCEL mini kept 00:31 1.5×
+TRACE en-100 tap-open restored 00:31 1.5×
+TRACE en-100 right-60% UP mini removed
+TRACE en-100 episode-after-swipe reset 00:13 1×
+TRACE en-100 left-60%-from-close UP mini removed
+TRACE en-100 episode-after-left reset 00:13 1×
+TRACE en-100 tap-close mini removed
+TRACE en-100 Back returned to lesson
+Android 37 · hi_IN · 320 × 640 dp · fontScale 2.0
+sp [14, 16, 28] · Android px [52.0, 56.0, 74.666664] · Compose px [52.0, 56.0, 74.666664]
+TRACE hi-200 minimized 00:31 1.5×
+TRACE hi-200 short-right-18% UP mini kept 00:31 1.5×
+TRACE hi-200 short-left-18%-from-close UP mini kept 00:31 1.5×
+TRACE hi-200 vertical UP mini kept 00:31 1.5×
+TRACE hi-200 vertical-then-right UP mini kept 00:31 1.5×
+TRACE hi-200 right-then-drift UP mini kept 00:31 1.5×
+TRACE hi-200 reverse-60%-to-18% UP mini kept 00:31 1.5×
+ACTION_CANCEL returned false
+TRACE hi-200 cancel-60% CANCEL mini kept 00:31 1.5×
+TRACE hi-200 tap-open restored 00:31 1.5×
+TRACE hi-200 right-60% UP mini removed
+TRACE hi-200 episode-after-swipe reset 00:13 1×
+TRACE hi-200 left-60%-from-close UP mini removed
+TRACE hi-200 episode-after-left reset 00:13 1×
+TRACE hi-200 tap-close mini removed
+TRACE hi-200 Back returned to lesson
+PASS · SwipeTouch.miniSwipe · 18 gestures across two configurations
