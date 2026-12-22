@@ -59,3 +59,7 @@
 - [x] T057 [overview] Record the isolated Android lifecycle checks in `evidence/P006-1/header/restore.log` and refresh the affected receipt in `evidence/P006-A.1G.mut-actions/`.
 - [x] T058 [overview] Exercise the lost choice, stale overwrite and extra saved state cases in `specs/P006-1/defects/restore.json` and save `evidence/P006-A.1F.mut-restore/`.
 - [x] T059 [overview] Refresh the six native views in `apps/android/app/src/test/screenshots/home/`. Record APK and pixel checks in `evidence/P006-1/header/home-actions.log`. Update `PREVIEW.md` and `reports/P006-1.md`.
+- [x] T060 [head] Pin R32 and R33 in `apps/android/test/copy.test.mjs` and `apps/android/test/test-names.json`. Register the paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T061 [head] Implement the inventory in `apps/android/tools/screen_copy.py` and run it from `Makefile`.
+- [x] T062 [head] Check the inventory against `specs/P006-1/defects/copy.json` and record `evidence/P006-1/copy/`.
+- [x] T063 [head] Refresh the recipe checks in `evidence/P001-A.B.mut-make/mutations.json` because they bind `Makefile`.

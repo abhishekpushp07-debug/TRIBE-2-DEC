@@ -1,0 +1,29 @@
+{
+ "pocket": "P006-A.1E.r2",
+ "recorded_at": "2026-12-22T01:32:13.394Z",
+ "head": "e82bc5216180d0f0bb9034b592167fa9af252aef",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P006-1/plan.md",
+  " M specs/P006-1/spec.md",
+  " M specs/P006-1/tasks.md",
+  "?? apps/android/test/copy.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=lint checks production screen apps/android/test/copy.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/android/tools/screen_copy.py",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "Makefile",
+   "at_base": "1ba15f41165850c29847b08611da1dd4034f0f55",
+   "at_record": "ff49134f63e8e341bbf160617922a3c9bc42abd5"
+  }
+ ],
+ "log": "P006-A.1E.r2.log"
+}

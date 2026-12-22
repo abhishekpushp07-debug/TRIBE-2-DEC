@@ -238,3 +238,10 @@ apps/android/app/src/main/kotlin/dev/tribe/app/shell/DraftUploads.kt
 evidence/redlogs/P006-A.1R.*
 evidence/redlogs/P006-A.1O.*
 apps/android/app/src/main/res/xml/data_extraction_rules.xml
+# P006-A.1E · Q-1504 screen words and translations
+apps/android/tools/screen_copy.py
+apps/android/test/copy.test.mjs
+apps/android/test/test-names.json
+specs/P006-1/defects/copy.json
+evidence/P006-1/copy/
+evidence/P006-A.1E.mut-copy/

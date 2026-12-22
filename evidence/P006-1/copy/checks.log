@@ -1,0 +1,22 @@
+$ make android-copy
+{"screens": 1, "missing_copy": 0, "missing_hi": 0, "problems": []}
+$ node --test --test-reporter=spec apps/android/test/copy.test.mjs
+✔ P006-A.1E lint checks production screen words and translations (109.561676ms)
+✔ P006-A.1E a new screen needs all five English and Hindi labels (316.273214ms)
+✔ P006-A.1E missing Hindi, blank states and duplicate resources fail by key (680.482913ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1354.1884
+skip-verify: caught
+no-screens: caught
+lost-state: caught
+english-fallback: caught
+blank-hindi: caught
+wrong-alphabet: caught
+duplicate: caught
+no-script: caught

@@ -1,0 +1,77 @@
+✖ P006-A.1E lint checks production screen words and translations (24.258291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 224.99739
+
+✖ failing tests:
+
+test at apps/android/test/copy.test.mjs:31:1
+✖ P006-A.1E lint checks production screen words and translations (24.258291ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^lint: android-copy$/mu. Input:
+  
+  '# P002 (REQ-1123) + P003: one command for typecheck, lint, database lints, unit, isolation, contract and migration checks.\n' +
+    'SHELL := /bin/bash\n' +
+    '.PHONY: verify install build lint lint-tools gate testdb migrations dblint test suite numbers scans contract restore-smoke\n' +
+    '# P005: the tests-first gate runs before any test; the suite check, number labels and scanners after them.\n' +
+    'verify: install build lint gate testdb migrations dblint test suite numbers scans contract\n' +
+    '\t@echo "verify: OK"\n' +
+    'install:\n' +
+    '\t@npm ci --no-audit --no-fund --loglevel=error\n' +
+    '\t@cd mobile && yarn install --frozen-lockfile --prefer-offline --silent --non-interactive > /dev/null 2>&1  # P006: the Expo app (its core tests and lints run in verify)\n' +
+    'build:\n' +
+    '\t@npm run -s build\n' +
+    '# P001-A.LINT 1a (D-200): `lint` and `lint-tools` (once per checkout) run lint.mk, not included, so its variables stay its own.\n' +
+    'lint:\n' +
+    '\t@$(MAKE) -s -f lint.mk lint\n' +
+    'lint-tools:\n' +
+    '\t@$(MAKE) -s -f lint.mk lint-tools\n' +
+    'testdb:\n' +
+    '\t@sudo bash scripts/pg-install.sh >/dev/null && sudo bash scripts/pg-bootstrap.sh >/dev/null && sudo bash scripts/test-db.sh\n' +
+    '# P003 D: up, down, up on a seeded disposable database; any non-empty schema diff fails.\n' +
+    'migrations:\n' +
+    `\t@node db/rehearse.mjs | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({rehearsal_ok:r.ok,non_empty_diffs:r.non_empty_diffs}));process.exit(r.ok?0:1)})'\n` +
+    '# P003 B/L/M/N/Q: roles, policy inventory, naming and types, foreign-key indexes, lock order.\n' +
+    'dblint:\n' +
+    `\t@node db/lint.mjs db | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({db_lint_ok:r.ok,protected:r.inventory.length,problems:r.problems}));process.exit(r.ok?0:1)})'\n` +
+    "\t@node db/lint.mjs lock-order $$(find apps/*/src db/migrations -name '*.ts' -o -name '*.sql') >/dev/null\n" +
+    '# P005 B: one command per layer; the whole output is kept for the suite check and the log scanner. P001-A.B R8: every layer\n' +
+    '# runs, even after one failed, and the recipe fails when any layer failed.\n' +
+    'test:\n' +
+    '\t@mkdir -p .run; set -o pipefail; ( rc=0; npm run -s test:harness || rc=1; npm run -s test:api-unit || rc=1; npm run -s test:mobile-unit || rc=1; npm run -s test:worker || rc=1; npm run -s test:api-integration || rc=1; exit $$rc ) 2>&1 | tee .run/test-output.log | grep -E "^ℹ (tests|pass|fail|skipped|todo)|^✖" | tail -n 40\n' +
+    '# P005 B/M (REQ-1409, D-145): every production file changed in this phase has an earlier red log.\n' +
+    'gate:\n' +
+    '\t@node scripts/gate.mjs check\n' +
+    '# P005 N/V: no failing, skipped, todo or focused tests, no warnings; failing tests by name.\n' +
+    'suite:\n' +
+    '\t@node scripts/suite-check.mjs .run/test-output.log apps packages db scripts\n' +
+    '# P005 K: every number with a unit in a report from P005 on is labelled measured, inferred or guessed.\n' +
+    'numbers:\n' +
+    `\t@node scripts/numbers-lint.mjs $$(ls memory/product/try/P0*/report.md | awk -F/ '$$4 >= "P005"')\n` +
+    "# P005 J, S, T, U: test doubles policy, tester briefings, log redaction, secrets (plus the scanners' own planted self-tests).\n" +
+    'scans:\n' +
+    '\t@mkdir -p .run  # P001-A.SUITE R6: `make scans` alone, in a fresh checkout (`test` makes .run/ too)\n' +
+    '\t@node scripts/doubles.mjs > /dev/null\n' +
+    '\t@node scripts/briefing-check.mjs memory/product/try/tools/TESTER-BRIEFING.md $$(ls memory/product/try/P0*/briefing-*.md 2>/dev/null) > /dev/null\n' +
+    '\t@node scripts/scan-logs.mjs --allowlist scripts/scan-allowlist.json .run $$(ls -d memory/product/try/P0*/) > /dev/null || node scripts/scan-logs.mjs --allowlist scripts/scan-allowlist.json .run $$(ls -d memory/product/try/P0*/)\n' +
+    '\t@set -o pipefail; bash scripts/secret-scan.sh --selftest && bash scripts/secret-scan.sh 2>/dev/null | tail -n 1\n' +
+    'contract:\n' +
+    '\t@npm run -s contract:check\n' +
+    '# P003 V: dump, restore into a spare database, run the isolation suite there.\n' +
+    'restore-smoke:\n' +
+    '\t@bash scripts/restore-smoke.sh\n'
+  
+      at TestContext.<anonymous> (file://<repo>/apps/android/test/copy.test.mjs:33:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '# P002 (REQ-1123) + P003: one command for typecheck, lint, database lints, unit, isolation, contract and migration checks.\nSHELL := /bin/bash\n.PHONY: verify install build lint lint-tools gate testdb migrations dblint test suite numbers scans contract restore-smoke\n# P005: the tests-first gate runs before any test; the suite check, number labels and scanners after them.\nverify: install build lint gate testdb migrations dblint test suite numbers scans contract\n\t@echo "verify: OK"\ninstall:\n\t@npm ci --no-audit --no-fund --loglevel=error\n\t@cd mobile && yarn install --frozen-lockfile --prefer-offline --silent --non-interactive > /dev/null 2>&1  # P006: the Expo app (its core tests and lints run in verify)\nbuild:\n\t@npm run -s build\n# P001-A.LINT 1a (D-200): `lint` and `lint-tools` (once per checkout) run lint.mk, not included, so its variables stay its own.\nlint:\n\t@$(MAKE) -s -f lint.mk lint\nlint-tools:\n\t@$(MAKE) -s -f lint.mk lint-tools\ntestdb:\n\t@sudo bash scripts/pg-install.sh >/dev/null && sudo bash scripts/pg-bootstrap.sh >/dev/null && sudo bash scripts/test-db.sh\n# P003 D: up, down, up on a seeded disposable database; any non-empty schema diff fails.\nmigrations:\n\t@node db/rehearse.mjs | node -e \'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({rehearsal_ok:r.ok,non_empty_diffs:r.non_empty_diffs}));process.exit(r.ok?0:1)})\'\n# P003 B/L/M/N/Q: roles, policy inventory, naming and types, foreign-key indexes, lock order.\ndblint:\n\t@node db/lint.mjs db | node -e \'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({db_lint_ok:r.ok,protected:r.inventory.length,problems:r.problems}));process.exit(r.ok?0:1)})\'\n\t@node db/lint.mjs lock-order $$(find apps/*/src db/migrations -name \'*.ts\' -o -name \'*.sql\') >/dev/null\n# P005 B: one command per layer; the whole output is kept for the suite check and the log scanner. P001-A.B R8: every layer\n# runs, even after one failed, and the recipe fails when any layer failed.\ntest:\n\t@mkdir -p .run; set -o pipefail; ( rc=0; npm run -s test:harness || rc=1; npm run -s test:api-unit || rc=1; npm run -s test:mobile-unit || rc=1; npm run -s test:worker || rc=1; npm run -s test:api-integration || rc=1; exit $$rc ) 2>&1 | tee .run/test-output.log | grep -E "^ℹ (tests|pass|fail|skipped|todo)|^✖" | tail -n 40\n# P005 B/M (REQ-1409, D-145): every production file changed in this phase has an earlier red log.\ngate:\n\t@node scripts/gate.mjs check\n# P005 N/V: no failing, skipped, todo or focused tests, no warnings; failing tests by name.\nsuite:\n\t@node scripts/suite-check.mjs .run/test-output.log apps packages db scripts\n# P005 K: every number with a unit in a report from P005 on is labelled measured, inferred or guessed.\nnumbers:\n\t@node scripts/numbers-lint.mjs $$(ls memory/product/try/P0*/report.md | awk -F/ \'$$4 >= "P005"\')\n# P005 J, S, T, U: test doubles policy, tester briefings, log redaction, secrets (plus the scanners\' own planted self-tests).\nscans:\n\t@mkdir -p .run  # P001-A.SUITE R6: `make scans` alone, in a fresh checkout (`test` makes .run/ too)\n\t@node scripts/doubles.mjs > /dev/null\n\t@node scripts/briefing-check.mjs memory/product/try/tools/TESTER-BRIEFING.md $$(ls memory/product/try/P0*/briefing-*.md 2>/dev/null) > /dev/null\n\t@node scripts/scan-logs.mjs --allowlist scripts/scan-allowlist.json .run $$(ls -d memory/product/try/P0*/) > /dev/null || node scripts/scan-logs.mjs --allowlist scripts/scan-allowlist.json .run $$(ls -d memory/product/try/P0*/)\n\t@set -o pipefail; bash scripts/secret-scan.sh --selftest && bash scripts/secret-scan.sh 2>/dev/null | tail -n 1\ncontract:\n\t@npm run -s contract:check\n# P003 V: dump, restore into a spare database, run the isolation suite there.\nrestore-smoke:\n\t@bash scripts/restore-smoke.sh\n',
+    expected: /^lint: android-copy$/mu,
+    operator: 'match',
+    diff: 'simple'
+  }

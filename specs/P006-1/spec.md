@@ -189,3 +189,16 @@ state restoration. A late read of the old setting must not replace a tap or
 a restored choice. Continue to use the device locale absent a valid tag.
 Keep account, phone, retry and screen state out of the language record.
 A new task with no saved state still uses preferences or the device locale.
+
+## 1E · Five-state copy lint (REQ-1505, Q-1504)
+
+R32. Fail make lint if Home or a main-source *Screen.kt lacks words
+for loading, empty, ready, failed or access_changed in English or Hindi.
+Home keeps its existing keys. For a new screen use the file stem without
+Screen in snake case as the prefix, for example MyClubScreen.kt uses
+my_club_ready. Keep preview and test screens out of the shipping count.
+
+R33. Count missing state copy once per screen and missing Hindi once per
+translatable default string. Include other UI words such as Retry. Reject
+blank strings, malformed input and duplicate names. Report the resource
+and language without echoing display text. Keep the brand untranslated.

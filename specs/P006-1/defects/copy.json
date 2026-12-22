@@ -1,0 +1,71 @@
+{
+ "id": "P006-A.1E.mut-copy",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "apps/android/test/copy.test.mjs"
+ ],
+ "binds": [
+  "apps/android/test/copy.test.mjs"
+ ],
+ "timeout_s": 16,
+ "defects": [
+  {
+   "id": "skip-verify",
+   "file": "Makefile",
+   "find": "lint: android-copy",
+   "replace": "lint:",
+   "covers": "R32 integrate the native check into lint"
+  },
+  {
+   "id": "no-screens",
+   "file": "apps/android/tools/screen_copy.py",
+   "find": "*Screen.kt",
+   "replace": "*NoView.kt",
+   "covers": "R32 discover each additional screen"
+  },
+  {
+   "id": "lost-state",
+   "file": "apps/android/tools/screen_copy.py",
+   "find": ", \"access_changed\")",
+   "replace": ")",
+   "covers": "R32 include access changes"
+  },
+  {
+   "id": "english-fallback",
+   "file": "apps/android/tools/screen_copy.py",
+   "find": "if not hi.get(key)",
+   "replace": "if not en.get(key)",
+   "covers": "R33 require Hindi action copy"
+  },
+  {
+   "id": "blank-hindi",
+   "file": "apps/android/tools/screen_copy.py",
+   "find": "hi.get(key, \"\")",
+   "replace": "hi.get(key, \"\") or \"घर\"",
+   "covers": "R33 reject blank labels"
+  },
+  {
+   "id": "wrong-alphabet",
+   "file": "apps/android/tools/screen_copy.py",
+   "find": "[ऄ-हक़-ॡ]",
+   "replace": "[A-Za-zऄ-हक़-ॡ]",
+   "covers": "R33 detect untranslated states"
+  },
+  {
+   "id": "duplicate",
+   "file": "apps/android/tools/screen_copy.py",
+   "find": "if key in seen:",
+   "replace": "if key not in seen and not key:",
+   "covers": "R33 duplicate resources"
+  },
+  {
+   "id": "no-script",
+   "file": "apps/android/tools/screen_copy.py",
+   "find": "label(en.get(key, \"\"))",
+   "replace": "en.get(key, \"\")",
+   "covers": "R32 format placeholders are not words"
+  }
+ ]
+}

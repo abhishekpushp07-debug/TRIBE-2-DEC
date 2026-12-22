@@ -10,7 +10,10 @@ install:
 build:
 	@npm run -s build
 # P001-A.LINT 1a (D-200): `lint` and `lint-tools` (once per checkout) run lint.mk, not included, so its variables stay its own.
-lint:
+.PHONY: android-copy
+android-copy:
+	@python3 apps/android/tools/screen_copy.py
+lint: android-copy
 	@$(MAKE) -s -f lint.mk lint
 lint-tools:
 	@$(MAKE) -s -f lint.mk lint-tools

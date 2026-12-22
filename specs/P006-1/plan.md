@@ -159,3 +159,12 @@ at the display boundary. Keep the existing guarded, asynchronous preference
 edit. Exercise both languages with a failing editor, a real Bundle and
 Parcel, then a fresh MainActivity and an obsolete stored language. Verify
 that a completely fresh launch reverts to the unchanged preference.
+
+## A.1E · Local copy inventory
+
+Read the two base resource folders from the Android main source set.
+Parse XML resources before inspecting the string elements. Only the five
+state labels require letters in the target script. The language action
+itself names the other language. Android lint still owns build qualifiers
+and format matching. The copy inventory is a fast input to make lint
+and can run alone with make android-copy without an SDK or network.

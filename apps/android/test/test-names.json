@@ -11,6 +11,11 @@
   "P006 binds one session owner to the app across activity recreation",
   "P006 query records use evictable app storage and their own Keystore alias"
  ],
+ "apps/android/test/copy.test.mjs": [
+  "P006-A.1E a new screen needs all five English and Hindi labels",
+  "P006-A.1E lint checks production screen words and translations",
+  "P006-A.1E missing Hindi, blank states and duplicate resources fail by key"
+ ],
  "apps/android/test/drafts.test.mjs": [
   "P006 draft storage has its own disposable AndroidKeyStore key and no backup",
   "P006 reconnect uses the active session work and its own pending draft queue",
