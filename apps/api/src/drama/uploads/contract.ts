@@ -74,7 +74,8 @@ export const OPERATIONS: readonly Operation[] = [
         "403": "REMOVED_BY_PLATFORM",
         "409": "IDEMPOTENCY_CONFLICT",
         "413": "UPLOAD_TOO_LARGE with max_bytes",
-        "429": "UPLOAD_LIMIT or RATE_LIMITED",
+        "429":
+          "UPLOAD_LIMIT, with changes_max for the fourth new video of a released episode in a day, or RATE_LIMITED",
         "503": "STORE_UNAVAILABLE",
       }),
     },

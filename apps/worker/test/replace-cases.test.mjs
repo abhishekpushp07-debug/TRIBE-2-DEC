@@ -2,16 +2,19 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { setTimeout as pause } from "node:timers/promises";
-import { lab, owned } from "../../../db/test/safety-kit.ts";
+import { served } from "../../../db/test/safety-api.ts";
+import { owned, rowsOf } from "../../../db/test/safety-kit.ts";
 import { liveOf, sent, SETTLE, standOf } from "../../../db/test/replace-lab.ts";
 
-/** @typedef {import("../../../db/test/safety-kit.ts").Lab} Lab */
-/** @type {Lab} */
+/** @type {Awaited<ReturnType<typeof served>>} */
+let site;
+/** @type {typeof site.db} */
 let l;
 before(async () => {
-  l = await lab("replacecase");
+  site = await served("replacecase");
+  l = site.db;
 });
-after(() => l.close());
+after(() => site.close());
 
 const settle = (/** @type {{ id: string }} */ { id }) => l.worker(SETTLE, [id]);
 const live = (/** @type {string} */ episode) => liveOf(l.admin, episode);
@@ -32,6 +35,15 @@ const REMOVE = "select app.case_decide($1, 2, 'remove', false)";
 const BACK = "update app.episodes set media_id = $2 where id = $1";
 /** Removed by the platform. */
 const down = { code: "TR002" };
+/** Neither the API nor a statement of its own login brings a video back for its creator, and the studio shows no button.
+ * @param {any} owner @param {string} episode @param {{ file: string, when: string }} more */
+async function stays(owner, episode, { file, when }) {
+  await assert.rejects(l.as(owner.id, BACK, [episode, file]), down, when);
+  const { files } = (await site.call(`GET /episodes/${episode}/files`, null, owner)).body;
+  const { offer } = rowsOf(files).find(({ id }) => id === file) ?? {};
+  const { status, body } = await site.call(`POST /uploads/${file}/use`, {}, owner);
+  assert.deepEqual([offer, status, body.code], [null, 403, "REMOVED_BY_PLATFORM"], when);
+}
 
 test("VD-220.07 a hide or a removal by staff that races a switch wins 200 times of 200, and the new package is not served", async () => {
   const staff = await Promise.all(Array.from({ length: 10 }, () => l.staff("reviewer")));
@@ -80,22 +92,14 @@ test("VD-220.06 a video that was taken down after another took its place is neve
   for (const open of [taken, ordered]) {
     const { d, owner } = await owned(l);
     const [episode = ""] = d.episodes;
-    const old = await live(episode);
+    const file = String(await live(episode));
     const caseId = await open(episode, reviewer);
     const newer = await sent(l.admin, episode);
     await settle(newer);
     assert.equal(await live(episode), newer.id);
-    await assert.rejects(
-      l.as(owner.id, BACK, [episode, old]),
-      down,
-      "not while a person looks at it",
-    );
+    await stays(owner, episode, { file, when: "while a person looks at it" });
     await l.as(reviewer.id, REMOVE, [caseId]);
-    await assert.rejects(
-      l.as(owner.id, BACK, [episode, old]),
-      down,
-      "not while the episode is down",
-    );
+    await stays(owner, episode, { file, when: "while the episode is down" });
     const [r] = await l.admin(
       "select id from app.restrictions where case_id = $1 and effect = 'removal'",
       [caseId],
@@ -103,7 +107,7 @@ test("VD-220.06 a video that was taken down after another took its place is neve
     await l.as(senior.id, "select app.restriction_lift($1, 'NEW_VIDEO_CLEAN')", [r?.id]);
     const [shown] = await l.admin("select held from app.episodes where id = $1", [episode]);
     assert.equal(shown?.held, false, "the new video is on show again");
-    await assert.rejects(l.as(owner.id, BACK, [episode, old]), down, "and not after that");
+    await stays(owner, episode, { file, when: "after that" });
     assert.equal(await live(episode), newer.id);
   }
 });

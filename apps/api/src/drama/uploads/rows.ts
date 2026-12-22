@@ -96,6 +96,24 @@ async function checkQuota(c: PoolClient, more: number): Promise<void> {
   if (today + more > A_DAY) throw new Refusal("UPLOAD_LIMIT", { day_max: A_DAY });
 }
 
+const CHANGES = 3;
+/** A released episode gets a new video three times a day at most, each with its reason. One that failed does not count. */
+async function checkChanges(c: PoolClient, files: readonly UploadFile[]): Promise<void> {
+  const { rows } = await c.query<{ id: string; sent: number }>(
+    `select e.id, (select count(*)::int from app.media_assets m where m.episode_id = e.id and m.created_at > e.published_at
+       and m.created_at > now() - interval '1 day' and m.state not in ('expired', 'rejected', 'failed')) as sent
+     from app.episodes e where e.id = any ($1) and e.published_at is not null`,
+    [files.flatMap((file) => file.episode_id ?? [])],
+  );
+  for (const { id, sent } of rows) {
+    const mine = [...files.entries()].filter(([, file]) => file.episode_id === id);
+    const silent = mine.filter(([, file]) => file.why === undefined);
+    const issues = silent.map(([i]) => ({ path: `files.${i}.why`, code: "required" }));
+    if (issues.length > 0) throw new Refusal("VALIDATION_FAILED", { issues });
+    if (sent + mine.length > CHANGES) throw new Refusal("UPLOAD_LIMIT", { changes_max: CHANGES });
+  }
+}
+
 const partsOf = ({ kind, bytes }: UploadFile) =>
   kind === "cover" ? 1 : Math.ceil(bytes / UPLOAD_PART_BYTES);
 
@@ -108,15 +126,16 @@ export async function reserve(c: PoolClient, drama: string, files: UploadFile[])
   );
   await lockChannel(c);
   await checkQuota(c, files.length);
+  await checkChanges(c, files);
   const rows = files.map((file) => ({ ...file, parts: partsOf(file) }));
   const { rows: made } = await c.query<{ id: string }>(
     `with f as materialized (
        select uuidv7() as id, x.* from (
          select * from rows from (jsonb_to_recordset($2::jsonb)
-           as (kind text, episode_id uuid, type text, bytes bigint, parts int)) with ordinality order by ordinality) x)
+           as (kind text, episode_id uuid, type text, bytes bigint, why text, note text, parts int)) with ordinality order by ordinality) x)
      insert into app.media_assets
-       (id, start_id, owner_id, drama_id, episode_id, kind, content_type, bytes, checksums, object_key)
-     select id, first_value(id) over (order by id), app.me(), $1::uuid, episode_id, kind, type, bytes,
+       (id, start_id, owner_id, drama_id, episode_id, kind, content_type, bytes, why, note, checksums, object_key)
+     select id, first_value(id) over (order by id), app.me(), $1::uuid, episode_id, kind, type, bytes, why, note,
        array_fill(null::text, array[parts]), 'm/' || $1 || '/' || id
      from f order by id returning id`,
     [drama, JSON.stringify(rows)],

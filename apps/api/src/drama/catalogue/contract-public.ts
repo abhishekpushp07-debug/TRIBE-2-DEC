@@ -33,6 +33,7 @@ const card = {
   season: int,
   title: str,
   duration_ms: orNull(int),
+  note: { ...str, description: "What its creator wrote beside a new video" },
   free: bool,
   share: orNull(str),
   synopsis: orNull(str),
@@ -40,8 +41,9 @@ const card = {
 };
 const EpisodeCard = {
   ...object({ ...card, play: orNull(Play) }),
-  required: Object.keys(card).filter((name) => name !== "synopsis"),
-  description: "A free episode has the members synopsis and play; a locked one has neither",
+  required: Object.keys(card).filter((name) => name !== "synopsis" && name !== "note"),
+  description:
+    "A free episode has the members synopsis and play; a locked one has neither. Few have a note",
 };
 const episodes = { episodes: list(EpisodeCard), next: orNull(int) };
 const DramaPage = object({

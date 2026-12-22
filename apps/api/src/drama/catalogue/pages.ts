@@ -111,6 +111,8 @@ interface EpisodeCard {
   duration_ms: Nullable<number>;
   free: boolean;
   share: Nullable<string>;
+  /** What its creator wrote beside a new video, and nothing else tells viewers that it is one. */
+  note: Nullable<string>;
   /** Only for a free episode. The poster lies inside the package, which stays shut for a locked one. */
   synopsis: Nullable<string>;
   poster: Nullable<string>;
@@ -118,7 +120,7 @@ interface EpisodeCard {
 }
 /** The released episodes of drama d after number $2, one more than a page. */
 const EPISODE_CARDS = `(select coalesce(json_agg(card), '[]') from (
-  select e.id, e.number, e.season, e.title, m.duration_ms, free, s.code as share,
+  select e.id, e.number, e.season, e.title, m.duration_ms, m.note, free, s.code as share,
     case when free then e.synopsis end as synopsis, case when free then m.manifest ->> 'card' end as poster, case when free then m.package end as package
   from app.episodes e
   cross join lateral (select e.number <= d.free_episodes as free) wall
@@ -137,9 +139,10 @@ function episodePage({ id, rating, episodes: found }: Cards): {
   next: Nullable<number>;
 } {
   const page = found.slice(0, CARDS);
-  const episodes = page.map(({ package: files, synopsis, ...card }) =>
-    card.free ? { ...card, synopsis, play: playable(rating, id, files) } : card,
-  );
+  const episodes = page.map(({ package: files, synopsis, note, ...rest }) => {
+    const card = note === null ? rest : { ...rest, note };
+    return card.free ? { ...card, synopsis, play: playable(rating, id, files) } : card;
+  });
   return { episodes, next: found.length > CARDS ? (page.at(-1)?.number ?? null) : null };
 }
 

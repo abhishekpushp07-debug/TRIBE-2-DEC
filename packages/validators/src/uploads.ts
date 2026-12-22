@@ -6,6 +6,8 @@ const MIB = 1024 * 1024;
 const VIDEO = ["video/mp4", "video/quicktime", "video/webm", "video/x-matroska"] as const;
 const PICTURE = ["image/jpeg", "image/png", "image/webp"] as const;
 const kind = z.enum(["episode", "trailer", "cover"]);
+/** Why a new video takes the place of one that is out. The studio shows it; viewers never do. */
+export const WHYS = ["picture", "sound", "cut", "mistake", "rights", "other"] as const;
 
 export const UPLOAD_PART_BYTES = 8 * MIB;
 export const uploadMax = (of: z.infer<typeof kind>): number =>
@@ -17,6 +19,13 @@ const UploadFile = z
     episode_id: z.uuid().optional(),
     type: z.enum([...VIDEO, ...PICTURE]),
     bytes: z.number().int().min(1),
+    why: z.enum(WHYS).optional(),
+    /** One line that viewers read beside the new video. */
+    note: z
+      .string()
+      .trim()
+      .regex(/^[^\p{Cc}\p{Cs}]{1,200}$/u)
+      .optional(),
   })
   .strict()
   .superRefine((file, context) => {
@@ -24,6 +33,8 @@ const UploadFile = z
       context.addIssue({ code: "custom", path: [path], message: "refused" });
     };
     if ((file.kind === "episode") !== (file.episode_id !== undefined)) refuse("episode_id");
+    if (file.kind !== "episode" && file.why !== undefined) refuse("why");
+    if (file.kind !== "episode" && file.note !== undefined) refuse("note");
     if (PICTURE.some((type) => type === file.type) !== (file.kind === "cover")) refuse("type");
   });
 export type UploadFile = z.infer<typeof UploadFile>;
