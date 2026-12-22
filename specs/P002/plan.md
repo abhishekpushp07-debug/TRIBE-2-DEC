@@ -399,3 +399,14 @@ Use a normalized verified checksum from the trusted supplier boundary.
 The offline check assumes that evidence is available. Refuse to proceed
 when it is absent. Provider verification, durable command ownership,
 rechecking access and idempotent completion remain separate.
+
+### A.STORE · Resumed grants and the completion record
+
+P001-A.N R3 signs missing parts only. R66 already requires a canonical
+server digest per part. At 4e566c2 a same-size conflict could appear
+complete on resume and then fail completion. The signer also accepted
+another part's digest for a gap. Use the same validated snapshot for
+resume and completion. Require verified digests at both internal signing
+entry points. Only their offline fixtures call them today. Keep the
+size-only resume planner and the upload grant response unchanged.
+No provider access, SDK, durable state or new dependency.

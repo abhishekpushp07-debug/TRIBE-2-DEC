@@ -23,9 +23,10 @@ export interface Upload {
   key: string;
   uploadId: string;
   bytes: number;
+  checksums: readonly string[];
 }
 
-export interface Target extends Omit<Upload, "bytes"> {
+export interface Target extends Pick<Upload, "key" | "uploadId"> {
   bucket: string;
 }
 
@@ -54,7 +55,10 @@ function begin(bytes: number) {
 /** A complete inventory can be in any order. Paged responses must advance in order. */
 export function resumeUpload(bytes: number, listing: Listing): ResumeResult {
   const plan = begin(bytes);
-  if (!plan) return { kind: "invalid" };
+  return plan ? inspect(plan, listing) : { kind: "invalid" };
+}
+
+export function inspect(plan: Inventory, listing: Listing): ResumeResult {
   if (listing.truncated !== false || listing.parts.length > plan.totalParts) {
     return { kind: "unavailable" };
   }
@@ -65,6 +69,7 @@ export function resumeUpload(bytes: number, listing: Listing): ResumeResult {
 }
 
 type Inventory = NonNullable<ReturnType<typeof begin>>;
+export type Checked = Inventory & { expected: readonly string[] };
 type Read = (after: number) => Promise<Page | undefined>;
 
 function consume(plan: Inventory, after: number, page: Page): number | undefined {
@@ -79,7 +84,11 @@ function consume(plan: Inventory, after: number, page: Page): number | undefined
 }
 
 // Each request needs the previous response. Consume the parts before asking for another page.
-async function advance(plan: Inventory, read: Read, after: number): Promise<ResumeResult> {
+export async function readInventory(
+  plan: Inventory,
+  read: Read,
+  after: number,
+): Promise<ResumeResult> {
   const failed: ResumeResult = { kind: "unavailable" };
   try {
     const page = await read(after);
@@ -88,16 +97,10 @@ async function advance(plan: Inventory, read: Read, after: number): Promise<Resu
     if (last === undefined) return failed;
     if (page.truncated === false && page.next === undefined) return plan.finish();
     if (page.truncated !== true || page.next !== last) return failed;
-    return await advance(plan, read, last);
+    return await readInventory(plan, read, last);
   } catch {
     return failed;
   }
-}
-
-export async function readInventory(bytes: number, read: Read): Promise<ResumeResult> {
-  const plan = begin(bytes);
-  if (!plan) return { kind: "invalid" };
-  return advance(plan, read, 0);
 }
 
 export function validDigest(value: string): boolean {
@@ -120,26 +123,26 @@ function hasCount(checksums: readonly string[], count: number): boolean {
   return Array.isArray(checksums) && checksums.length === count;
 }
 
-/** Check the supplier's verified digest independently of its opaque ETag. */
-export async function verifyParts(
-  upload: Upload & { checksums: readonly string[] },
-  target: Target,
-  read: Read,
-): Promise<Manifest> {
+/** A grant and its final receipt must refer to the same bytes in the same slot. */
+export function checkedInventory(upload: Upload): Checked | undefined {
   const plan = begin(upload.bytes);
-  if (!plan || !hasCount(upload.checksums, plan.totalParts)) {
-    return { kind: "invalid" };
-  }
+  if (!plan || !hasCount(upload.checksums, plan.totalParts)) return;
   const expected = [...upload.checksums];
-  if (!expected.every(validDigest)) return { kind: "invalid" };
+  if (!expected.every(validDigest)) return;
+  const take = (part: Part) => part.checksum === expected[part.number - 1] && plan.take(part);
+  return { ...plan, expected, take };
+}
+
+/** Check the supplier's verified digest independently of its opaque ETag. */
+export async function verifyParts(plan: Checked, target: Target, read: Read): Promise<Manifest> {
   const parts: Receipt[] = [];
   const take = (part: Part) => {
-    const { number, checksum, etag } = part;
-    if (!validTag(etag) || checksum !== expected[number - 1] || !plan.take(part)) return false;
+    const { number, etag } = part;
+    if (!validTag(etag) || !plan.take(part)) return false;
     parts.push({ partNumber: number, etag });
     return true;
   };
-  const result = await advance({ ...plan, take }, read, 0);
+  const result = await readInventory({ ...plan, take }, read, 0);
   if (result.kind !== "parts" || result.missing.length !== 0) return { kind: "unavailable" };
   return { kind: "manifest", ...target, parts };
 }

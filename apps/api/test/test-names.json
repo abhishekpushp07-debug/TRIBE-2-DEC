@@ -46,12 +46,17 @@
   "P002-A.STORE completion snapshots the upload and its expected checksums"
  ],
  "apps/api/test/storage-pages.test.mjs": [
+  "P002-A.STORE paged grants retain each digest across reads and retries",
+  "P002-A.STORE paged grants stop at the first conflicting checksum",
+  "P002-A.STORE paged grants validate every expected digest before any listing",
   "P002-A.STORE paged resume bounds work before the first and last read",
   "P002-A.STORE paged resume discards partial work on a bad second page",
   "P002-A.STORE paged resume rejects broken and mixed responses immediately",
   "P002-A.STORE paged resume snapshots identity and grants only gaps"
  ],
  "apps/api/test/storage-parts.test.mjs": [
+  "P002-A.STORE complete inventory pins the digest for each retry",
+  "P002-A.STORE complete inventory rejects conflicting receipts before signing",
   "P002-A.STORE missing part grants never sign present, invalid or unlisted requests",
   "P002-A.STORE missing part grants require exactly the signed multipart operation",
   "P002-A.STORE missing part grants use the original key and exact byte counts",

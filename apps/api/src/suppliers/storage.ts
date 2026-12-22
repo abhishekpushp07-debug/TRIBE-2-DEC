@@ -4,10 +4,12 @@ import { systemClock, type Clock } from "@tribe/policy";
 
 import {
   MULTIPART,
+  checkedInventory,
+  inspect,
   readInventory,
-  resumeUpload,
   validDigest,
   verifyParts,
+  type Checked,
   type Failure,
   type Manifest,
   type Target,
@@ -196,27 +198,27 @@ interface PartRequest extends Coordinates, Target {
 
 type PartResult = Failure | { kind: "private-part"; url: string; headers: PartHeaders };
 
-type PartSession =
-  | {
-      kind: "parts";
-      missing: number[];
-      grant: (partNumber: number, checksum: string) => Promise<PartResult>;
-    }
-  | Failure;
-
-function invalidUpload({ key, uploadId }: Upload) {
-  if (typeof key !== "string" || typeof uploadId !== "string") return true;
-  return !OBJECT_KEY.test(key) || !uploadId.trim() || /\p{Cc}/u.test(uploadId);
+type Grant = (partNumber: number, checksum: string) => Promise<PartResult>;
+type PartSession = Failure | { kind: "parts"; missing: number[]; grant: Grant };
+interface Bound {
+  target: Target;
+  plan: Checked;
 }
 
-export function privateParts(
-  bucket: string,
-  upload: Upload & { listing: Listing },
-  sign: Sign,
-): PartSession {
-  if (invalidUpload(upload)) return { kind: "invalid" };
-  const { key, uploadId, bytes, listing } = upload;
-  return session({ bucket, key, uploadId }, resumeUpload(bytes, listing), sign);
+function bindUpload(bucket: string, upload: Upload): Bound | undefined {
+  const { key, uploadId } = upload;
+  const invalid =
+    typeof uploadId !== "string" || /\p{Cc}/u.test(uploadId) || typeof key !== "string";
+  if (invalid || !OBJECT_KEY.test(key) || !uploadId.trim()) return;
+  const plan = checkedInventory(upload);
+  return plan && { target: { bucket, key, uploadId }, plan };
+}
+
+type Listed = Upload & { listing: Listing };
+export function privateParts(bucket: string, upload: Listed, sign: Sign): PartSession {
+  const bound = bindUpload(bucket, upload);
+  if (!bound) return { kind: "invalid" };
+  return session(bound, inspect(bound.plan, upload.listing), sign);
 }
 
 /** Re-open after a break using only the authorized server record. */
@@ -226,24 +228,22 @@ export async function loadPrivateParts(
   { list, sign }: { list: List; sign: Sign },
 ): Promise<PartSession> {
   privateOrigin(bucket);
-  if (invalidUpload(upload)) return { kind: "invalid" };
-  const { key, uploadId, bytes } = upload;
-  const target = { bucket, key, uploadId };
-  const plan = await readInventory(bytes, privatePages(target, list));
-  return session(target, plan, sign);
+  const bound = bindUpload(bucket, upload);
+  if (!bound) return { kind: "invalid" };
+  const result = await readInventory(bound.plan, privatePages(bound.target, list), 0);
+  return session(bound, result, sign);
 }
 
 /** Internal input to completion after authorization. Never accept a client listing. */
 export async function preparePrivateCompletion(
   bucket: string,
-  upload: Upload & { checksums: readonly string[] },
+  upload: Upload,
   list: List,
 ): Promise<Manifest> {
   privateOrigin(bucket);
-  if (invalidUpload(upload)) return { kind: "invalid" };
-  const { key, uploadId } = upload;
-  const target = { bucket, key, uploadId };
-  return verifyParts(upload, target, privatePages(target, list));
+  const bound = bindUpload(bucket, upload);
+  if (!bound) return { kind: "invalid" };
+  return verifyParts(bound.plan, bound.target, privatePages(bound.target, list));
 }
 
 function privatePages(target: Target, list: List) {
@@ -255,13 +255,15 @@ function privatePages(target: Target, list: List) {
   };
 }
 
-function session({ bucket, key, uploadId }: Target, plan: ResumeResult, sign: Sign): PartSession {
+function session(bound: Bound, plan: ResumeResult, sign: Sign): PartSession {
   if (plan.kind !== "parts") return plan;
+  const { bucket, key, uploadId } = bound.target;
+  const { expected } = bound.plan;
   const origin = privateOrigin(bucket);
   const { totalParts, lastBytes, partBytes } = plan;
   const gaps = new Set(plan.missing);
   async function grant(partNumber: number, checksum: string): Promise<PartResult> {
-    if (!gaps.has(partNumber) || !validDigest(checksum)) return { kind: "invalid" };
+    if (!gaps.has(partNumber) || checksum !== expected[partNumber - 1]) return { kind: "invalid" };
     const headers = Object.freeze({
       "content-length": String(partNumber === totalParts ? lastBytes : partBytes),
       "x-amz-checksum-sha256": checksum,

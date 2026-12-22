@@ -488,3 +488,29 @@ field paths or change the handling of an explicit application refusal.
 - R66 — P002-A.STORE completion requires each checksum and opaque receipt
 - R67 — P002-A.STORE completion returns no manifest for a broken or incomplete listing
 - R67 — P002-A.STORE completion permits a single full part
+
+## A.STORE · Bind resumed grants to the completion record (R60, R63, R66)
+
+- R68. Before listing or signing, snapshot one canonical SHA-256 per part
+  from the authorized server record used at completion. Refuse missing,
+  malformed or miscounted records before I/O. Reject any present part
+  whose normalized checksum is missing or disagrees with its own slot,
+  even when the length matches. Return unavailable without exposing gaps
+  or a signer. Never overwrite a present part. This applies to both a
+  complete inventory and ordered pages.
+- R69. A missing part can be signed repeatedly for its original digest.
+  A different canonical digest, including that of another part, must
+  never reach the signer. Later record edits cannot alter the check.
+  The size-only planner remains independent of grants. Authorization,
+  conflict recovery, live provider checks and completion stay separate.
+
+### Tests in apps/api/test/storage-parts.test.mjs
+
+- R68 — P002-A.STORE complete inventory rejects conflicting receipts before signing
+- R69 — P002-A.STORE complete inventory pins the digest for each retry
+
+### Tests in apps/api/test/storage-pages.test.mjs
+
+- R68 — P002-A.STORE paged grants validate every expected digest before any listing
+- R68 — P002-A.STORE paged grants stop at the first conflicting checksum
+- R69 — P002-A.STORE paged grants retain each digest across reads and retries

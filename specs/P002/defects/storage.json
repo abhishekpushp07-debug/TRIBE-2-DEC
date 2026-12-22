@@ -244,14 +244,14 @@
   {
    "id": "part-present",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "!gaps.has(partNumber) || !validDigest(checksum)",
-   "replace": "!validDigest(checksum)",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "checksum !== expected[partNumber - 1]",
    "covers": "R60 never grant a part that is present"
   },
   {
    "id": "part-digest",
    "file": "apps/api/src/suppliers/storage.ts",
-   "find": "!gaps.has(partNumber) || !validDigest(checksum)",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
    "replace": "!gaps.has(partNumber)",
    "covers": "R60 require a canonical checksum"
   },
@@ -426,8 +426,8 @@
   {
    "id": "finish-wrong-part",
    "file": "apps/api/src/suppliers/parts.ts",
-   "find": "checksum !== expected[number - 1]",
-   "replace": "!expected.includes(checksum ?? \"\")",
+   "find": "part.checksum === expected[part.number - 1]",
+   "replace": "expected.includes(part.checksum ?? \"\")",
    "covers": "R66 match each checksum to its part number"
   },
   {
@@ -464,6 +464,48 @@
    "find": "parts.push({ partNumber: number, etag });",
    "replace": "parts.push({ partNumber: number, etag: etag.slice(1, -1) });",
    "covers": "R67 preserve quotes in opaque ETags"
+  },
+  {
+   "id": "resume-no-evidence",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "part.checksum === expected[part.number - 1]",
+   "replace": "(part.checksum === undefined || part.checksum === expected[part.number - 1])",
+   "covers": "R68 missing evidence cannot mark a part present"
+  },
+  {
+   "id": "resume-gaps",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "const expected = [...upload.checksums];",
+   "replace": "const expected = upload.checksums.slice();",
+   "covers": "R68 holes cannot skip checksum validation"
+  },
+  {
+   "id": "resume-wrong-digest",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "!gaps.has(partNumber) || !validDigest(checksum)",
+   "covers": "R69 no other canonical checksum for a gap"
+  },
+  {
+   "id": "resume-other-slot",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "!gaps.has(partNumber) || !expected.includes(checksum)",
+   "covers": "R69 never substitute another slot from the same upload"
+  },
+  {
+   "id": "resume-lost-snapshot",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "  return session(bound, result, sign);",
+   "replace": "  return session({ ...bound, plan: { ...bound.plan, expected: upload.checksums } }, result, sign);",
+   "covers": "R69 preserve the original digest across page reads"
+  },
+  {
+   "id": "resume-wrong-index",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "!gaps.has(partNumber) || checksum !== expected[partNumber]",
+   "covers": "R69 accept legitimate retries for the one-based part number"
   }
  ]
 }

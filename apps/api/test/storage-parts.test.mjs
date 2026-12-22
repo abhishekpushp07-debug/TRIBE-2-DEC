@@ -8,12 +8,14 @@ const key = "cf".repeat(16);
 const uploadId = "fixture+/=&%2B";
 const size = 5 * 1024 * 1024;
 const digest = Buffer.alloc(32, 7).toString("base64");
+const other = Buffer.alloc(32, 9).toString("base64");
 const bound = "content-length;host;x-amz-checksum-sha256";
 const record = {
   key,
   uploadId,
   bytes: size * 2 + 3,
-  listing: { truncated: false, parts: [{ number: 2, bytes: size }] },
+  checksums: [digest, other, digest],
+  listing: { truncated: false, parts: [{ number: 2, bytes: size, checksum: other }] },
 };
 
 /** @param {number} number */
@@ -81,6 +83,7 @@ test("P002-A.STORE missing part grants never sign present, invalid or unlisted r
   assert.equal(session.kind, "parts");
   const refused = await Promise.all([
     ...[0, 2, 4, 1.5, NaN].map((n) => session.grant(n, digest)),
+    session.grant(2, other),
     session.grant(1, "bad"),
   ]);
   for (const reply of refused) assert.deepEqual(reply, { kind: "invalid" });
@@ -130,4 +133,34 @@ test("P002-A.STORE single uploads refuse part coordinates", async () => {
     });
     assert.deepEqual(await upload(1, digest), { kind: "unavailable" });
   }
+});
+
+test("P002-A.STORE complete inventory rejects conflicting receipts before signing", () => {
+  const sign = () => Promise.reject(new Error("unexpected signer call"));
+  for (const checksum of [undefined, digest]) {
+    const listing = { truncated: false, parts: [{ number: 2, bytes: size, checksum }] };
+    assert.deepEqual(storage.privateParts(bucket, { ...record, listing }, sign), {
+      kind: "unavailable",
+    });
+  }
+  assert.deepEqual(storage.privateParts(bucket, { ...record, checksums: [] }, sign), {
+    kind: "invalid",
+  });
+});
+
+test("P002-A.STORE complete inventory pins the digest for each retry", async () => {
+  const upload = structuredClone(record);
+  let calls = 0;
+  const session = storage.privateParts(bucket, upload, ({ partNumber }) => {
+    calls++;
+    return Promise.resolve(link(queryFor(partNumber)));
+  });
+  assert.equal(session.kind, "parts");
+  upload.checksums[0] = other;
+  const wrong = await session.grant(1, other);
+  assert.equal(calls, 0);
+  assert.deepEqual(wrong, { kind: "invalid" });
+  const replies = await Promise.all([session.grant(1, digest), session.grant(1, digest)]);
+  assert.equal(calls, 2);
+  for (const reply of replies) assert.equal(reply.kind, "private-part");
 });

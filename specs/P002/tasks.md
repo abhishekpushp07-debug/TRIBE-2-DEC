@@ -94,3 +94,6 @@
 - [x] T092 [head] Pin R66 and R67 in `apps/api/test/storage-finish.test.mjs` and register `apps/api/test/test-names.json`.
 - [x] T093 [head] Validate the manifest in `apps/api/src/suppliers/parts.ts` and bind its target in `apps/api/src/suppliers/storage.ts`.
 - [x] T094 [head] Extend `specs/P002/defects/storage.json` and record `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`.
+- [x] T095 [head] Reproduce R68 and R69 in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/storage-pages.test.mjs`. Refresh `apps/api/test/test-names.json`.
+- [x] T096 [head] Use one checked server digest snapshot in `apps/api/src/suppliers/parts.ts` and `apps/api/src/suppliers/storage.ts`.
+- [x] T097 [head] Extend `specs/P002/defects/storage.json` and record `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`.

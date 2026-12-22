@@ -1,0 +1,46 @@
+✔ P002-A.STORE completion snapshots the upload and its expected checksums (3.128271ms)
+✔ P002-A.STORE completion refuses incomplete server records before I/O (0.504822ms)
+✔ P002-A.STORE completion requires each checksum and opaque receipt (0.657821ms)
+✔ P002-A.STORE completion returns no manifest for a broken or incomplete listing (0.740777ms)
+✔ P002-A.STORE completion permits a single full part (0.32862ms)
+✔ P002-A.STORE paged resume snapshots identity and grants only gaps (5.519201ms)
+✔ P002-A.STORE paged resume rejects broken and mixed responses immediately (1.943256ms)
+✔ P002-A.STORE paged resume discards partial work on a bad second page (1.120964ms)
+✔ P002-A.STORE paged resume bounds work before the first and last read (23.673395ms)
+✔ P002-A.STORE paged grants validate every expected digest before any listing (0.579844ms)
+✔ P002-A.STORE paged grants stop at the first conflicting checksum (0.520843ms)
+✔ P002-A.STORE paged grants retain each digest across reads and retries (0.921188ms)
+✔ P002-A.STORE missing part grants use the original key and exact byte counts (4.66545ms)
+✔ P002-A.STORE missing part grants never sign present, invalid or unlisted requests (0.623967ms)
+✔ P002-A.STORE missing part grants require exactly the signed multipart operation (1.836384ms)
+✔ P002-A.STORE single uploads refuse part coordinates (0.971182ms)
+✔ P002-A.STORE complete inventory rejects conflicting receipts before signing (0.414562ms)
+✔ P002-A.STORE complete inventory pins the digest for each retry (0.719527ms)
+✔ P002-A.STORE single PUT binds private ACL, length and checksum to a fresh target (3.490093ms)
+✔ P002-A.STORE single PUT refuses invalid lengths and digests before signing (0.952226ms)
+✔ P002-A.STORE single PUT rejects unsigned fields and foreign targets (3.956463ms)
+✔ P002-A.STORE multipart plan covers the bytes through 5 TB within 10000 parts (13.574366ms)
+✔ P002-A.STORE multipart resume keeps only gaps in a complete listing (2.05702ms)
+✔ P002-A.STORE multipart resume refuses a partial or inconsistent listing (0.500864ms)
+{"t":"2026-12-22T03:54:44.946Z","msg":"storage_private_read_rate","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:54:44.958Z","msg":"storage_private_read_rate","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:54:44.962Z","msg":"storage_private_read_rate","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:54:44.962Z","msg":"storage_private_read_alert_failed","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:54:44.967Z","msg":"storage_private_read_rate","count":400,"windowMs":1000}
+{"t":"2026-12-22T03:54:44.969Z","msg":"storage_private_read_rate","count":402,"windowMs":1000}
+✔ P002-A.STORE issues fresh opaque targets and a two minute private read (12.472938ms)
+✔ P002-A.STORE releases only an exact private origin and object (1.478569ms)
+✔ P002-A.STORE alerts on the 400th successful mint across a second boundary (20.84761ms)
+✔ P002-A.STORE failed grants and other buckets cannot trigger an alert (4.223907ms)
+✔ P002-A.STORE counts completed reads while the alert sink is busy (6.286237ms)
+✔ P002-A.STORE logs only aggregate rate data (75.415191ms)
+✔ P002-A.STORE reports a failed log on the next alert without losing reads (16.002194ms)
+✔ P002-A.STORE reads check the returned expiry and host binding before counting (5.531434ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.182301
