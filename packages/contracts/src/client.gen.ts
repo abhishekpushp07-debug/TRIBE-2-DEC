@@ -1494,8 +1494,13 @@ export interface DecideCaseBody {
   version: number;
   decision: DecideCaseBodyDecision;
   strike?: boolean;
+  place?: DecideCaseBodyPlace;
 }
 export type DecideCaseBodyDecision = "no_breach" | "remove" | "label_ai" | "answered";
+export interface DecideCaseBodyPlace {
+  episode: string;
+  second?: number;
+}
 export interface DecideCaseAnswer {
   version: number;
   waits: boolean;
@@ -1612,11 +1617,13 @@ export interface EnterOrderAnswer {
 export interface LabelDramaBody {
   ai: boolean;
   reason: LabelDramaBodyReason;
+  place?: DecideCaseBodyPlace;
 }
 export type LabelDramaBodyReason = "file_mark" | "viewer_report" | "own_look" | "wrong_label";
 export interface RateDramaBody {
   rating: CreateDramaBodyRating;
   descriptors: RateDramaBodyDescriptor[];
+  place?: DecideCaseBodyPlace;
 }
 export type RateDramaBodyDescriptor = "violence" | "language" | "fear" | "substance" | "themes";
 export interface GetGrievanceOfficerAnswer {
@@ -1658,16 +1665,20 @@ export interface ListMyNoticesAnswer {
 }
 export interface ListMyNoticesItem {
   id: string;
-  kind: string;
-  rule: string;
   targetKind: string;
   targetId: string;
+  drama: string | null;
+  episode: number | null;
+  second: number | null;
+  appeal: ListMyNoticesItemAppeal | null;
+  canCounter: boolean;
+  kind: string;
+  rule: string;
   until: string | null;
   detail: string | null;
   createdAt: string;
   appealUntil: string | null;
-  appeal: ListMyNoticesItemAppeal | null;
-  canCounter: boolean;
+  count: number;
   en: ListMyNoticesItemEn;
   hi: ListMyNoticesItemEn;
 }
@@ -1675,6 +1686,44 @@ export type ListMyNoticesItemAppeal = "possible" | "open" | "upheld" | "overturn
 export interface ListMyNoticesItemEn {
   title: string;
   body: string;
+}
+export interface GetMyNoticeAnswer {
+  id: string;
+  targetKind: string;
+  targetId: string;
+  drama: string | null;
+  episode: number | null;
+  second: number | null;
+  appeal: ListMyNoticesItemAppeal | null;
+  canCounter: boolean;
+  kind: string;
+  rule: string;
+  until: string | null;
+  detail: string | null;
+  createdAt: string;
+  appealUntil: string | null;
+  count: number;
+  en: ListMyNoticesItemEn;
+  hi: ListMyNoticesItemEn;
+  lines: GetMyNoticeLine[];
+}
+export interface GetMyNoticeLine {
+  id: string;
+  targetKind: string;
+  targetId: string;
+  drama: string | null;
+  episode: number | null;
+  second: number | null;
+  appeal: ListMyNoticesItemAppeal | null;
+  canCounter: boolean;
+}
+export interface AppealNoticeBody {
+  text: string;
+  line?: string;
+}
+export interface AppealNoticeAnswer {
+  id: string;
+  lines: number;
 }
 export interface GetMyStandingAnswer {
   uploadsPerDay: number;
@@ -2028,12 +2077,16 @@ export type GiveStaffRoleAnswer = EndStaffSessionsAnswer;
 export type EndStaffRoleAnswer = EndStaffSessionsAnswer;
 export type DecideAppealAnswer = EndStaffSessionsAnswer;
 export type EnterOrderBodyKind = SetLegalHoldBodyKind;
+export type LabelDramaBodyPlace = DecideCaseBodyPlace;
 export type LabelDramaAnswer = EndStaffSessionsAnswer;
 export type RateDramaBodyRating = CreateDramaBodyRating;
+export type RateDramaBodyPlace = DecideCaseBodyPlace;
 export type RateDramaAnswer = EndStaffSessionsAnswer;
 export type ListMyNoticesItemHi = ListMyNoticesItemEn;
-export type AppealNoticeBody = EditCommentBody;
-export type AppealNoticeAnswer = KeepDeviceAnswer;
+export type GetMyNoticeAppeal = ListMyNoticesItemAppeal;
+export type GetMyNoticeEn = ListMyNoticesItemEn;
+export type GetMyNoticeHi = ListMyNoticesItemEn;
+export type GetMyNoticeLineAppeal = ListMyNoticesItemAppeal;
 export type PublishRulesBodyScope = AcceptRulesBodyScope;
 export type SetConsentAnswer = GetConsentsAnswer;
 export type DeleteAccountAnswer = GetDeletionAnswer;
@@ -2563,9 +2616,12 @@ export function createClient(base: string, options: Options = {}) {
     /** What was hidden, removed, lifted or counted against the caller, in Hindi and English */
     listMyNotices: (init?: Init) =>
       call<ListMyNoticesAnswer>(client, { method: "GET", path: `/api/v1/me/notices`, session: true }, init),
-    /** One appeal against a removal, within a year; another person decides */
-    appealNotice: (input: { id: string; body: EditCommentBody }, init?: Init) =>
-      call<KeepDeviceAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/appeal`, session: true, body: input.body }, init),
+    /** One notice with everything it is about; an inbox entry of kind strike or decision has its id */
+    getMyNotice: (input: { id: string }, init?: Init) =>
+      call<GetMyNoticeAnswer>(client, { method: "GET", path: `/api/v1/me/notices/${part(input.id)}`, session: true }, init),
+    /** One appeal against a decision, for one line of the notice or for all; another person decides */
+    appealNotice: (input: { id: string; body: AppealNoticeBody }, init?: Init) =>
+      call<AppealNoticeAnswer>(client, { method: "POST", path: `/api/v1/me/notices/${part(input.id)}/appeal`, session: true, body: input.body }, init),
     /** The caller's strikes that still count, a pause, and how many uploads a day are open */
     getMyStanding: (init?: Init) =>
       call<GetMyStandingAnswer>(client, { method: "GET", path: `/api/v1/me/standing`, session: true }, init),
