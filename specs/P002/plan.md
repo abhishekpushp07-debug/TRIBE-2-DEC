@@ -219,3 +219,14 @@ try {
 console.log(JSON.stringify(sample));
 JS
 ```
+
+## A.K and A.N · Separate test entry
+
+Make the public module static. Use the same listener, ordinary routing,
+request guards and shutdown sequence for both entries. The test entry
+imports the public routes and adds fixtures in a separate module. Keep
+the old switch only in the harness for its callers. Remove it from the
+environment passed to the child and from the config registry. The public
+entry rejects the reserved header as specified in R4. Never derive a
+budget key from this header, even in a fixture. Keep remaining suppliers,
+the ingress address decision and P004 hooks separate.

@@ -243,3 +243,13 @@ field paths or change the handling of an explicit application refusal.
   response on GET /api/v1/me. Record the expected status and body checks,
   process, sample count, order, timer, percentile rule and measurement limits.
   Do not substitute the retired schema route or a test-only endpoint.
+
+## A.K and A.N · Separate test entry (D-183)
+
+- R40. The deployable process always runs the fixed application module.
+  Even a legacy environment setting cannot add test controllers. Keep
+  R4's validation refusal for the reserved actor header. The existing
+  harness can still select a separate, unpublished test entry.
+- R41. Account budgets require a resolved session. Anonymous requests
+  consume only IP capacity, including when a fixture header is present
+  inside a test. One validated account shares its budget across requests.

@@ -35,13 +35,16 @@ export const drain: Mw = (_req, res, next) => {
   res.setHeader("connection", "close");
   sendProblem(res, "SHUTTING_DOWN", {}, { "retry-after": "5" });
 };
+// R4. The reserved identity is never accepted by the public listener.
+export const refuseReservedIdentity: Mw = (req, res, next) => {
+  if (!Object.hasOwn(req.headers, "x-probe-actor")) return next();
+  responseHeaders(res);
+  sendProblem(res, "VALIDATION_FAILED");
+};
 export function headers(cfg: Config): Mw {
   const allow = new Set(cfg.CORS_ALLOWLIST.split(",").map((s) => s.trim()).filter(Boolean));
   return (req, res, next) => {
     responseHeaders(res);
-    if (cfg.API_ENABLE_TEST_PROBE !== "1" && req.headers["x-probe-actor"] !== undefined) {
-      return sendProblem(res, "VALIDATION_FAILED");
-    }
     const origin = req.headers.origin;
     if (origin && allow.has(origin)) {
       res.setHeader("access-control-allow-origin", origin); res.setHeader("access-control-allow-credentials", "true"); res.vary("Origin");
@@ -68,7 +71,7 @@ export function rateLimit(cfg: Config, clock: Clock = systemClock): Mw {
     if (req.path === "/api/health") return next();  // Readiness checks do not consume a request budget.
     // P007 (REQ-1620, V-33): the actor is the validated session's account, so every token of one account shares a budget.
     const s = res.locals.session as { accountId: string } | undefined;
-    const who = s ? `account:${s.accountId}` : req.headers["x-probe-actor"];
+    const who = s ? `account:${s.accountId}` : null;
     const ik = `ip:${req.ip}`, ak = who ? `actor:${createHash("sha256").update(String(who)).digest("hex").slice(0, 32)}` : null;
     // Check both first, then record both: a request refused by one limit uses no slot of the other.
     const wait = ip.peek(ik) || (ak ? actor.peek(ak) : 0);

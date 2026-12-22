@@ -1,6 +1,9 @@
-// TEST-ONLY module (P002 H, J, M, N): mounted only when API_ENABLE_TEST_PROBE=1, and excluded from the production
-// build (tsconfig.prod.json excludes src/testing). It is never listed in the OpenAPI contract.
-import { Body, Controller, Get, Headers, INestApplication, Module, Param, Post, Query, Req, Res } from "@nestjs/common";
+// Separate test entry. Excluded from the deployable build.
+import "reflect-metadata";
+import { HttpAdapterHost } from "@nestjs/core";
+import { AppModule } from "../app.module";
+import { start } from "../main";
+import { Body, Controller, Get, Headers, Module, Param, Post, Query, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { createHmac } from "node:crypto";
 import { loadConfig, systemClock } from "@tribe/policy";
@@ -10,9 +13,9 @@ import { ProbeInput, validate } from "@tribe/validators";
 import { rateKeys } from "../http";
 import { log } from "../log";
 import { sendProblem } from "../problem";
-export const probeApp: { app?: INestApplication } = {};
 @Controller("api/_probe")
 class ProbeController {
+  constructor(private readonly host: HttpAdapterHost) {}
   @Post("validate") check(@Body() b: unknown, @Res() res: Response): void {
     const r = validate(ProbeInput, b);
     if (!r.ok) return sendProblem(res, "VALIDATION_FAILED", { issues: r.issues });
@@ -22,7 +25,7 @@ class ProbeController {
   @Get("log") note(@Query("note") note: string): { ok: true } { log("probe_note", { note }); return { ok: true }; }
   @Get("stats") stats(): { rate_keys: number } { return { rate_keys: rateKeys.size }; }
   @Get("routes") routes(): { routes: string[] } {
-    const router = probeApp.app?.getHttpAdapter().getInstance().router as { stack: { route?: { path: string; methods: Record<string, boolean> } }[] };
+    const router = this.host.httpAdapter.getInstance().router as { stack: { route?: { path: string; methods: Record<string, boolean> } }[] };
     return { routes: router.stack.filter((l) => l.route).flatMap((l) => Object.keys(l.route!.methods).filter((m) => m !== "_all").map((m) => `${m.toUpperCase()} ${l.route!.path}`)) };
   }
 }
@@ -91,5 +94,7 @@ class CommandProbeController {
     catch { sendProblem(res, "INTAKE_UNAVAILABLE", {}, { "retry-after": "5" }); }
   }
 }
-@Module({ controllers: [ProbeController, CommandProbeController] })
+@Module({ imports: [AppModule], controllers: [ProbeController, CommandProbeController] })
 export class ProbeModule {}
+
+if (require.main === module) start(ProbeModule, (_req, _res, next) => next());

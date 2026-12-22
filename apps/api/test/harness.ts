@@ -12,7 +12,10 @@ export async function startApi(env: Record<string, string | undefined> = {}, wai
   const full: Record<string, string> = {};
   for (const [k, v] of Object.entries({ ...process.env, PORT: String(port), HOST: "127.0.0.1", API_ENABLE_TEST_PROBE: "1",
     CORS_ALLOWLIST: "https://allowed.example.invalid", RATE_LIMIT_PER_MIN: "600", RATE_LIMIT_IP_PER_MIN: "2400", RATE_LIMIT_MAX_KEYS: "1000", ...env })) if (v !== undefined) full[k] = v;
-  const proc = spawn(process.execPath, [MAIN], { env: full, stdio: ["ignore", "pipe", "pipe"] });
+  // This compatibility option belongs to the parent test harness only.
+  const entry = full.API_ENABLE_TEST_PROBE === "1" ? join(__dirname, "..", "src", "testing", "probe.module.js") : MAIN;
+  delete full.API_ENABLE_TEST_PROBE;
+  const proc = spawn(process.execPath, [entry], { env: full, stdio: ["ignore", "pipe", "pipe"] });
   const logs: string[] = [];
   const grab = (b: Buffer) => logs.push(...b.toString().split("\n").filter(Boolean));
   proc.stdout!.on("data", grab); proc.stderr!.on("data", grab);

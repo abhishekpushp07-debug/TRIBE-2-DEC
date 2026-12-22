@@ -1,4 +1,7 @@
 {
+ "apps/api/test/account-limit.test.mjs": [
+  "P002-A.N only a validated session receives an account budget"
+ ],
  "apps/api/test/body.test.mjs": [
   "P002-A.O both JSON forms keep the UTF-8 bytes at the exact limit",
   "P002-A.O both JSON forms report the same limit above 65536 bytes",
@@ -7,6 +10,10 @@
  "apps/api/test/drain.test.mjs": [
   "P002-A.M late arrivals cannot prolong the wait for admitted work",
   "P002-A.M the shutdown problem retains privacy, correlation and retry headers"
+ ],
+ "apps/api/test/entry.test.mjs": [
+  "P002-A.K ordinary config omits the legacy probe setting",
+  "P002-A.K public entry stays public even with the retired setting"
  ],
  "apps/api/test/logging.test.mjs": [
   "P002-A.J PIN and device fields are dropped at every depth without hiding public facts",

@@ -1,5 +1,6 @@
 // The Tribe API (P002). Boot order: config (fail fast) → guards → routes → listen; SIGTERM drains (M).
 import "reflect-metadata";
+import type { RequestHandler } from "express";
 import type { Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
@@ -7,27 +8,19 @@ import { loadConfig, proxyTrust, systemClock } from "@tribe/policy";
 import { AppModule } from "./app.module";
 import { closeDb, db } from "./db";
 import { ProblemFilter } from "./filter";
-import { body, correlation, drain, headers, rateLimit, state } from "./http";
+import { body, correlation, drain, headers, rateLimit, refuseReservedIdentity, state } from "./http";
 import { bootFailure, log } from "./log";
 import { sessions } from "./session";
 
-async function main(): Promise<void> {
+async function listen(root: Type, ingress: RequestHandler): Promise<void> {
   const cfg = loadConfig("api");
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
   db(cfg.DATABASE_URL, cfg.CA_CERT);
-  const extra: Type[] = [];
-  let probe: { probeApp: { app?: unknown } } | null = null;
-  if (cfg.API_ENABLE_TEST_PROBE === "1") {
-    const path = ["./testing", "probe.module"].join("/"); // not a literal, so the production build never includes it
-    const m = (await import(path)) as { ProbeModule: Type; probeApp: { app?: unknown } };
-    probe = m; extra.push(m.ProbeModule);
-  }
-  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(extra), { bodyParser: false, logger: false });
+  const app = await NestFactory.create<NestExpressApplication>(root, { bodyParser: false, logger: false });
   app.set("trust proxy", trust);
   app.disable("x-powered-by");
-  app.use(correlation, drain, headers(cfg), sessions(() => db()), rateLimit(cfg), body);  // the limiter keys on the resolved session (P007)
+  app.use(correlation, drain, ingress, headers(cfg), sessions(() => db()), rateLimit(cfg), body);  // the limiter keys on the resolved session (P007)
   app.useGlobalFilters(new ProblemFilter());
-  if (probe) probe.probeApp.app = app;
   await app.listen(Number(cfg.PORT), cfg.HOST);
   log("listening", { port: Number(cfg.PORT) });
   const stop = async (): Promise<void> => {
@@ -41,4 +34,9 @@ async function main(): Promise<void> {
   };
   process.on("SIGTERM", () => void stop()); process.on("SIGINT", () => void stop());
 }
-void main().catch((e) => { bootFailure(e); process.exit(1); });
+
+export function start(root: Type, ingress: RequestHandler): void {
+  void listen(root, ingress).catch((e) => { bootFailure(e); process.exit(1); });
+}
+
+if (require.main === module) start(AppModule, refuseReservedIdentity);

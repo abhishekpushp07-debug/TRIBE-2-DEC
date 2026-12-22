@@ -25,7 +25,6 @@ export const REGISTRY = {
   OUTBOX_BACKOFF_MS: { scope: "worker", default: "500" },
   PROBE_PROVIDER_URL: { scope: "worker", default: "" },
   WORKER_CRASH_AFTER_REMOTE: { scope: "worker", default: "0" },
-  API_ENABLE_TEST_PROBE: { scope: "api", default: "0" },
   // P007 / A02: one OIDC issuer (D-149: a local double in dev and preview). Empty values switch sign-in off (503).
   AUTH_SECRET: { scope: "api", default: "", secret: true },            // derives state, nonce and session tokens
   AUTH_CLIENTS: { scope: "api", default: "{}" },                        // {"client-id": ["tribe://…", "https://…/auth/callback"]}

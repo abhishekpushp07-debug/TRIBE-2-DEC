@@ -1,0 +1,50 @@
+{
+ "id": "P002-A.K.mut-entry",
+ "test": [
+  "bash",
+  "-c",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/entry.test.mjs apps/api/test/account-limit.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/entry.test.mjs",
+  "apps/api/test/account-limit.test.mjs"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "legacy-setting",
+   "file": "packages/policy/src/config.ts",
+   "find": "export const REGISTRY = {",
+   "replace": "export const REGISTRY = {\n  API_ENABLE_TEST_PROBE: { scope: \"api\", default: \"0\" },",
+   "covers": "R40 public config ignores retired keys"
+  },
+  {
+   "id": "block-on-old-flag",
+   "file": "apps/api/src/main.ts",
+   "find": "if (require.main === module) start",
+   "replace": "if (require.main === module && !process.env.API_ENABLE_TEST_PROBE) start",
+   "covers": "R40 public entry still boots"
+  },
+  {
+   "id": "drop-refusal",
+   "file": "apps/api/src/http.ts",
+   "find": "if (!Object.hasOwn(req.headers, \"x-probe-actor\")) return next();",
+   "replace": "if (req.headers) return next();",
+   "covers": "R40 refuse reserved header"
+  },
+  {
+   "id": "count-guests",
+   "file": "apps/api/src/http.ts",
+   "find": "const who = s ? `account:${s.accountId}` : null;",
+   "replace": "const who = s ? `account:${s.accountId}` : \"guest\";",
+   "covers": "R41 no account budget for guests"
+  },
+  {
+   "id": "skip-members",
+   "file": "apps/api/src/http.ts",
+   "find": "const wait = ip.peek(ik) || (ak ? actor.peek(ak) : 0);",
+   "replace": "const wait = ip.peek(ik);",
+   "covers": "R41 a member uses one budget"
+  }
+ ]
+}

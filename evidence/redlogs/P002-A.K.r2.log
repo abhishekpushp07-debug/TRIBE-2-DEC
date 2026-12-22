@@ -1,0 +1,68 @@
+✖ P002-A.K ordinary config omits the legacy probe setting (20.898536ms)
+✖ P002-A.K public entry stays public even with the retired setting (2265.506445ms)
+✖ P002-A.N only a validated session receives an account budget (107.62553ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2889.604584
+
+✖ failing tests:
+
+test at apps/api/test/entry.test.mjs:19:1
+✖ P002-A.K ordinary config omits the legacy probe setting (20.898536ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/entry.test.mjs:20:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/entry.test.mjs:23:1
+✖ P002-A.K public entry stays public even with the retired setting (2265.506445ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 404
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/entry.test.mjs:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 404,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/entry.test.mjs:56:1
+✖ P002-A.N only a validated session receives an account budget (107.62553ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  429 !== 204
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/entry.test.mjs:80:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 429,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

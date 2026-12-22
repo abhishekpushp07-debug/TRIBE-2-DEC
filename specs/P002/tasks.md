@@ -40,3 +40,7 @@
 - [x] T038 [head] Pin R38 and move the two related request fixtures to the existing test probe in `apps/api/test/api.test.ts`.
 - [x] T039 [head] Remove the runtime handler in `apps/api/src/app.module.ts` and `apps/api/src/openapi.ts`. Regenerate `packages/contracts/openapi.json`, `packages/contracts/src/client.gen.ts` and `mobile/src/api/client.gen.ts`. Record the check in `evidence/P002-A.F/`.
 - [x] T040 [head-band] Record R39 from the local protocol in `specs/P002/plan.md` under `evidence/P002-A.V/`.
+- [x] T041 [head] Check the compiled entry and account budgets in `apps/api/test/entry.test.mjs`, `apps/api/test/account-limit.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T042 [head] Isolate the server entry in `apps/api/src/main.ts`, `apps/api/src/app.module.ts`, `apps/api/src/http.ts` and `packages/policy/src/config.ts`.
+- [x] T043 [head] Mount fixtures only from `apps/api/test/harness.ts` and `apps/api/src/testing/probe.module.ts`. Record the two builds in `evidence/P002-A.K/`.
+- [x] T044 [head] Check both directions of R40 and R41 in `specs/P002/defects/entry.json`.
