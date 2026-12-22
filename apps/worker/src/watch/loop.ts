@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import type { Clock } from "@tribe/policy";
 import { type Keeper, keepDays } from "./days";
 import { type Edge, writeBlocks } from "./edge-purge";
+import { foldHours } from "./live";
 import { roll, rollLess } from "./rollup";
 import { asWorker } from "./tx";
 
@@ -60,6 +61,7 @@ export function watchLoops(every: Every, { clock, edge, ...keeper }: Watch): voi
       throw error;
     }
   });
+  every("live_fold", MINUTE, () => foldHours(keeper.pool, keeper.worker));
   every("watch_late", MINUTE, async () => {
     await tellLate(edge.pool, keeper);
     return false;

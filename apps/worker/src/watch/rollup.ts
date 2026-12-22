@@ -2,6 +2,8 @@
 // closed time for one of eight shards of viewers, in one transaction with its cursor, so several workers share a peak. What was
 // counted for a viewer is kept with the hashes of the records, so reading a span again, or a resend, adds nothing.
 import type { Pool, PoolClient } from "pg";
+import { endings } from "./endcard";
+import { MINUTES } from "./live";
 import { asWorker } from "./tx";
 
 /** Records and time of one step: arrived in [$2, $3), viewers of shard $1. A partition holds one India day of arrival. */
@@ -10,6 +12,7 @@ const SPAN = `at >= $2 and at < $3 and uuid_hash(viewer_id) & 7 = $1
 /** What is counted already for one row: `what` gives its day, viewer, subject, kind and key, in this order. */
 const stateOf = (what: string) =>
   `left join lateral (select * from app.watch_viewers w where (w.day, w.viewer_id, w.subject_id, w.kind, w.key) = (${what}) limit 1) s on true`;
+const ENDINGS = endings(SPAN, stateOf);
 
 // A play belongs to the day of its first record: records of the first two hours look for their play on the day before, and those of
 // the last half hour on the day after, for a beginning that is counted late or a resend that slipped over midnight. Plays after the tenth of a viewer on one episode
@@ -40,7 +43,7 @@ with raw as materialized (
     from fresh group by on_day, v, e, play, drama_id, dur, p0, w0, y0, r0, f0, pos),
   ranked as materialized (
     select *, failed and start_ms is null and w = 0 as never,
-      coalesce(pos, p0 + rank() over (partition by on_day, v, e, pos is null order by came, play)) as nth from play),
+      coalesce(pos, p0 + rank() over (partition by on_day, v, e, pos is null order by came, play)) as nth from play),${MINUTES}
   per as materialized (
     select on_day as day, v, e, drama_id, w0, y0, r0, f0, case when dur > 0 then least(30000, dur / 2) else 30000 end as goal,
       count(*) filter (where pos is null and nth <= 10) as starts, count(*) filter (where pos is null and nth > 10 and (start_ms is not null or never)) as removed,
@@ -135,7 +138,7 @@ async function step(c: PoolClient): Promise<boolean> {
   if (!next) return false;
   // A partition that fills all day has no statistics worth trusting: read it by its time index, whatever the planner guesses.
   await c.query("set local enable_seqscan = off");
-  for (const sql of [PLAYS, SIGNALS]) await c.query(sql, [next.shard, next.from, next.to]);
+  for (const sql of [ENDINGS, PLAYS, SIGNALS]) await c.query(sql, [next.shard, next.from, next.to]);
   await c.query(DONE, [next.shard, next.to]);
   return true;
 }

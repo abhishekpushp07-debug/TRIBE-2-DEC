@@ -28,7 +28,7 @@ const restart = (hours = 3) =>
 beforeEach(async () => {
   now.ms = Date.now();
   await admin.query(
-    "truncate app.watch_events, app.watch_signals, app.watch_cards, app.watch_viewers, app.episode_days, app.day_counts",
+    "truncate app.watch_events, app.watch_signals, app.watch_cards, app.watch_viewers, app.episode_days, app.day_counts, app.live_minutes, app.live_hours, app.next_plays",
   );
   await restart();
   now.drama = await newDrama(creator.id, { released: 6, durationMs: 40_000 });

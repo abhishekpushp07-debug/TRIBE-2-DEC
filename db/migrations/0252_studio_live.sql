@@ -56,13 +56,15 @@ create table app.live_hours (
 create index live_hours_scope_idx on app.live_hours (channel_id, drama_id, episode_id);
 
 -- VD-615.09 · The one rule for small groups: a sum carries what fewer than ten people watched beside it, and takes it in when the
--- parts together stand for ten. So no total minus its parts leaves fewer than ten people, whichever way they are added up.
+-- small groups together make ten people. So a sum minus its parts never leaves fewer than ten, whichever way they are added up.
 create type app.live_sum as (views bigint, watched_ms bigint, few_views bigint, few_ms bigint, few integer[]);
 create function app.ten_people(a integer[], b integer[]) returns integer[] language plpgsql immutable parallel safe set search_path = '' as $$
 begin
   if cardinality(a) >= 10 or cardinality(b) = 0 then return a; end if;
   return array(select distinct x from unnest(a || b) x limit 10);
 end $$;
+create function app.live_cell(p_views bigint, p_ms bigint, p_viewers integer[]) returns app.live_sum language sql immutable parallel safe as $$
+  select case when cardinality(p_viewers) >= 10 then row(p_views, p_ms, 0, 0, '{}')::app.live_sum else row(0, 0, p_views, p_ms, p_viewers)::app.live_sum end $$;
 create function app.live_add(s app.live_sum, p app.live_sum) returns app.live_sum language plpgsql immutable parallel safe set search_path = '' as $$
 begin
   s.views := s.views + p.views; s.watched_ms := s.watched_ms + p.watched_ms;
@@ -73,6 +75,9 @@ begin
 end $$;
 create function app.live_told(s app.live_sum) returns app.live_sum language sql immutable parallel safe set search_path = '' as $$
   select case when cardinality(s.few) >= 10 then row(s.views + s.few_views, s.watched_ms + s.few_ms, 0, 0, '{}'::integer[])::app.live_sum else s end $$;
+-- The number of a bar: null when nobody but a small group stands behind it, unless the whole window is quiet.
+create function app.live_shown(p_n bigint, s app.live_sum, p_quiet boolean) returns bigint language sql immutable parallel safe as $$
+  select case when p_quiet then 0 when s.views + s.watched_ms > 0 then p_n end $$;
 create aggregate app.together(app.live_sum) (sfunc = app.live_add, stype = app.live_sum, finalfunc = app.live_told, initcond = '(0,0,0,0,{})');
 
 alter table app.next_plays   enable row level security; alter table app.next_plays   force row level security;
@@ -92,64 +97,63 @@ grant select, insert, update, delete on app.live_minutes to app_worker;
 grant select, insert, delete on app.live_hours to app_worker;
 grant select on app.next_plays to app_user;
 
--- VD-615 · The live page of a channel, or of one drama or one episode of it. Null: the caller may not read its numbers, or it is not
--- there. A bar is null when fewer than ten people stand behind it; it is 0 only when nobody at all watched in the whole hour or two
--- days, so an empty minute does not tell when a lonely viewer was there. What no bar shows is in the day.
+-- VD-615 · The live page of a channel, of one drama or of one episode of it. Null: the caller may not read its numbers, or it is not
+-- there. A bar is null when fewer than ten people stand behind it, and 0 only when nobody at all watched in the whole window: an
+-- empty minute between others would tell when a lonely viewer was there. What no bar shows is in the total of the day.
 create function app.live_page(p_channel uuid, p_drama uuid, p_episode uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
-declare v_drama uuid := p_drama; v_end timestamptz; v_hour timestamptz; v_folded timestamptz; v_today date; v_page jsonb;
+declare v_end timestamptz; v_hour timestamptz; v_folded timestamptz; v_page jsonb;
 begin
-  if not app.may_studio(p_channel, 'numbers') then return null; end if;
-  if p_episode is not null then select e.drama_id into v_drama from app.episodes e where e.id = p_episode and e.drama_id = coalesce(p_drama, e.drama_id); end if;
-  if coalesce(p_drama, p_episode) is not null and not exists (select from app.dramas d where d.id = v_drama and d.channel_id = p_channel) then return null; end if;
+  if not app.may_studio(p_channel, 'numbers')
+    or (p_drama is not null and not exists (select from app.dramas d where d.id = p_drama and d.channel_id = p_channel))
+    or (p_episode is not null and not exists (select from app.episodes e where e.id = p_episode and e.drama_id = p_drama)) then return null; end if;
   select min(r.done_to) into v_end from app.watch_rolls r;
-  v_hour := date_trunc('hour', v_end - interval '1 minute', 'Asia/Kolkata'); v_today := (v_end at time zone 'Asia/Kolkata')::date;
+  v_hour := date_trunc('hour', v_end - interval '1 minute', 'Asia/Kolkata');
   select coalesce(max(h.at) + interval '1 hour', '-infinity') into v_folded from app.live_hours h;
-  with minutes as materialized (
-      select m.at, m.drama_id, m.episode_id, (case when cardinality(m.viewers) >= 10 then row(m.views, m.watched_ms, 0, 0, '{}') else row(0, 0, m.views, m.watched_ms, m.viewers) end)::app.live_sum as s
-        from app.live_minutes m where m.channel_id = p_channel and (v_drama is null or m.drama_id = v_drama) and (p_episode is null or m.episode_id = p_episode)
+  with recent as materialized (
+      select m.at, m.drama_id, m.episode_id, app.live_cell(m.views, m.watched_ms, m.viewers) as s from app.live_minutes m
+        where m.channel_id = p_channel and (p_drama is null or m.drama_id = p_drama) and (p_episode is null or m.episode_id = p_episode)
           and m.at < v_end and m.at >= least(v_folded, v_end - interval '60 minutes')),
-    hours as materialized (
-      select h.at, h.drama_id, h.episode_id, row(h.views, h.watched_ms, h.few_views, h.few_ms, h.few)::app.live_sum as s
-        from app.live_hours h where h.channel_id = p_channel and (v_drama is null or h.drama_id = v_drama) and (p_episode is null or h.episode_id = p_episode)
+    hours as (
+      select h.at, h.drama_id, h.episode_id, row(h.views, h.watched_ms, h.few_views, h.few_ms, h.few)::app.live_sum as s from app.live_hours h
+        where h.channel_id = p_channel and (p_drama is null or h.drama_id = p_drama) and (p_episode is null or h.episode_id = p_episode)
       union all
-      select date_trunc('hour', m.at, 'Asia/Kolkata'), m.drama_id, m.episode_id, app.together(m.s) from minutes m where m.at >= v_folded group by 1, 2, 3),
+      select date_trunc('hour', m.at, 'Asia/Kolkata'), m.drama_id, m.episode_id, app.together(m.s) from recent m where m.at >= v_folded group by 1, 2, 3),
+    -- When one hour alone keeps something out of its bar, the day minus the bars would tell it: the smallest whole hour of that day is kept out too.
+    sized as (
+      select h.*, count(*) filter (where cardinality((h.s).few) > 0) over day as small, max((h.s).few) over day as few,
+          row_number() over (partition by h.episode_id, (h.at at time zone 'Asia/Kolkata')::date, cardinality((h.s).few) = 0 order by (h.s).views, h.at) as place
+        from hours h window day as (partition by h.episode_id, (h.at at time zone 'Asia/Kolkata')::date)),
+    cells as materialized (
+      select 'minutes' as kind, m.at, m.drama_id, m.episode_id, m.s from recent m where m.at >= v_end - interval '60 minutes'
+      union all
+      select 'hours', h.at, h.drama_id, h.episode_id, case when h.small = 1 and h.place = 1 and cardinality((h.s).few) = 0
+          then row(0, 0, (h.s).views, (h.s).watched_ms, h.few)::app.live_sum else h.s end from sized h),
     bars as materialized (
-      select 'minutes' as kind, x.at, app.together(x.s) as s from (select m.at, app.together(m.s) as s from minutes m where m.at >= v_end - interval '60 minutes' group by m.at, m.drama_id) x group by x.at
-      union all
-      select 'hours', x.at, app.together(x.s) from (select h.at, app.together(h.s) as s from hours h group by h.at, h.drama_id) x group by x.at),
-    -- When the hours without a bar stand for fewer than ten people, the day minus its bars would tell what they watched: the smallest bar goes too.
-    told as (
-      select b.*, (b.s).views + (b.s).watched_ms > 0 and not (b.kind = 'hours' and cardinality((app.together(b.s) over day).few) > 0
-          and 1 = row_number() over (partition by b.kind, (b.at at time zone 'Asia/Kolkata')::date, (b.s).views + (b.s).watched_ms > 0 order by (b.s).views, b.at)) as shown
-        from bars b window day as (partition by b.kind, (b.at at time zone 'Asia/Kolkata')::date)),
-    series as (
-      select w.kind, jsonb_build_object('from', min(t.at), 'views', jsonb_agg(case when b.shown then (b.s).views when w.quiet then 0 end order by t.at),
-          'watched_ms', jsonb_agg(case when b.shown then (b.s).watched_ms when w.quiet then 0 end order by t.at)) as list
-        from (select k.kind, k.first, k.last, k.step, not exists (select from bars b where b.kind = k.kind and b.at >= k.first) as quiet
-          from (values ('minutes', v_end - interval '60 minutes', v_end - interval '1 minute', interval '1 minute'), ('hours', v_hour - interval '47 hours', v_hour, interval '1 hour')) k (kind, first, last, step)) w
-        cross join lateral generate_series(w.first, w.last, w.step) t (at) left join told b on b.kind = w.kind and b.at = t.at group by w.kind),
+      select d.kind, d.at, app.together(d.s) as s from (select c.kind, c.at, c.drama_id, app.together(c.s) as s from cells c group by 1, 2, 3) d group by 1, 2),
+    spans as materialized (
+      select k.*, app.together(b.s) as s, count(b.at) = 0 as quiet from (values ('minutes', v_end - interval '60 minutes', v_end - interval '1 minute', interval '1 minute'),
+          ('hours', v_hour - interval '47 hours', v_hour, interval '1 hour')) k (kind, first, last, step) left join bars b on b.kind = k.kind and b.at >= k.first group by 1, 2, 3, 4),
+    lines as (
+      select w.kind, jsonb_agg(app.live_shown((b.s).views, b.s, w.quiet) order by t.at) as views, jsonb_agg(app.live_shown((b.s).watched_ms, b.s, w.quiet) order by t.at) as watched_ms
+        from spans w cross join lateral generate_series(w.first, w.last, w.step) t (at) left join bars b on b.kind = w.kind and b.at = t.at group by 1),
     best as (
-      select x.kind, jsonb_agg(jsonb_build_object('episode_id', x.episode_id, 'views', x.views, 'watched_ms', x.watched_ms) order by x.place) as list
-        from (select g.kind, g.episode_id, (g.s).views, (g.s).watched_ms, row_number() over (partition by g.kind order by (g.s).views desc, e.number, g.drama_id) as place
-          from (select 'minutes' as kind, m.drama_id, m.episode_id, app.together(m.s) as s from minutes m where m.at >= v_end - interval '60 minutes' group by 2, 3
-            union all select 'hours', h.drama_id, h.episode_id, app.together(h.s) from hours h where h.at >= v_hour - interval '47 hours' group by 2, 3) g
-          join app.episodes e on e.id = g.episode_id where (g.s).views > 0) x where x.place <= 10 group by x.kind),
+      select x.kind, jsonb_agg(jsonb_build_object('drama_id', x.drama_id, 'title', x.title, 'episode_id', x.episode_id, 'number', x.number, 'views', (x.s).views, 'watched_ms', (x.s).watched_ms) order by x.place) as list
+        from (select g.*, e.number, d.title, row_number() over (partition by g.kind order by (g.s).views desc, e.number, g.drama_id) as place
+          from (select c.kind, c.drama_id, c.episode_id, app.together(c.s) as s from cells c join spans w on w.kind = c.kind and c.at >= w.first group by 1, 2, 3) g
+          join app.episodes e on e.id = g.episode_id join app.dramas d on d.id = g.drama_id where (g.s).views > 0) x where x.place <= 10 group by 1),
     days as (
-      select jsonb_agg(jsonb_build_object('day', d.day, 'views', d.views, 'watched_ms', d.watched_ms, 'removed', d.removed, 'live_views', l.views, 'live_watched_ms', l.watched_ms) order by d.day desc) as list
-        from (select t.day::date as day, coalesce(sum(n.views), 0) as views, coalesce(sum(n.watched_ms), 0) as watched_ms, coalesce(sum(n.removed), 0) as removed
-          from generate_series(v_today - 2, v_today, interval '1 day') t (day) left join app.episode_days n on n.day = t.day::date
-            and n.drama_id = any (case when v_drama is null then array(select d.id from app.dramas d where d.channel_id = p_channel) else array[v_drama] end)
-            and (p_episode is null or n.episode_id = p_episode) group by 1) d
-        cross join lateral (select coalesce(sum((b.s).views + (b.s).few_views), 0) as views, coalesce(sum((b.s).watched_ms + (b.s).few_ms), 0) as watched_ms
-          from bars b where b.kind = 'hours' and (b.at at time zone 'Asia/Kolkata')::date = d.day) l),
-    hour as (select app.together(b.s) as s, count(*) as n from bars b where b.kind = 'minutes')
-  select jsonb_build_object('ends_at', v_end, 'minutes', (select list from series where kind = 'minutes'), 'hours', (select list from series where kind = 'hours'),
-      'hour', (select case when n = 0 or (s).views + (s).watched_ms > 0 then jsonb_build_object('views', (s).views, 'watched_ms', (s).watched_ms) end from hour),
-      'best', jsonb_build_object('minutes', coalesce((select list from best where kind = 'minutes'), '[]'), 'hours', coalesce((select list from best where kind = 'hours'), '[]')),
-      'days', (select list from days)) into v_page;
+      select jsonb_agg(jsonb_build_object('day', d.day, 'views', d.views, 'watched_ms', d.watched_ms, 'live_views', (select coalesce(sum((b.s).views + (b.s).few_views), 0)
+          from bars b where b.kind = 'hours' and (b.at at time zone 'Asia/Kolkata')::date = d.day)) order by d.day desc) as list
+        from (select t.day, coalesce(sum(n.views), 0) as views, coalesce(sum(n.watched_ms), 0) as watched_ms
+          from (select (v_hour at time zone 'Asia/Kolkata')::date - n as day from generate_series(0, 2) n) t left join app.episode_days n on n.day = t.day
+            and n.drama_id = any (case when p_drama is null then array(select d.id from app.dramas d where d.channel_id = p_channel) else array[p_drama] end)
+            and (p_episode is null or n.episode_id = p_episode) group by 1) d)
+  select jsonb_build_object('ends_at', v_end, 'days', (select list from days)) || (select jsonb_object_agg(w.kind, jsonb_build_object('from', w.first, 'state', case when w.quiet then 'quiet' when (w.s).views + (w.s).watched_ms = 0 then 'few' else 'told' end,
+        'views', l.views, 'watched_ms', l.watched_ms, 'total', jsonb_build_object('views', (w.s).views, 'watched_ms', (w.s).watched_ms), 'best', coalesce(b.list, '[]')))
+      from spans w join lines l on l.kind = w.kind left join best b on b.kind = w.kind) into v_page;
   return v_page;
 end $$;
-revoke all on function app.guard_next(), app.ten_people(integer[], integer[]), app.live_add(app.live_sum, app.live_sum), app.live_told(app.live_sum), app.together(app.live_sum),
-  app.live_page(uuid, uuid, uuid) from public;
-grant execute on function app.ten_people(integer[], integer[]), app.live_add(app.live_sum, app.live_sum), app.live_told(app.live_sum), app.together(app.live_sum) to app_worker;
+revoke all on function app.guard_next(), app.ten_people(integer[], integer[]), app.live_cell(bigint, bigint, integer[]), app.live_add(app.live_sum, app.live_sum), app.live_told(app.live_sum), app.together(app.live_sum),
+  app.live_shown(bigint, app.live_sum, boolean), app.live_page(uuid, uuid, uuid) from public;
+grant execute on function app.ten_people(integer[], integer[]), app.live_cell(bigint, bigint, integer[]), app.live_add(app.live_sum, app.live_sum), app.live_told(app.live_sum), app.together(app.live_sum) to app_worker;
 grant execute on function app.live_page(uuid, uuid, uuid) to app_user;

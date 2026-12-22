@@ -1,7 +1,15 @@
 // Creator studio, numbers and selling (VD phase 6).
 import type { Controllers, Operation } from "../shared";
-import { END_CARD } from "./contract-end";
+import { LIVE } from "./contract-live";
+import { EndCardController } from "./end-card";
+import { LiveController } from "./live";
 import { NextDramaController } from "./next-drama";
 
-export const CONTROLLERS: Controllers = [NextDramaController];
-export const OPERATIONS: readonly Operation[] = [...END_CARD];
+export const CONTROLLERS: Controllers = [
+  EndCardController,
+  LiveController,
+  NextDramaController, //
+];
+export const OPERATIONS: readonly Operation[] = [
+  ...LIVE, //
+];
