@@ -1,0 +1,44 @@
+{
+ "pocket": "VD-j2-9",
+ "recorded_at": "2026-12-22T17:03:47.071Z",
+ "head": "ac2d6586d19564a2492027dde5af35882e84350f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/worker/test/media-convert.test.mjs",
+  "M  apps/worker/test/media-cover.test.mjs",
+  "M  apps/worker/test/media-decide.test.mjs",
+  "A  apps/worker/test/media-frozen.test.mjs",
+  "M  apps/worker/test/media-inspect.test.mjs",
+  "M  apps/worker/test/media-judge.test.mjs",
+  "M  apps/worker/test/media-line.test.mjs",
+  "M  apps/worker/test/media-pack.test.mjs",
+  "M  apps/worker/test/media-pipeline.test.mjs",
+  "M  apps/worker/test/media-role.test.mjs",
+  "M  apps/worker/test/media-rules.test.mjs",
+  "M  apps/worker/test/media-sample.test.mjs",
+  "A  apps/worker/test/media-sealed.test.mjs",
+  "M  apps/worker/test/media-unsafe.test.mjs",
+  "M  apps/worker/test/media/judged.ts",
+  "M  apps/worker/test/media/shop.ts",
+  " M packages/store/test/inside.test.mjs",
+  " M packages/store/test/rules.test.mjs",
+  " M packages/store/test/store.test.mjs",
+  "A  plan/depth/proofs/media.csv",
+  " M specs/P001-A.SUITE/CARD.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-timeout=60000 --test-name-pattern=a copy inside the store|the edge's key opens|list and remove by prefix packages/store/test/inside.test.mjs packages/store/test/rules.test.mjs packages/store/test/store.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "9b2dc709851a12dfd4ae83660aa534f594aea89c"
+  },
+  {
+   "path": "packages/store/src/rules.ts",
+   "at_base": null,
+   "at_record": "a701754f822ee8205acccf0aa9aebbdc1717e39f"
+  }
+ ],
+ "log": "VD-j2-9.log"
+}

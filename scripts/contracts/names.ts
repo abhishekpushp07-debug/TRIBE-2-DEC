@@ -97,11 +97,11 @@ class Collector {
   }
 
   private takeFields(shape: ObjectShape, inner: string): void {
-    for (const field of shape.fields)
-      this.take(
-        field.shape,
-        inner + pascal(isList(field.shape) ? singular(field.name) : field.name),
-      );
+    for (const field of shape.fields) {
+      const name = inner + pascal(isList(field.shape) ? singular(field.name) : field.name);
+      // The answer itself has this name, so a field called "answer" in it needs another.
+      this.take(field.shape, name === `${inner}Answer` ? `${name}Value` : name);
+    }
   }
 
   /** False when an equal type is declared already. */

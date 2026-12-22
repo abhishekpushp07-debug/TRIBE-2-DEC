@@ -3,7 +3,7 @@
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
-import { db, withActor } from "../../db";
+import { studioDb, withActor } from "../../db";
 import { Refused, pathId, signed } from "../catalogue/reply";
 import { mayStudio } from "./rights";
 
@@ -32,7 +32,7 @@ export class EndCardController {
   read(@Req() req: Request, @Res() res: Response): Promise<void> {
     return signed(res, async (me) => {
       const drama = pathId(req);
-      res.json(await withActor(db(), me.ctx, (c) => numbers(c, drama)));
+      res.json(await withActor(studioDb(), me.ctx, (c) => numbers(c, drama)));
     });
   }
 }

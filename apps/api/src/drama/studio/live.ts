@@ -3,7 +3,7 @@
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
-import { db, withActor } from "../../db";
+import { studioDb, withActor } from "../../db";
 import { Refused, pathId, signed } from "../catalogue/reply";
 import { isId } from "../shared";
 import { NOTES, type Told, dayNote, lineOf } from "./live-parts";
@@ -89,7 +89,7 @@ export class LiveController {
   read(@Req() req: Request, @Res() res: Response): Promise<void> {
     return signed(res, async (me) => {
       const scope = [pathId(req), asked(req, "drama"), asked(req, "episode")] as const;
-      res.json(await withActor(db(), me.ctx, (c) => livePage(c, scope)));
+      res.json(await withActor(studioDb(), me.ctx, (c) => livePage(c, scope)));
     });
   }
 }

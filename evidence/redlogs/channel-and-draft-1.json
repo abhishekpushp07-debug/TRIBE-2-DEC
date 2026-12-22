@@ -1,0 +1,131 @@
+{
+ "pocket": "channel-and-draft-1",
+ "recorded_at": "2026-12-22T17:17:45.093Z",
+ "head": "6815f37f6c18d38d53fa4866715cc8051089443d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M db/test/drama-api.ts",
+  " M db/test/drama-handles.test.mjs",
+  " M db/test/drama.ts",
+  "?? apps/api/test/drama-channel-page.test.mjs",
+  "?? apps/api/test/drama-drafts.test.mjs",
+  "?? apps/api/test/drama-handle.test.mjs",
+  "?? apps/worker/test/drama-gone.test.mjs",
+  "?? db/test/drama-guard.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-concurrency=1 apps/api/test/drama-handle.test.mjs apps/api/test/drama-drafts.test.mjs apps/worker/test/drama-gone.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/drama/catalogue/handle.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/index.ts",
+   "at_base": null,
+   "at_record": "9f817044c20060205d5578c674cd5338f3f48192"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract.ts",
+   "at_base": null,
+   "at_record": "c464de43107602a2310b7bf0c070cc1e8145f32b"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/contract-public.ts",
+   "at_base": null,
+   "at_record": "36b127f44d687ffdeb7de0ea3a15366b8bee55f0"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/operation.ts",
+   "at_base": null,
+   "at_record": "d11170406ae7fece2594ff18d76f332ef9bd989c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/drama.ts",
+   "at_base": null,
+   "at_record": "6717f8ac5c065f9e5cace169c5984f33541d2859"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/channel.ts",
+   "at_base": null,
+   "at_record": "6e24c3b3c561d90023de0693e3e4318761ccf24b"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/public.ts",
+   "at_base": null,
+   "at_record": "33acbc77d815507b782b9aec35175c752bc17f89"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/pages.ts",
+   "at_base": null,
+   "at_record": "9bad2e2eec79d77d50bd3feebfbcc6863bd8027c"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/reply.ts",
+   "at_base": null,
+   "at_record": "1321644c7ec5f8c33f1501bc2df692a04d5d0223"
+  },
+  {
+   "path": "apps/api/src/drama/catalogue/rows.ts",
+   "at_base": null,
+   "at_record": "b373b14aa08cac3e5f0476dec9bf172bb966beae"
+  },
+  {
+   "path": "packages/validators/src/drama.ts",
+   "at_base": null,
+   "at_record": "56e0aef5ee9a5f63e913bc11e40b6c57cbc24490"
+  },
+  {
+   "path": "packages/store/src/index.ts",
+   "at_base": null,
+   "at_record": "9b2dc709851a12dfd4ae83660aa534f594aea89c"
+  },
+  {
+   "path": "db/migrations/0102_handle_question.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0102_handle_question.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0103_draft_evidence.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0103_draft_evidence.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/drama-gone.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/drama-events.ts",
+   "at_base": null,
+   "at_record": "b7d7108f9bf6e1f291d06ecec15fe497b84f0d0a"
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "62aa7f9f9b304337fd449ce118fd97a1bd257ef8",
+   "at_record": "563feb8b6faf42ca748c421965f324587120ea1d"
+  },
+  {
+   "path": "scripts/drama/read-load.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/drama/edge-double.ts",
+   "at_base": null,
+   "at_record": "5cfda35193ba93502d37f922c680520ece6cf5d9"
+  }
+ ],
+ "log": "channel-and-draft-1.log"
+}

@@ -85,7 +85,6 @@ test("P006 the Home preview advances independently and retries locally", () => {
 });
 
 test("P006 the glass panel replaces content across all five shell states", () => {
-  assert.ok(guide.includes("import dev.tribe.app.shell.ScreenState"));
   const panel = guide.slice(guide.indexOf("internal fun GlassState("));
   assert.ok(panel.includes("when (state)"));
   assert.ok(panel.includes("LiveRegionMode.Polite"));

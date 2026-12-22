@@ -3,7 +3,7 @@
 import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import type { PoolClient } from "pg";
-import { db, withActor } from "../../db";
+import { studioDb, withActor } from "../../db";
 import { Refused, pageAfter, pathId, signed } from "../catalogue/reply";
 import { coverPlay } from "../playback/play";
 import { mayStudio } from "./rights";
@@ -45,7 +45,7 @@ export class NextDramaController {
   list(@Req() req: Request, @Res() res: Response): Promise<void> {
     return signed(res, async (me) => {
       const [id, after] = [pathId(req), pageAfter(req)];
-      res.json(await withActor(db(), me.ctx, (c) => offers(c, id, after)));
+      res.json(await withActor(studioDb(), me.ctx, (c) => offers(c, id, after)));
     });
   }
 }
