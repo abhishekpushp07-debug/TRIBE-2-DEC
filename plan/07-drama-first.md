@@ -50,9 +50,19 @@ day) the same design costs about $15 a month for delivery.
 
 ## ChatGPT's 11 branches
 
-All 11 join the base in pocket 101: health and storage checks (P002), session epochs and row policies (P003), command
-receipts and signed inbox (P004), the Android shell and Galaxy Glass (P006), the sign-in spec (P007), lint and plan tools
-(P001). Review results and edits are recorded with that pocket.
+Four independent reviews read and ran them on 22 December 2026; D-242 is the ruling. The joined tree is pocket 101.
+
+| Branch | Result | What changes before it is used |
+|---|---|---|
+| p002-health | taken | an upload could never finish on a real store; one shared address limit for all viewers behind a proxy; health called a busy database dead |
+| p003-epoch, p003-pg18 | taken | time-outs and a worker login on fresh installs; one test template per worktree |
+| p004-commands | taken | live routes moved to the new receipts; receipts only for rare creator actions |
+| p006-android | taken | public pages must not wait for the phone's key store; saved login must survive a restart; internet permission and player libraries |
+| p006-glass | taken | Night Calm is the one direction; the player is written new for full-screen vertical episodes |
+| p007-a02 | design taken | one page of what is replaced, then built as pockets 121 to 123 |
+| p001-lint-1b | rules taken | the whole-tree hook goes; a staged secret scan and lint of changed files replace it |
+| p001-platform, p001-handoff | taken | none |
+| p001-s4-check | not taken | a finished version of the same move exists |
 
 ## Phase 1 · Base and catalogue
 
