@@ -1,11 +1,11 @@
 // VD-115 (plan 07): the worker releases what is due, in number order, and leaves the rest waiting.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import pg from "pg";
 import { Stage, only } from "../../../db/test/drama.ts";
+import { dueDrama, released } from "../../../db/test/drama-due.ts";
 
 const DIST = join(import.meta.dirname, "../dist/src");
 /** @type {Stage} */
@@ -19,39 +19,10 @@ before(async () => {
 });
 after(() => s.close());
 
-/** A scheduled drama whose `count` episodes are all due since a minute ago. @param {number} count */
-async function drama(count) {
-  const who = await s.account();
-  await s.as(who, "insert into app.channels (owner_id, name) values ($1, 'T')", [who.id]);
-  const { id } = only(
-    await s.as(
-      who,
-      `insert into app.dramas (channel_id, owner_id, title, language, genres, rating, ai_made)
-       select id, $1, 'T', 'hi', '{family}', 'U', false from app.channels where owner_id = $1 returning id`,
-      [who.id],
-    ),
-  );
-  await s.as(
-    who,
-    "insert into app.episodes (drama_id, owner_id, number) select $1, $2, n from generate_series(1, $3::int) n",
-    [id, who.id, count],
-  );
-  for (const table of ["dramas", "episodes"])
-    await s.as(
-      who,
-      `update app.${table} set state = 'scheduled', release_at = now() - interval '1 minute' where ${table === "dramas" ? "id" : "drama_id"} = $1`,
-      [id],
-    );
-  return id;
-}
+/** @param {number} count */
+const drama = (count) => dueDrama(s, count);
 /** @param {string} id */
-const out = async (id) =>
-  (
-    await s.seed(
-      "select number from app.episodes where drama_id = $1 and state = 'published' order by number",
-      [id],
-    )
-  ).map((e) => e.number);
+const out = (id) => released(s, id);
 /** Runs until nothing is due. */
 async function drain() {
   while ((await worker.releaseDue(s.worker, "test-worker")) > 0);
@@ -230,28 +201,4 @@ test("VD-115.04 a hundred episodes, a worker cut off with half of them, two more
   const slots = await s.seed("select revision, state from app.episodes where drama_id = $1", [id]);
   assert.equal(slots.length, 100);
   assert.deepEqual(new Set(slots.map((e) => `${e.state} ${e.revision}`)), new Set(["published 3"]));
-});
-
-test("the running worker does it by itself", async () => {
-  const id = await drama(6);
-  await s.ready(id);
-  const { connectionString } = s.worker.options;
-  const env = { ...process.env, DATABASE_URL: connectionString, WORKER_ID: "w-release" };
-  const child = spawn(process.execPath, [join(DIST, "main.js")], { env, stdio: "ignore" });
-  const exited = new Promise((done) => child.once("exit", done));
-  const told = async () => {
-    const events =
-      "select state from app.outbox_events where topic = 'page.changed' and subject_id = $1";
-    return (await s.seed(events, [id])).map((event) => event.state);
-  };
-  const finished = async () => {
-    const states = await told();
-    return (await out(id)).length === 6 && states.length > 0 && states.every((e) => e === "done");
-  };
-  for (let i = 0; i < 200 && !(await finished()); i += 1)
-    await new Promise((done) => setTimeout(done, 50));
-  child.kill("SIGTERM");
-  assert.equal(await exited, 0);
-  assert.equal((await out(id)).length, 6);
-  assert.equal(await finished(), true, "every change of a page was told and dealt with");
 });
