@@ -49,6 +49,7 @@ const BOOT_ERRORS = [
   "Invalid EDGE_BASE_URL",
   "Invalid EDGE_KEY_ID",
   "Invalid EDGE_SIGNING_KEY",
+  "Invalid VIEWER_TICKET_KEYS",
 ];
 export function bootFailure(error: unknown): void {
   const reason =

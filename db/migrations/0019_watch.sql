@@ -7,6 +7,7 @@ create table app.watch_state (
   position_ms integer not null check (position_ms >= 0),
   finished    boolean not null default false,
   seq         bigint not null,                                            -- the phone's clock in ms; the newest write wins
+  removed     boolean not null default false,                             -- taken out of the history; only a newer beacon brings it back
   seen_at     timestamptz not null default now(),
   primary key (viewer_id, episode_id)
 ) with (fillfactor = 80);
@@ -78,7 +79,7 @@ begin
       from unnest(p_viewer, p_episode, p_to, p_outcome, p_seq, p_keep) as x(v, e, t, o, q, k) where k and o <> 'failed'
       order by v, e, q desc
     on conflict (viewer_id, episode_id) do update
-      set position_ms = excluded.position_ms, finished = ws.finished or excluded.finished, seq = excluded.seq, seen_at = now()
+      set position_ms = excluded.position_ms, finished = ws.finished or excluded.finished, seq = excluded.seq, removed = false, seen_at = now()
       where excluded.seq > ws.seq;
 end $$;
 
@@ -98,8 +99,10 @@ create policy events_worker   on app.watch_events   for all to app_worker using 
 create policy rest_worker     on app.watch_events_rest for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 create policy settings_worker on app.watch_settings for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
 create policy days_worker     on app.episode_days   for all to app_worker using ((select app.worker_id()) is not null) with check ((select app.worker_id()) is not null);
--- beacons() runs as the migrator, which row security also binds: it may write only while called by the API's own login.
+-- beacons() and viewer_merge() (0025) run as the migrator, which row security also binds: they may write only while called by
+-- the API's own login.
 create policy state_beacon    on app.watch_state    for all    to owner_migrator using (session_user = 'app_user') with check (session_user = 'app_user');
+create policy settings_beacon on app.watch_settings for all to owner_migrator using (session_user = 'app_user') with check (session_user = 'app_user');
 create policy events_beacon   on app.watch_events   for all    to owner_migrator using (session_user = 'app_user') with check (session_user = 'app_user');
 
 revoke all on function app.beacons(uuid[], uuid[], uuid[], bigint[], integer[], integer[], integer[], integer[], integer[], text[], text[], boolean[]), app.watch_partition(date), app.viewer_id() from public;

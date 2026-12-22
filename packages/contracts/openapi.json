@@ -1020,9 +1020,18 @@
         "security": [
           {
             "session": []
-          }
+          },
+          {}
         ],
         "parameters": [
+          {
+            "name": "X-Viewer-Ticket",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "id",
             "in": "path",
@@ -1137,7 +1146,7 @@
             }
           },
           "401": {
-            "description": "NOT_AUTHENTICATED or SESSION_EXPIRED",
+            "description": "NOT_AUTHENTICATED, SESSION_EXPIRED or TICKET_INVALID",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1147,7 +1156,7 @@
             }
           },
           "403": {
-            "description": "EPISODE_LOCKED, or FORBIDDEN for a viewer who was cut off",
+            "description": "EPISODE_LOCKED, AGE_CHECK_REQUIRED, or FORBIDDEN for a viewer who was cut off",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1188,6 +1197,193 @@
           },
           "503": {
             "description": "PLAYBACK_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/viewer/ticket": {
+      "post": {
+        "operationId": "createViewerTicket",
+        "summary": "A ticket for whoever watches: the account, the guest of the old ticket, or a new guest",
+        "security": [
+          {
+            "session": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "name": "X-Viewer-Ticket",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "age_confirmed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The ticket, for 24 hours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ticket",
+                    "kind",
+                    "paused",
+                    "age_confirmed",
+                    "now",
+                    "expires_at"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ticket": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "guest",
+                        "member"
+                      ]
+                    },
+                    "paused": {
+                      "type": "boolean"
+                    },
+                    "age_confirmed": {
+                      "type": "boolean"
+                    },
+                    "now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "SESSION_EXPIRED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PLAYBACK_UNAVAILABLE",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/viewer/merge": {
+      "post": {
+        "operationId": "mergeGuestHistory",
+        "summary": "Move the history of this phone's guest ticket to the signed-in account; may be repeated",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Viewer-Ticket",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How many episodes moved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "moved"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "moved": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "NOT_AUTHENTICATED, SESSION_EXPIRED or TICKET_INVALID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
             "content": {
               "application/problem+json": {
                 "schema": {

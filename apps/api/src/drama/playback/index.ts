@@ -4,20 +4,32 @@ import { PassController } from "./pass";
 
 export const CONTROLLERS: Controllers = [PassController];
 
-const problem = (description: string) => ({
+type Schema = Record<string, unknown>;
+export const problem = (description: string): Schema => ({
   description,
   content: { "application/problem+json": { schema: { $ref: "#/components/schemas/Problem" } } },
 });
-const text = { type: "string" };
-const time = { type: "string", format: "date-time" };
-const whole = { type: "integer" };
-const object = (properties: Record<string, unknown>) => ({
+export const text = { type: "string" };
+export const time = { type: "string", format: "date-time" };
+export const whole = { type: "integer" };
+export const object = (properties: Schema): Schema => ({
   type: "object",
   required: Object.keys(properties),
   additionalProperties: false,
   properties,
 });
-const list = (items: unknown) => ({ type: "array", items });
+export const list = (items: unknown): Schema => ({ type: "array", items });
+export const flag = { type: "boolean" };
+export const answer = (description: string, schema: unknown): Schema => ({
+  description,
+  content: { "application/json": { schema } },
+});
+export const ticketHeader = {
+  name: "X-Viewer-Ticket",
+  in: "header",
+  required: false,
+  schema: text,
+};
 const PASSES = object({
   file: text,
   passes: list(object({ base: text, query: text, expires_at: time })),
@@ -32,16 +44,19 @@ export const OPERATIONS: readonly Operation[] = [
     path: "/api/v1/dramas/{id}/pass",
     operationId: "createPass",
     summary: "Signed addresses for the episodes the caller may play; ask again after renew_after",
-    security: [{ session: [] }],
+    security: [{ session: [] }, {}],
     parameters: [
+      ticketHeader,
       { name: "id", in: "path", required: true, schema: text },
       { name: "download", in: "query", required: false, schema: { type: "string", enum: ["1"] } },
       { name: "from", in: "query", required: false, schema: whole },
     ],
     responses: {
-      "200": { description: "The passes", content: { "application/json": { schema: PASSES } } },
-      "401": problem("NOT_AUTHENTICATED or SESSION_EXPIRED"),
-      "403": problem("EPISODE_LOCKED, or FORBIDDEN for a viewer who was cut off"),
+      "200": answer("The passes", PASSES),
+      "401": problem("NOT_AUTHENTICATED, SESSION_EXPIRED or TICKET_INVALID"),
+      "403": problem(
+        "EPISODE_LOCKED, AGE_CHECK_REQUIRED, or FORBIDDEN for a viewer who was cut off",
+      ),
       "404": problem("NOT_FOUND"),
       "409": problem("MOVE_REFUSED: the grant ends before a download would"),
       "429": problem("RATE_LIMITED"),

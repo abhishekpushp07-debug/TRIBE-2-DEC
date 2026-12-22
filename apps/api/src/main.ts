@@ -8,6 +8,7 @@ import { loadConfig, proxyTrust, systemClock } from "@tribe/policy";
 import { AppModule } from "./app.module";
 import { closeDb, db } from "./db";
 import { openPlay } from "./drama/playback/play";
+import { openTickets } from "./drama/watch/ticket";
 import { ProblemFilter } from "./filter";
 import { body, correlation, drain, headers, rateLimit, refuseReservedIdentity, state } from "./http";
 import { bootFailure, log } from "./log";
@@ -22,6 +23,7 @@ async function listen(root: Type, ingress: RequestHandler, limiter: RequestHandl
   const cfg = loadConfig("api");
   const trust = proxyTrust(cfg.TRUST_PROXY_HOPS);
   openPlay(cfg);
+  openTickets(cfg.VIEWER_TICKET_KEYS);
   const pool = db(cfg.DATABASE_URL, cfg.CA_CERT);
   const identify = sessions(() => db());
   const identity: RequestHandler = (req, res, next) => (req.path.startsWith(PUBLIC) ? next() : identify(req, res, next));
