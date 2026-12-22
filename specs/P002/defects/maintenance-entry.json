@@ -1,0 +1,58 @@
+{
+ "id": "P002-A.L.mut-maintenance-entry",
+ "test": [
+  "bash",
+  "-ec",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/maintenance-entry.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/maintenance-entry.test.mjs",
+  "apps/api/src/maintenance/loop.ts",
+  "apps/api/src/maintenance/package.json"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "skip-production",
+   "file": "apps/api/src/main.ts",
+   "find": "root === AppModule",
+   "replace": "root !== AppModule",
+   "covers": "R78 public entry begins maintenance"
+  },
+  {
+   "id": "include-fixture",
+   "file": "apps/api/src/main.ts",
+   "find": "root === AppModule",
+   "replace": "!!root",
+   "covers": "R78 fixture cannot start the timer"
+  },
+  {
+   "id": "premature-start",
+   "file": "apps/api/src/main.ts",
+   "find": "  log(\"listening\", { port: Number(cfg.PORT) });\n  const maintenance = root === AppModule\n    ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log })\n    : undefined;\n",
+   "replace": "  const maintenance = root === AppModule\n    ? startMaintenance(pool, { now: () => systemClock.now().getTime(), report: log })\n    : undefined;\n  log(\"listening\", { port: Number(cfg.PORT) });\n",
+   "covers": "R78 readiness precedes startup sweep"
+  },
+  {
+   "id": "second-pool",
+   "file": "apps/api/src/main.ts",
+   "find": "startMaintenance(pool,",
+   "replace": "startMaintenance(new (require(\"pg\").Pool)(),",
+   "covers": "R78 health and cleanup use the same pool"
+  },
+  {
+   "id": "keep-running",
+   "file": "apps/api/src/main.ts",
+   "find": "maintenance?.stop();",
+   "replace": "void maintenance;",
+   "covers": "R81 shutdown disarms the scheduled work"
+  },
+  {
+   "id": "ignore-batch",
+   "file": "apps/api/src/main.ts",
+   "find": "state.inflight > 0 || maintenance?.busy",
+   "replace": "state.inflight > 0",
+   "covers": "R81 pool remains open for the active batch"
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+# P002 · Foundation API
+
+- [x] T001 [head] Test R1–R3 in `scripts/test/p002-health.test.mjs` and record the red run.
+- [x] T002 [head] Fix `apps/api/src/health.controller.ts` with the existing response contract.
+- [x] T003 [head] Exercise `specs/P002/defects/health.json` and regenerate `scripts/test/test-names.json`.
+- [ ] T004 [overview] Update `specs/P001-A.SUITE/CARD.md`, verify the unit and save results in `evidence/P002-A.E/`. Review before integration.
+- [x] T005 [head] Record R4–R6 red in `apps/api/test/api.test.ts`.
+- [x] T006 [head] Configure trust in `packages/policy/src/config.ts` and `apps/api/src/main.ts`. Refuse test identities in `apps/api/src/http.ts`.
+- [x] T007 [head] Record the R7–R9 failures in `apps/api/test/api.test.ts` and configure the isolated pool in `scripts/test/p002-health.test.mjs`.
+- [x] T008 [head] Enforce the API database guard in `apps/api/src/db.ts` and pass the CA from `packages/policy/src/config.ts` through `apps/api/src/main.ts`.
+- [x] T009 [head] Check the binding and transport rules with `specs/P002/defects/database.json` and rerun `specs/P002/defects/health.json`.
+- [x] T010 [head] Record migration failures in `db/test/binding.test.mjs` with `db/test/postgres-probe.ts`.
+- [x] T011 [head] Share `apps/api/src/postgres/api.ts` and `apps/api/src/postgres/package.json` across `apps/api/src/db.ts` and `db/migrate.mjs`.
+- [x] T012 [head] Exercise `specs/P002/defects/database.json` and `specs/P002/defects/migration.json` and verify migration on disposable PostgreSQL.
+- [x] T013 [head] Cover R13–R15 in `db/test/preview.test.mjs` before adding any deployment configuration.
+- [x] T014 [head] Wire `.do/app.yaml`, `apps/web/public/index.html`, `apps/api/package.json` and `package-lock.json` for the offline preview check.
+- [x] T015 [head] Build only the preview API and exercise `specs/P002/defects/preview.json`.
+- [x] T016 [head] Check Kotlin generation and drift in `packages/contracts/test/kotlin.test.mjs` and replies in `packages/contracts/test/HealthClientTest.kt`.
+- [x] T017 [head] Generate `packages/contracts/src/kotlin/HealthClient.kt` via `scripts/contracts/kotlin.ts` and `packages/contracts/scripts/gen.mjs`.
+- [x] T018 [head] Integrate the drift guard in `packages/contracts/scripts/check.mjs` and store the local evidence under `evidence/P002-A.I/`.
+- [x] T019 [head] Record R19 to R21 in `packages/contracts/test/readiness.test.mjs` and `packages/contracts/test/kotlin.test.mjs`.
+- [x] T020 [head] Match the 200 and 503 responses in `apps/api/src/openapi.ts`, `packages/contracts/openapi.json` and `scripts/contracts/kotlin.ts`.
+- [x] T021 [head] Guard the compiled route in `packages/contracts/scripts/check.mjs` and save results in `evidence/P002-A.F/`.
+- [x] T022 [head] Exercise framework errors and logs in `apps/api/test/problem.test.mjs`.
+- [x] T023 [head] Map known framework exceptions in `apps/api/src/filter.ts` and record scoped results in `evidence/P002-A.G/`.
+- [x] T024 [head] Specify R24 to R26 in `packages/contracts/test/keys.test.mjs`, `packages/contracts/test/kotlin.test.mjs` and `packages/contracts/test/IdempotencyKeyTest.kt`.
+- [x] T025 [head] Share `apps/api/src/inputs/api.ts` and `apps/api/src/inputs/package.json` in `apps/api/src/auth.ts` and `apps/api/src/openapi.ts`.
+- [x] T026 [head] Update `scripts/contracts/kotlin.ts`, `packages/contracts/scripts/gen.mjs` and `packages/contracts/scripts/check.mjs` for `packages/contracts/openapi.json` and `packages/contracts/src/kotlin/IdempotencyKey.kt`.
+- [x] T027 [head] Reproduce unsafe request and nested data logging in `apps/api/test/logging.test.mjs`.
+- [x] T028 [head] Bound and redact log values in `apps/api/src/log.ts` and omit unregistered paths in `apps/api/src/http.ts`.
+- [x] T029 [head] Preserve IDs in `apps/api/src/auth.ts` and limit boot errors in `apps/api/src/main.ts`. Record evidence in `evidence/P002-A.J/`.
+- [x] T030 [head] Exercise required keys and scope defaults in `packages/policy/test/config.test.mjs`.
+- [x] T031 [head] Enforce R30 and R31 in `packages/policy/src/config.ts` and record the result in `evidence/P002-A.K/`.
+- [x] T032 [head] Pin shutdown admission and the 503 response in `apps/api/test/drain.test.mjs`.
+- [x] T033 [head] Update `apps/api/src/http.ts` and save scoped results in `evidence/P002-A.M/`.
+- [x] T034 [head] Pin R34 and R35 in `apps/api/test/body.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T035 [head] Align media types in `apps/api/src/http.ts` and record scoped results in `evidence/P002-A.O/`.
+- [x] T036 [head] Pin failure and recovery in `scripts/test/p002-recovery.test.mjs` and `scripts/test/test-names.json`.
+- [x] T037 [head-band] Implement the isolated rehearsal in `scripts/p002/recovery.ts` and `scripts/p002/cluster.ts`. Record the local run under `evidence/P002-A.S/`.
+- [x] T038 [head] Pin R38 and move the two related request fixtures to the existing test probe in `apps/api/test/api.test.ts`.
+- [x] T039 [head] Remove the runtime handler in `apps/api/src/app.module.ts` and `apps/api/src/openapi.ts`. Regenerate `packages/contracts/openapi.json`, `packages/contracts/src/client.gen.ts` and `mobile/src/api/client.gen.ts`. Record the check in `evidence/P002-A.F/`.
+- [x] T040 [head-band] Record R39 from the local protocol in `specs/P002/plan.md` under `evidence/P002-A.V/`.
+- [x] T041 [head] Check the compiled entry and account budgets in `apps/api/test/entry.test.mjs`, `apps/api/test/account-limit.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T042 [head] Isolate the server entry in `apps/api/src/main.ts`, `apps/api/src/app.module.ts`, `apps/api/src/http.ts` and `packages/policy/src/config.ts`.
+- [x] T043 [head] Mount fixtures only from `apps/api/test/harness.ts` and `apps/api/src/testing/probe.module.ts`. Record the two builds in `evidence/P002-A.K/`.
+- [x] T044 [head] Check both directions of R40 and R41 in `specs/P002/defects/entry.json`.
+- [x] T045 [head] Pin R42 in `apps/api/test/webhook-scope.test.mjs` and update `apps/api/test/test-names.json`.
+- [x] T046 [head] Move the helpers from `apps/api/src/commands.ts` to `apps/api/test/harness.ts` and adjust `apps/api/test/commands.test.ts`. Remove the fixture settings from `packages/policy/src/config.ts` and read them in `apps/api/src/testing/probe.module.ts`.
+- [x] T047 [head-band] Use the test harness in `scripts/p004-meters.mjs`.
+- [x] T048 [head] Refresh `specs/P002/defects/entry.json` results and save the scope checks in `evidence/P002-A.K/`.
+- [x] T049 [head] Pin R43 and R44 in `apps/api/test/entry.test.mjs`, `apps/api/test/account-limit.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T050 [head] Fix the limits in `apps/api/src/http.ts` and `apps/api/src/main.ts`. Remove tuning from `packages/policy/src/config.ts`. Keep the fixture sizes in `apps/api/src/testing/probe.module.ts`.
+- [x] T051 [head] Check request limits in `specs/P002/defects/entry.json` and save focused results under `evidence/P002-A.K/`.
+- [x] T052 [head] Pin R45 and R46 in `packages/policy/test/config.test.mjs`, `packages/policy/test/test-names.json`, `apps/api/test/auth.test.ts` and `apps/api/test/commands.test.ts`.
+- [x] T053 [head] Remove API lifetime knobs from `packages/policy/src/config.ts`. Update `apps/api/src/main.ts`, `apps/api/src/auth.ts`, `apps/api/src/commands.ts` and `apps/api/src/testing/probe.module.ts`.
+- [x] T054 [head-band] Use the new signature in `scripts/p004-meters.mjs` and `memory/product/try/P004/usage-contract.md`.
+- [x] T055 [head] Record the fixed-lifetime evidence in `evidence/P002-A.K/` and refresh the entry receipts. Register `specs/P002/defects/entry.json` and `specs/P002/defects/lifetimes.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T056 [head] Specify R47 and R48 in `packages/contracts/test/bodies.test.mjs` and register `packages/contracts/test/test-names.json`.
+- [x] T057 [head] Derive three request bodies in `apps/api/src/openapi.ts` and regenerate `packages/contracts/openapi.json`.
+- [x] T058 [head] Record the source comparison in `evidence/P002-A.F/` and check `specs/P002/defects/bodies.json` with `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T059 [head] Check R49 in `apps/api/test/auth.test.ts` and the note contract in `packages/contracts/test/bodies.test.mjs` and `packages/contracts/test/test-names.json`.
+- [x] T060 [head] Guard the optional note in `packages/validators/src/auth.ts` and regenerate `packages/contracts/openapi.json`.
+- [x] T061 [head] Extend `specs/P002/defects/bodies.json`, refresh the receipts bound to the edited tests and record `evidence/P002-A.H/`.
+- [x] T062 [head] Pin R50 and R51 in `apps/api/test/origins.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T063 [head] Limit grants in `apps/api/src/http.ts` and check `specs/P002/defects/entry.json` with evidence in `evidence/P002-A.O/`.
+- [x] T064 [head] Pin R52 and R53 in `packages/contracts/test/retry.test.mjs`, `packages/contracts/test/HealthClientTest.kt`, `packages/contracts/test/kotlin.test.mjs` and `packages/contracts/test/test-names.json`.
+- [x] T065 [head] Project the required delay in `scripts/contracts/kotlin.ts` and regenerate `packages/contracts/src/kotlin/HealthClient.kt`.
+- [x] T066 [head] Register `specs/P002/defects/retry.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record checks under `evidence/P002-A.I/`.
+- [x] T067 [head] Pin R54 and R55 in `apps/api/test/storage.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T068 [head] Add `apps/api/src/suppliers/storage.ts` and the source module boundary in `apps/api/src/suppliers/package.json`.
+- [x] T069 [head] Record `specs/P002/defects/storage.json`, `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`. Register paths in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`.
+- [x] T070 [head] Specify R56 and R57 in `apps/api/test/storage-put.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T071 [head] Implement small private PUT grants in `apps/api/src/suppliers/storage.ts`.
+- [x] T072 [head] Extend `specs/P002/defects/storage.json`, refresh `evidence/P002-A.STORE.mut-storage/` and record the PUT checks in `evidence/P002-A.STORE/`.
+- [x] T073 [head] Pin R58 and R59 in `apps/api/test/storage-resume.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T074 [head] Compute the bounded missing parts in `apps/api/src/suppliers/storage.ts`.
+- [x] T075 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Save focused results under `evidence/P002-A.STORE/`.
+- [x] T076 [head] Pin R60 and R61 in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T077 [head] Bind multipart grants to the private upload snapshot in `apps/api/src/suppliers/storage.ts`.
+- [x] T078 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Record checks in `evidence/P002-A.STORE/`.
+- [x] T079 [head] Reproduce the missing response validation in `apps/api/test/storage.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T080 [head] Check the GET response and consolidate grant parsing in `apps/api/src/suppliers/storage.ts`.
+- [x] T081 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Record GET validation under `evidence/P002-A.STORE/`.
+- [x] T082 [head] Reproduce the missing paged resume in `apps/api/test/storage-pages.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T083 [head] Collect normalized pages in `apps/api/src/suppliers/parts.ts`. Rewrite source extensions with `apps/api/tsconfig.json`. Use the authorized snapshot in `apps/api/src/suppliers/storage.ts`.
+- [x] T084 [head] Update `specs/P002/defects/storage.json` and `evidence/P002-A.STORE.mut-storage/`. Save the paged resume results in `evidence/P002-A.STORE/`.
+- [x] T085 [overview] Record the scope of A.A and map completed local storage checks in `specs/P002/spec.md` and `specs/P002/plan.md`.
+- [x] T086 [head] Resolve C-063 in `plan/conflicts.md` and amend D-179 in `plan/02-decision-register.md`.
+- [x] T087 [overview] Regenerate `plan/decisions-index.md` and compare the entries with the register.
+- [x] T088 [head-band] Map REQ-1101 to the current layout in `specs/P002/layout-adr.md` with owning decisions and evidence. Check the linked files and P006 module paths.
+- [x] T089 [head] Pin R65 in `packages/contracts/test/retry.test.mjs` and update `packages/contracts/test/test-names.json`.
+- [x] T090 [head] Validate other readiness response headers in `scripts/contracts/kotlin.ts`.
+- [x] T091 [head] Extend `specs/P002/defects/retry.json`, refresh `evidence/P002-A.I.mut-retry/` and record the scoped check in `evidence/P002-A.I/`.
+- [x] T092 [head] Pin R66 and R67 in `apps/api/test/storage-finish.test.mjs` and register `apps/api/test/test-names.json`.
+- [x] T093 [head] Validate the manifest in `apps/api/src/suppliers/parts.ts` and bind its target in `apps/api/src/suppliers/storage.ts`.
+- [x] T094 [head] Extend `specs/P002/defects/storage.json` and record `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`.
+- [x] T095 [head] Reproduce R68 and R69 in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/storage-pages.test.mjs`. Refresh `apps/api/test/test-names.json`.
+- [x] T096 [head] Use one checked server digest snapshot in `apps/api/src/suppliers/parts.ts` and `apps/api/src/suppliers/storage.ts`.
+- [x] T097 [head] Extend `specs/P002/defects/storage.json` and record `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage/`.
+- [x] T098 [head] Assert R70 and R71 in `apps/api/test/storage-access.test.mjs`. Supply the check in `apps/api/test/storage-parts.test.mjs` and `apps/api/test/storage-pages.test.mjs`. Refresh `apps/api/test/test-names.json`.
+- [x] T099 [head] Guard each part in `apps/api/src/suppliers/part-access.ts`. Bind both signing paths in `apps/api/src/suppliers/storage.ts`.
+- [x] T100 [head] Update `specs/P002/defects/storage.json` and `specs/P002/defects/storage-access.json`. Register the list in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Record `evidence/P002-A.STORE/`, `evidence/P002-A.STORE.mut-storage/` and `evidence/P002-A.STORE.mut-storage-access/`.
+- [x] T101 [head] Pin R72 to R74 in `apps/api/test/storage-delivery.test.mjs` and `apps/api/test/test-names.json`.
+- [x] T102 [head] Bind a checked completion command in `apps/api/src/suppliers/storage.ts` and implement one authorized attempt in `apps/api/src/suppliers/finish.ts`.
+- [x] T103 [head] Register `specs/P002/defects/storage-delivery.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Refresh `specs/P002/defects/storage.json` and `specs/P002/defects/storage-access.json`. Save `evidence/P002-A.STORE/`, `evidence/P002-A.STORE.mut-storage-delivery/`, `evidence/P002-A.STORE.mut-storage/` and `evidence/P002-A.STORE.mut-storage-access/`.
+- [x] T104 [head] Assert R75 to R77 in `apps/api/test/storage-start.test.mjs` and refresh `apps/api/test/test-names.json`.
+- [x] T105 [head] Expose private initiation through `apps/api/src/suppliers/storage.ts`. Reuse `apps/api/src/suppliers/parts.ts` in `apps/api/src/suppliers/start.ts`.
+- [x] T106 [head] Register `specs/P002/defects/storage-start.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Rebind `specs/P002/defects/storage.json`, `specs/P002/defects/storage-access.json` and `specs/P002/defects/storage-delivery.json`. Record `evidence/P002-A.STORE/`, `evidence/P002-A.STORE.mut-storage-start/`, `evidence/P002-A.STORE.mut-storage/`, `evidence/P002-A.STORE.mut-storage-access/` and `evidence/P002-A.STORE.mut-storage-delivery/`.
+- [x] T107 [head] Record the loop failure in `apps/api/test/maintenance.test.mjs`, `evidence/redlogs/P002-A.L.r1.json` and `evidence/redlogs/P002-A.L.r1.log`.
+- [x] T108 [head] Implement the bounded timer in `apps/api/src/maintenance/loop.ts` and `apps/api/src/maintenance/package.json`.
+- [x] T109 [head] Establish the public listener and shutdown proof in `apps/api/test/maintenance-entry.test.mjs`, `evidence/redlogs/P002-A.L.r2.json` and `evidence/redlogs/P002-A.L.r2.log`. Register both test files in `apps/api/test/test-names.json`. Wire `apps/api/src/main.ts`.
+- [x] T110 [head] Register `specs/P002/defects/maintenance.json`, `specs/P002/defects/maintenance-entry.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Refresh `specs/P002/defects/entry.json` evidence. Store `evidence/P002-A.L/`, `evidence/P002-A.L.mut-maintenance/`, `evidence/P002-A.L.mut-maintenance-entry/` and `evidence/P002-A.K.mut-entry/`.
+- [x] T111 [head] Pin R82 to R85 in `apps/api/test/storage-removal.test.mjs` and `apps/api/test/test-names.json`. Record `evidence/redlogs/P002-A.STORE.r13.json` and `evidence/redlogs/P002-A.STORE.r13.log`.
+- [x] T112 [head] Export the public retirement operation in `apps/api/src/suppliers/storage.ts` and bind both steps in `apps/api/src/suppliers/removal.ts`.
+- [x] T113 [head] Register `specs/P002/defects/storage-removal.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Rebind `specs/P002/defects/storage.json`, `specs/P002/defects/storage-access.json`, `specs/P002/defects/storage-delivery.json` and `specs/P002/defects/storage-start.json`. Store `evidence/P002-A.STORE/`, `evidence/P002-A.STORE.mut-storage-removal/`, `evidence/P002-A.STORE.mut-storage/`, `evidence/P002-A.STORE.mut-storage-access/`, `evidence/P002-A.STORE.mut-storage-delivery/` and `evidence/P002-A.STORE.mut-storage-start/`.
+- [x] T114 [head] Pin R86 in `packages/contracts/test/health-inputs.test.mjs` and update `packages/contracts/test/test-names.json`.
+- [x] T115 [head] Guard the public health request in `scripts/contracts/kotlin.ts`.
+- [x] T116 [head] Extend `specs/P002/defects/retry.json` and save `evidence/P002-A.I/` and `evidence/P002-A.I.mut-retry/`.
+- [x] T117 [head] Pin R87 to R90 in `apps/api/test/storage-publication.test.mjs` and `apps/api/test/test-names.json`. Record `evidence/redlogs/P002-A.STORE.r14.json` and `evidence/redlogs/P002-A.STORE.r14.log`.
+- [x] T118 [head] Implement the public image processor boundary in `apps/api/src/suppliers/publication.ts`.
+- [x] T119 [head] Register `specs/P002/defects/storage-publication.json` in `plan/crucial-paths.txt` and `specs/P001-A.CRUCIAL/CARD.md`. Save `evidence/P002-A.STORE/` and `evidence/P002-A.STORE.mut-storage-publication/`.

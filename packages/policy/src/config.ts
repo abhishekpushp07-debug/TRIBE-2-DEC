@@ -4,15 +4,11 @@
 type Key = { scope: "api" | "worker" | "both"; required?: boolean; secret?: boolean; default?: string };
 export const REGISTRY = {
   DATABASE_URL: { scope: "both", required: true, secret: true },
+  CA_CERT: { scope: "api", default: "", secret: true },
   PORT: { scope: "api", default: "8002" },
   HOST: { scope: "api", default: "127.0.0.1" },
+  TRUST_PROXY_HOPS: { scope: "api", default: "" },
   CORS_ALLOWLIST: { scope: "api", default: "" },
-  RATE_LIMIT_PER_MIN: { scope: "api", default: "300" },
-  RATE_LIMIT_MAX_KEYS: { scope: "api", default: "10000" },
-  RATE_LIMIT_IP_PER_MIN: { scope: "api", default: "1200" },
-  IDEMPOTENCY_TTL_HOURS: { scope: "api", default: "24" },
-  PROBE_WEBHOOK_SECRET: { scope: "api", default: "", secret: true },
-  PROBE_MERCHANT: { scope: "api", default: "probe-merchant" },
   OUTBOX_POLL_MS: { scope: "worker", default: "100" },
   OUTBOX_BATCH: { scope: "worker", default: "20" },
   OUTBOX_LEASE_MS: { scope: "worker", default: "30000" },
@@ -23,7 +19,6 @@ export const REGISTRY = {
   OUTBOX_BACKOFF_MS: { scope: "worker", default: "500" },
   PROBE_PROVIDER_URL: { scope: "worker", default: "" },
   WORKER_CRASH_AFTER_REMOTE: { scope: "worker", default: "0" },
-  API_ENABLE_TEST_PROBE: { scope: "api", default: "0" },
   // P007 / A02: one OIDC issuer (D-149: a local double in dev and preview). Empty values switch sign-in off (503).
   AUTH_SECRET: { scope: "api", default: "", secret: true },            // derives state, nonce and session tokens
   AUTH_CLIENTS: { scope: "api", default: "{}" },                        // {"client-id": ["tribe://…", "https://…/auth/callback"]}
@@ -31,10 +26,6 @@ export const REGISTRY = {
   ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
   ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
   ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
-  SESSION_TTL_S: { scope: "api", default: "2592000" },
-  SHARED_SESSION_TTL_S: { scope: "api", default: "43200" },
-  AUTH_TX_TTL_S: { scope: "api", default: "600" },
-  SHUTDOWN_GRACE_MS: { scope: "both", default: "10000" },
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },
   WORKER_HEARTBEAT_MS: { scope: "worker", default: "5000" },
@@ -43,12 +34,25 @@ export const REGISTRY = {
 } as const satisfies Record<string, Key>;
 export type ConfigKey = keyof typeof REGISTRY;
 export type Config = Record<ConfigKey, string>;
+// An unset count preserves local forwarding. Never pass an arbitrary environment string to Express.
+export function proxyTrust(value: string): number | "loopback" {
+  if (value === "") return "loopback";
+  const hops = Number(value);
+  if (!Number.isSafeInteger(hops) || hops < 0 || String(hops) !== value) {
+    throw new Error("Invalid TRUST_PROXY_HOPS");
+  }
+  return hops;
+}
+
 export function loadConfig(scope: "api" | "worker", env: Record<string, string | undefined> = process.env): Config {
-  const out = {} as Config; const missing: string[] = [];
+  const out = {} as Config;
+  const missing: string[] = [];
   for (const [k, d] of Object.entries(REGISTRY) as [ConfigKey, Key][]) {
     if (d.scope !== scope && d.scope !== "both") continue;
-    const v = env[k];
-    if (v === undefined || v === "") { if (d.required) missing.push(k); else out[k] = d.default ?? ""; } else out[k] = v;
+    const value = Object.hasOwn(env, k) ? env[k] : undefined;
+    // Trim only for the presence check. Whitespace can be part of a secret.
+    if (d.required && !value?.trim()) missing.push(k);
+    else out[k] = value || d.default || "";
   }
   if (missing.length) {
     console.error(JSON.stringify({ msg: "config_missing", keys: missing, note: "refusing to start; values are never printed" }));

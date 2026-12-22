@@ -1,7 +1,7 @@
 // P004 B–G, I, N, O (REQ-1301..1307, 1312, 1313): the command spine used by every later feature (see
 // memory/product/try/P004/usage-contract.md). A command runs in ONE transaction as the actor: the idempotency guard,
 // the local effect and the outbox intent commit together, or not at all.
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import type { Clock } from "@tribe/policy";
 import { type ActorContext, withActor } from "./db";
@@ -29,17 +29,21 @@ export async function enqueue(c: PoolClient, clock: Clock, e: { topic: string; o
  * the stored reference into the response body, so short-lived values (signed links) are derived fresh on every replay
  * and never stored (REQ-1306; a CHECK on response_ref refuses secret-like keys).
  */
-export async function runCommand(pool: Pool, clock: Clock, ctx: ActorContext, operation: string, key: string, body: unknown, ttlHours: number,
+export async function runCommand(pool: Pool, ctx: ActorContext, operation: string, key: string, body: unknown,
   effect: (c: PoolClient) => Promise<CommandResult>, render: (ref: Record<string, unknown>) => unknown): Promise<Outcome> {
   const hash = sha256(canonical(body));
   return withActor(pool, ctx, async (c) => {
     if (!(await c.query("select app.epoch_ok() ok")).rows[0].ok) return { unauthenticated: true } as const;  // logged out everywhere
-    const expires = new Date(clock.now().getTime() + ttlHours * 3_600_000);
-    let ins = await c.query("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, $2, $3, $4, $5) on conflict (actor_id, operation, key) do nothing returning id",
-      [ctx.actorId, operation, key, hash, expires]);
-    // An expired key is free again: its row is reused for the new request (REQ-1301 retention).
-    if (ins.rowCount === 0) ins = await c.query("update app.idempotency_keys set request_hash = $4, status = 'pending', response_status = null, response_ref = null, created_at = $5, expires_at = $6 where actor_id = $1 and operation = $2 and key = $3 and expires_at <= $5 returning id",
-      [ctx.actorId, operation, key, hash, clock.now(), expires]);
+    // Both timestamps use the transaction start, including a renewal. A replay never extends it.
+    const ins = await c.query(`
+      insert into app.idempotency_keys as stored (actor_id, operation, key, request_hash, expires_at)
+      values ($1, $2, $3, $4, now() + interval '24 hours')
+      on conflict (actor_id, operation, key) do update
+      set request_hash = excluded.request_hash, status = 'pending',
+          response_status = null, response_ref = null,
+          created_at = excluded.created_at, expires_at = excluded.expires_at
+      where stored.expires_at <= excluded.created_at
+      returning id`, [ctx.actorId, operation, key, hash]);
     if (ins.rowCount === 1) {
       const r = await effect(c);
       await c.query("update app.idempotency_keys set status = 'done', response_status = $2, response_ref = $3 where id = $1", [ins.rows[0].id, r.status, JSON.stringify(r.ref)]);
@@ -51,17 +55,6 @@ export async function runCommand(pool: Pool, clock: Clock, ctx: ActorContext, op
     if (prev.status !== "done") return { pending: true } as const;
     return { status: prev.response_status, body: render(prev.response_ref), replayed: true };
   });
-}
-
-// TEST-DOUBLE(provider=payments-webhook, paid=yes): the provider is paid; its signature scheme is reproduced here.
-/** Test-double signer (P004 O): HMAC-SHA256 over `${t}.${raw}`; no real provider keys exist in this repo. */
-export function signProbe(secret: string, t: number, raw: Buffer | string): string { return `t=${t},v1=${createHmac("sha256", secret).update(`${t}.`).update(raw).digest("hex")}`; }
-export function verifyProbe(secret: string, header: string | undefined, raw: Buffer | undefined, now: Date, toleranceS = 300): boolean {
-  if (!secret || !header || !raw) return false;
-  const m = /^t=(\d{1,12}),v1=([0-9a-f]{64})$/.exec(header); if (!m) return false;
-  if (Math.abs(now.getTime() / 1000 - Number(m[1])) > toleranceS) return false;
-  const want = Buffer.from(signProbe(secret, Number(m[1]), raw).split("v1=")[1]!, "hex");
-  return timingSafeEqual(want, Buffer.from(m[2]!, "hex"));
 }
 
 export type Intake = "accepted" | "duplicate" | "review";

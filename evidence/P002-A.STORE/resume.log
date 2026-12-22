@@ -1,0 +1,11 @@
+✔ P002-A.STORE multipart plan covers the bytes through 5 TB within 10000 parts (17.545123ms)
+✔ P002-A.STORE multipart resume keeps only gaps in a complete listing (2.421888ms)
+✔ P002-A.STORE multipart resume refuses a partial or inconsistent listing (0.643844ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.59562

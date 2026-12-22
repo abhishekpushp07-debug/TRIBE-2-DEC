@@ -1,0 +1,81 @@
+✖ Q database refuses any binding except an unambiguous app_user login (991.329058ms)
+✖ Q database refuses missing, empty and invalid remote CA certificates (783.387066ms)
+✔ Q database remote boot accepts a CA and the provider sslmode (816.427451ms)
+✖ Q database supplies verified TLS and decoded fields without a connection string (1.523083ms)
+✖ Q database requires explicit configuration and supports local PostgreSQL (4.661748ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4420.654916
+
+✖ failing tests:
+
+test at apps/api/dist/test/api.test.js:266:22
+✖ Q database refuses any binding except an unambiguous app_user login (991.329058ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 1
+  
+      at refusesDatabase (<repo>/apps/api/dist/test/api.test.js:262:22)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/api.test.js:274:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:276:22
+✖ Q database refuses missing, empty and invalid remote CA certificates (783.387066ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 1
+  
+      at refusesDatabase (<repo>/apps/api/dist/test/api.test.js:262:22)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/api.test.js:278:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:287:22
+✖ Q database supplies verified TLS and decoded fields without a connection string (1.523083ms)
+  AssertionError [ERR_ASSERTION]: URL is never forwarded
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/api.test.js:292:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:305:22
+✖ Q database requires explicit configuration and supports local PostgreSQL (4.661748ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/api.test.js:307:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { message: 'Invalid DATABASE_URL' },
+    operator: 'throws',
+    diff: 'simple'
+  }

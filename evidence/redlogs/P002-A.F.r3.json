@@ -1,0 +1,28 @@
+{
+ "pocket": "P002-A.F.r3",
+ "recorded_at": "2026-12-22T01:56:59.520Z",
+ "head": "61e59bce9d525fabbe4790719755354e0c839792",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M packages/contracts/test/test-names.json",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? packages/contracts/test/bodies.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec packages/contracts/test/bodies.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "6df894c500d63367505efb2db07d54863397e95a",
+   "at_record": "1bcc33565d8d8f977e16abdbbc8681835f545256"
+  },
+  {
+   "path": "packages/contracts/openapi.json",
+   "at_base": "8d57c6d18ba82f198f119d7c5e30b2b5c465a3ae",
+   "at_record": "e4897806d267afcd7f55bf130ef18a2543a185d0"
+  }
+ ],
+ "log": "P002-A.F.r3.log"
+}

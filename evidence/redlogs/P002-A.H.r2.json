@@ -1,0 +1,29 @@
+{
+ "pocket": "P002-A.H.r2",
+ "recorded_at": "2026-12-22T02:02:56.098Z",
+ "head": "7b80556ebcfa2392b5bfbde3e4f39aed875b92b5",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/auth.test.ts",
+  " M packages/contracts/test/bodies.test.mjs",
+  " M packages/contracts/test/test-names.json",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^H recovery refuses|^P002-A.H recovery notes apps/api/dist/test/auth.test.js packages/contracts/test/bodies.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/validators/src/auth.ts",
+   "at_base": "c1c60c36e502568920afcbcbbab3c91c461c13cc",
+   "at_record": "c1c60c36e502568920afcbcbbab3c91c461c13cc"
+  },
+  {
+   "path": "packages/contracts/openapi.json",
+   "at_base": "8d57c6d18ba82f198f119d7c5e30b2b5c465a3ae",
+   "at_record": "226bcb5f93bbbd0b51bda748120afb89e3ccc19b"
+  }
+ ],
+ "log": "P002-A.H.r2.log"
+}

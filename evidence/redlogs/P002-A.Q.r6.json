@@ -1,0 +1,38 @@
+{
+ "pocket": "P002-A.Q.r6",
+ "recorded_at": "2026-12-21T23:02:02.377Z",
+ "head": "7c4c2f2d4aa9fda92adc7d0ac376584387215369",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "A  .do/app.yaml",
+  "M  apps/web/README.md",
+  "A  apps/web/public/index.html",
+  "A  db/test/preview.test.mjs",
+  "A  evidence/P002-A.Q.mut-preview/mutations.json",
+  "A  evidence/P002-A.Q/preview-sources.txt",
+  "A  evidence/P002-A.Q/preview.txt",
+  "A  evidence/redlogs/P002-A.Q.r5.json",
+  "A  evidence/redlogs/P002-A.Q.r5.log",
+  "M  plan/crucial-paths.txt",
+  "M  specs/P001-A.CRUCIAL/CARD.md",
+  "AM specs/P002/defects/preview.json",
+  "MM specs/P002/plan.md",
+  "MM specs/P002/spec.md",
+  "MM specs/P002/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^Q preview builds db/test/preview.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/package.json",
+   "at_base": "d842b87066edd9e3088ab44f5391dfd8df2fe628",
+   "at_record": "d842b87066edd9e3088ab44f5391dfd8df2fe628"
+  },
+  {
+   "path": "package-lock.json",
+   "at_base": "04d40d1fd8183d2a3455710b72df895cc0e886d5",
+   "at_record": "4da25c731bf35bfad923a99839240a1e9c781e96"
+  }
+ ],
+ "log": "P002-A.Q.r6.log"
+}

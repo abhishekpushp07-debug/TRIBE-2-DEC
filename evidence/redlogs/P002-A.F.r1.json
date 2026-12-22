@@ -1,0 +1,39 @@
+{
+ "pocket": "P002-A.F.r1",
+ "recorded_at": "2026-12-21T23:30:40.042Z",
+ "head": "9ef54f792101def6bad43b9472b7f2950704930e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? packages/contracts/test/readiness.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec packages/contracts/test/readiness.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "6df894c500d63367505efb2db07d54863397e95a",
+   "at_record": "6df894c500d63367505efb2db07d54863397e95a"
+  },
+  {
+   "path": "packages/contracts/openapi.json",
+   "at_base": "8d57c6d18ba82f198f119d7c5e30b2b5c465a3ae",
+   "at_record": "8d57c6d18ba82f198f119d7c5e30b2b5c465a3ae"
+  },
+  {
+   "path": "scripts/contracts/kotlin.ts",
+   "at_base": null,
+   "at_record": "63f081654695aa68cadf4b097c1fce4067aa2063"
+  },
+  {
+   "path": "packages/contracts/scripts/check.mjs",
+   "at_base": "e76e619b9055394033d14d2cb80b0e7b74ce2fac",
+   "at_record": "1de0167966d57dac2385eb3ce531a5396b108322"
+  }
+ ],
+ "log": "P002-A.F.r1.log"
+}

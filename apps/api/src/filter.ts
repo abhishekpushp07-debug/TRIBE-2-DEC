@@ -1,15 +1,34 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from "@nestjs/common";
+import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from "@nestjs/common";
 import type { Response } from "express";
+import type { ErrorCode } from "@tribe/policy";
 import { log } from "./log";
 import { sendProblem } from "./problem";
-// Every unhandled error becomes a problem response; Nest's 404 for an unknown route becomes NOT_FOUND.
+
+// Framework payloads can contain submitted values. Only the catalogue supplies public details.
+function classify(error: unknown): ErrorCode {
+  if (!(error instanceof HttpException)) return "INTERNAL";
+  switch (error.getStatus()) {
+    case 400:
+      return "VALIDATION_FAILED";
+    case 401:
+      return "NOT_AUTHENTICATED";
+    case 403:
+      return "FORBIDDEN";
+    case 404:
+      return "NOT_FOUND";
+    default:
+      return "INTERNAL";
+  }
+}
+
 @Catch()
 export class ProblemFilter implements ExceptionFilter {
-  catch(e: unknown, host: ArgumentsHost): void {
+  catch(error: unknown, host: ArgumentsHost): void {
     const res = host.switchToHttp().getResponse<Response>();
-    const status = e instanceof HttpException ? e.getStatus() : 500;
-    if (status === 404) return sendProblem(res, "NOT_FOUND");
-    log("error", { correlationId: res.locals.correlationId, error: e instanceof Error ? e.message : String(e) });
-    sendProblem(res, "INTERNAL");
+    const code = classify(error);
+    if (code === "INTERNAL") {
+      log("error", { correlationId: res.locals.correlationId, error: code });
+    }
+    sendProblem(res, code);
   }
 }

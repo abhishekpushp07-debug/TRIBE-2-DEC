@@ -1,0 +1,223 @@
+{
+ "id": "P002-A.I.mut-retry",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "packages/contracts/test/retry.test.mjs",
+  "packages/contracts/test/health-inputs.test.mjs"
+ ],
+ "binds": [
+  "packages/contracts/test/retry.test.mjs",
+  "packages/contracts/test/HealthClientTest.kt",
+  "packages/contracts/src/kotlin/HealthClient.kt",
+  "packages/contracts/test/health-inputs.test.mjs",
+  "packages/contracts/openapi.json"
+ ],
+ "timeout_s": 25,
+ "defects": [
+  {
+   "id": "accept-optional",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "    \"Retry-After\": { required: true, schema: { type: \"integer\", const: seconds } },",
+   "replace": "    \"Retry-After\": { required: record(headers[\"Retry-After\"]).required, schema: { type: \"integer\", const: seconds } },",
+   "covers": "R53 require a mandatory delay header"
+  },
+  {
+   "id": "zero-delay",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "seconds < 1 || seconds >",
+   "replace": "seconds < 0 || seconds >",
+   "covers": "R53 reject zero seconds"
+  },
+  {
+   "id": "fraction",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "!Number.isInteger(seconds)",
+   "replace": "!Number.isFinite(seconds)",
+   "covers": "R53 reject a non-integer delay"
+  },
+  {
+   "id": "oversized",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "seconds > 2_147_483_647",
+   "replace": "seconds > 2_147_483_648",
+   "covers": "R53 keep the delay within Kotlin Int"
+  },
+  {
+   "id": "fixed-output",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "retryAfterSeconds = ${seconds}",
+   "replace": "retryAfterSeconds = 5",
+   "covers": "R53 expose the contract value"
+  },
+  {
+   "id": "fixed-input",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "!= \"${seconds}\"",
+   "replace": "!= \"5\"",
+   "covers": "R52 check the declared delay"
+  },
+  {
+   "id": "unchecked-success",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  optionalHeaders(response);",
+   "replace": "",
+   "covers": "R65 validate successful responses"
+  },
+  {
+   "id": "only-throttle",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (code !== \"503\") optionalHeaders(responses[code]);",
+   "replace": "if (code === \"429\") optionalHeaders(responses[code]);",
+   "covers": "R65 check additional error codes"
+  },
+  {
+   "id": "missing-throttle",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (code !== \"503\") optionalHeaders(responses[code]);",
+   "replace": "if (code !== \"503\" && code !== \"429\") optionalHeaders(responses[code]);",
+   "covers": "R65 check rate limits"
+  },
+  {
+   "id": "first-header",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "Object.values(record(headers))",
+   "replace": "Object.values(record(headers)).slice(0, 1)",
+   "covers": "R65 check following requirements even after optional metadata"
+  },
+  {
+   "id": "reference",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "    equal(header.$ref, undefined);",
+   "replace": "",
+   "covers": "R65 reject unresolved references"
+  },
+  {
+   "id": "null-flag",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "header.required !== undefined",
+   "replace": "header.required != null",
+   "covers": "R65 validate explicit null"
+  },
+  {
+   "id": "implicit-optional",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (header.required !== undefined) equal(header.required, false);",
+   "replace": "equal(header.required, false);",
+   "covers": "R65 permit omitted optional flags"
+  },
+  {
+   "id": "explicit-optional",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (header.required !== undefined) equal(header.required, false);",
+   "replace": "equal(header.required, undefined);",
+   "covers": "R65 permit an explicit false"
+  },
+  {
+   "id": "request-path-ref",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(path.$ref, undefined);",
+   "replace": "",
+   "covers": "R86 refuse unresolved path references"
+  },
+  {
+   "id": "request-get-ref",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(operation.$ref, undefined);",
+   "replace": "",
+   "covers": "R86 refuse unresolved operation references"
+  },
+  {
+   "id": "request-path-body",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(path.requestBody, undefined);",
+   "replace": "",
+   "covers": "R86 refuse a misplaced path body"
+  },
+  {
+   "id": "request-get-body",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(operation.requestBody, undefined);",
+   "replace": "",
+   "covers": "R86 refuse a GET body"
+  },
+  {
+   "id": "request-path-inputs",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  emptyOrAbsent(path.parameters);",
+   "replace": "",
+   "covers": "R86 check inherited path parameters"
+  },
+  {
+   "id": "request-get-inputs",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  emptyOrAbsent(operation.parameters);",
+   "replace": "",
+   "covers": "R86 check local operation parameters"
+  },
+  {
+   "id": "request-path-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(path.security, undefined);",
+   "replace": "",
+   "covers": "R86 reject a misplaced path security requirement"
+  },
+  {
+   "id": "request-root-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  if (doc.security !== undefined && !Array.isArray(doc.security)) unsupported();",
+   "replace": "",
+   "covers": "R86 reject null document security even with an override"
+  },
+  {
+   "id": "request-inherit-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "operation.security === undefined ? doc.security : operation.security",
+   "replace": "operation.security",
+   "covers": "R86 inherit an omitted security requirement"
+  },
+  {
+   "id": "request-clear-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "operation.security === undefined ? doc.security : operation.security",
+   "replace": "doc.security ?? operation.security",
+   "covers": "R86 let an empty operation array clear inherited security"
+  },
+  {
+   "id": "request-null-security",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "operation.security === undefined ? doc.security : operation.security",
+   "replace": "operation.security ?? doc.security",
+   "covers": "R86 never inherit security on explicit null"
+  },
+  {
+   "id": "request-null-input",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (value !== undefined) equal(value, []);",
+   "replace": "if (value != null) equal(value, []);",
+   "covers": "R86 distinguish null from absence"
+  },
+  {
+   "id": "request-absent-input",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "if (value !== undefined) equal(value, []);",
+   "replace": "equal(value, []);",
+   "covers": "R86 allow omitted inputs"
+  },
+  {
+   "id": "request-empty-input",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  emptyOrAbsent(path.parameters);",
+   "replace": "  equal(path.parameters, undefined);",
+   "covers": "R86 allow explicit empty parameters"
+  },
+  {
+   "id": "request-annotations",
+   "file": "scripts/contracts/kotlin.ts",
+   "find": "  equal(operation.$ref, undefined);",
+   "replace": "  equal(operation.$ref, undefined);\n  equal(operation.tags, undefined);",
+   "covers": "R86 preserve operation annotations"
+  }
+ ]
+}

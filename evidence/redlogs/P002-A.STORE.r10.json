@@ -1,0 +1,27 @@
+{
+ "pocket": "P002-A.STORE.r10",
+ "recorded_at": "2026-12-22T04:08:22.157Z",
+ "head": "1e077ac8d86cde5661024dc0b8fb2ce6bcafe255",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? apps/api/test/storage-access.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/storage-access.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/suppliers/storage.ts",
+   "at_base": null,
+   "at_record": "4044b4def7818861ec4885d7b410c9be1a4e7813"
+  },
+  {
+   "path": "apps/api/src/suppliers/part-access.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P002-A.STORE.r10.log"
+}

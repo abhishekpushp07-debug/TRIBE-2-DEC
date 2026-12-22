@@ -1,0 +1,47 @@
+{
+ "pocket": "P002-A.K.r6",
+ "recorded_at": "2026-12-22T01:47:22.992Z",
+ "head": "a2acd5b79acf9a814a1e1bf932a09878d777d952",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M apps/api/test/auth.test.ts",
+  " M apps/api/test/commands.test.ts",
+  " M packages/policy/test/config.test.mjs",
+  " M packages/policy/test/test-names.json",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? evidence/redlogs/P002-A.K.r5.json",
+  "?? evidence/redlogs/P002-A.K.r5.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^K fixed sign-in|^W command expiry apps/api/dist/test/commands.test.js apps/api/dist/test/auth.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "c88c3b38c6de8c8587a3dab19e77ce5bd4e369a7"
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "9c26d4c8f9580f59387f0dbc5be7a71d65473e6e"
+  },
+  {
+   "path": "apps/api/src/testing/probe.module.ts",
+   "at_base": "83861977a8430687e7399149efa8b524d2ef65e7",
+   "at_record": "395ce51c475b48ae182989114497d5158eacaaf1"
+  },
+  {
+   "path": "apps/api/src/commands.ts",
+   "at_base": "a07f32a5b9d3a941645007c6396f7a8205b20293",
+   "at_record": "3a8677c6063af51952c4eefcd7c2f0d19d8cd04b"
+  },
+  {
+   "path": "scripts/p004-meters.mjs",
+   "at_base": "81ba7d2f1efffe869d82d3ea26ab2b36b6456072",
+   "at_record": "296e9876251e17e91fef88283de7a5fe2f7dc8cf"
+  }
+ ],
+ "log": "P002-A.K.r6.log"
+}

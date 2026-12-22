@@ -1,0 +1,22 @@
+{
+ "pocket": "P002-A.I.r4",
+ "recorded_at": "2026-12-22T05:41:58.507Z",
+ "head": "d8b4512a54d4893e42cfade9cdaba38125dc98c4",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? packages/contracts/test/health-inputs.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec packages/contracts/test/health-inputs.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/contracts/kotlin.ts",
+   "at_base": null,
+   "at_record": "ce2f1c820f89401a27cba7b6759b71d98d0d4b93"
+  }
+ ],
+ "log": "P002-A.I.r4.log"
+}

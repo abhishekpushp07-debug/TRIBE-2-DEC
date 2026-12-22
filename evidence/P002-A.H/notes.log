@@ -1,0 +1,29 @@
+✔ recovery: Find my work opens one request in 'proof needed' (neutral 202), shows its status, and a second open is 409 REQUEST_OPEN (1396.23973ms)
+✔ H recovery refuses unstorable notes before reserving a key and preserves a corrected note (110.124032ms)
+✔ P002-A.F account bodies come from the three strict input schemas (9.268893ms)
+✔ P002-A.H recovery notes preserve all storable Unicode at the 500 point boundary (5.164811ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2345.237014
+misroute-start: caught
+misroute-callback: caught
+omit-note: caught
+allow-unknown: caught
+body-optional: caught
+ignore-body-drift: caught
+allow-null-byte: caught
+allow-invalid-pair: caught
+split-pair: caught
+short-attempt: caught
+shared-as-personal: caught
+wrong-personal: caught
+short-command: caught
+stale-start: caught
+no-renewal: caught
+extend-retry: caught
+keep-old-hash: caught

@@ -1,0 +1,515 @@
+{
+ "id": "P002-A.STORE.mut-storage",
+ "test": [
+  "bash",
+  "-c",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage.test.mjs apps/api/test/storage-put.test.mjs apps/api/test/storage-resume.test.mjs apps/api/test/storage-parts.test.mjs apps/api/test/storage-pages.test.mjs apps/api/test/storage-finish.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/storage.test.mjs",
+  "apps/api/src/suppliers/package.json",
+  "apps/api/test/storage-put.test.mjs",
+  "apps/api/test/storage-resume.test.mjs",
+  "apps/api/test/storage-parts.test.mjs",
+  "apps/api/test/storage-pages.test.mjs",
+  "apps/api/tsconfig.json",
+  "apps/api/test/storage-finish.test.mjs",
+  "apps/api/src/suppliers/part-access.ts",
+  "apps/api/src/suppliers/finish.ts",
+  "apps/api/src/inputs/api.ts",
+  "apps/api/src/suppliers/start.ts"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "short-key",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "randomBytes(16)",
+   "replace": "randomBytes(15)",
+   "covers": "R54 128 bit opaque keys"
+  },
+  {
+   "id": "length",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "{32}$",
+   "replace": "{31,32}$",
+   "covers": "R54 no short references reach the signer"
+  },
+  {
+   "id": "lifetime",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "READ_SECONDS = 120",
+   "replace": "READ_SECONDS = 121",
+   "covers": "R54 private read lifetime"
+  },
+  {
+   "id": "cdn",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": ".blr1.digitaloceanspaces.com/",
+   "replace": ".blr1.cdn.digitaloceanspaces.com/",
+   "covers": "R54 only the private bucket origin"
+  },
+  {
+   "id": "wrong-path",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!url.startsWith(target + \"?\")",
+   "replace": "false",
+   "covers": "R54 require the exact key"
+  },
+  {
+   "id": "no-query",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "  return boundOperation(parsed.searchParams, op);",
+   "replace": "  return parsed.search === \"\" || boundOperation(parsed.searchParams, op);",
+   "covers": "R54 a query is required"
+  },
+  {
+   "id": "fragment",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": " || url.includes(\"#\")",
+   "replace": "",
+   "covers": "R54 reject fragments"
+  },
+  {
+   "id": "late",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "PRIVATE_LIMIT = 400",
+   "replace": "PRIVATE_LIMIT = 401",
+   "covers": "R55 warn on the 400th mint"
+  },
+  {
+   "id": "early",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "PRIVATE_LIMIT = 400",
+   "replace": "PRIVATE_LIMIT = 399",
+   "covers": "R55 no warning below 400"
+  },
+  {
+   "id": "slot-boundary",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "if (at > now - SECOND)",
+   "replace": "if (at >= now - SECOND)",
+   "covers": "R55 drop the slot exactly one second ago"
+  },
+  {
+   "id": "alert-flood",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "nextAlert = now + SECOND;",
+   "replace": "nextAlert = now;",
+   "covers": "R55 coalesce repeated alerts"
+  },
+  {
+   "id": "count-failures",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "      url = await signGet({ bucket, key, expiresIn: READ_SECONDS });\n    } catch {\n      return { kind: \"unavailable\" };",
+   "replace": "      url = await signGet({ bucket, key, expiresIn: READ_SECONDS });\n    } catch {\n      minted();\n      return { kind: \"unavailable\" };",
+   "covers": "R55 failed private reads do not count"
+  },
+  {
+   "id": "missed-logs",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "missed += pending + 1;",
+   "replace": "missed += pending;",
+   "covers": "R55 retry logging after sink failure"
+  },
+  {
+   "id": "put-too-large",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "bytes < MULTIPART",
+   "replace": "bytes <= MULTIPART",
+   "covers": "R56 exclude the multipart threshold"
+  },
+  {
+   "id": "put-zero",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "bytes > 0",
+   "replace": "bytes >= 0",
+   "covers": "R56 require file content"
+  },
+  {
+   "id": "put-fraction",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "Number.isInteger(bytes)",
+   "replace": "Number.isFinite(bytes)",
+   "covers": "R56 integer byte count"
+  },
+  {
+   "id": "put-noncanonical",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "bytes.toString(\"base64\") === value",
+   "replace": "true",
+   "covers": "R56 canonical base64 with padding"
+  },
+  {
+   "id": "put-delay",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "PUT_SECONDS = 300",
+   "replace": "PUT_SECONDS = 301",
+   "covers": "R57 five minute grant"
+  },
+  {
+   "id": "put-size",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "\"content-length\": String(bytes)",
+   "replace": "\"content-length\": String(bytes + 1)",
+   "covers": "R57 bind declared byte length"
+  },
+  {
+   "id": "put-unsigned",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "single(\"X-Amz-SignedHeaders\") === expected.headers",
+   "replace": "true",
+   "covers": "R57 require the exact signed headers"
+  },
+  {
+   "id": "put-duplicate",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "values.length === 1",
+   "replace": "values.length >= 1",
+   "covers": "R57 deny repeated controls"
+  },
+  {
+   "id": "put-signature",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "Boolean(single(\"X-Amz-Signature\"))",
+   "replace": "true",
+   "covers": "R57 refuse a missing signature"
+  },
+  {
+   "id": "put-target",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "exactGrant(url, origin + key, \"put\")",
+   "replace": "boundOperation(new URL(url).searchParams, \"put\")",
+   "covers": "R57 only the allocated private target"
+  },
+  {
+   "id": "resume-min",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "bytes >= MULTIPART",
+   "replace": "bytes > MULTIPART",
+   "covers": "R58 start multipart at the exact threshold"
+  },
+  {
+   "id": "resume-max",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "bytes <= MAX_BYTES",
+   "replace": "bytes < MAX_BYTES",
+   "covers": "R58 include the largest supported object"
+  },
+  {
+   "id": "resume-oversize",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "bytes <= MAX_BYTES",
+   "replace": "bytes <= MAX_BYTES + 1",
+   "covers": "R58 reject files over 5 TB"
+  },
+  {
+   "id": "resume-cap",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "Math.ceil(bytes / MAX_PARTS)",
+   "replace": "Math.floor(bytes / MAX_PARTS)",
+   "covers": "R58 keep the total at or below 10000"
+  },
+  {
+   "id": "resume-last",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "partBytes * (totalParts - 1)",
+   "replace": "partBytes * totalParts",
+   "covers": "R58 size the last part correctly"
+  },
+  {
+   "id": "resume-incomplete",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "listing.truncated !== false",
+   "replace": "listing.truncated === true",
+   "covers": "R59 require an explicitly final list"
+  },
+  {
+   "id": "resume-duplicate",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "missing.delete(part.number)",
+   "replace": "(missing.delete(part.number), true)",
+   "covers": "R59 reject duplicate and unknown part numbers"
+  },
+  {
+   "id": "resume-bad-size",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "part.bytes === expected && missing.delete(part.number)",
+   "replace": "missing.delete(part.number)",
+   "covers": "R59 reject mismatched sizes even at the end"
+  },
+  {
+   "id": "resume-resend",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "missing: [...missing]",
+   "replace": "missing: Array.from({ length: totalParts }, (_, i) => i + 1)",
+   "covers": "R59 retain parts already present"
+  },
+  {
+   "id": "part-present",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "checksum !== expected[partNumber - 1]",
+   "covers": "R60 never grant a part that is present"
+  },
+  {
+   "id": "part-digest",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "!gaps.has(partNumber)",
+   "covers": "R60 require a canonical checksum"
+  },
+  {
+   "id": "part-key",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!OBJECT_KEY.test(key) || !uploadId.trim()",
+   "replace": "!uploadId.trim()",
+   "covers": "R60 reject an invalid object before opening the session"
+  },
+  {
+   "id": "part-size",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "partNumber === totalParts ? lastBytes : partBytes",
+   "replace": "partBytes",
+   "covers": "R61 bind the final byte length"
+  },
+  {
+   "id": "part-upload",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "single(\"uploadId\") === op.uploadId",
+   "replace": "true",
+   "covers": "R61 require the original upload identifier"
+  },
+  {
+   "id": "part-number",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "single(\"partNumber\") === String(op.partNumber)",
+   "replace": "true",
+   "covers": "R61 require the requested part number"
+  },
+  {
+   "id": "part-url",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "exactGrant(url, origin + key, part)",
+   "replace": "boundOperation(new URL(url).searchParams, part)",
+   "covers": "R61 lock target and origin on the signed part"
+  },
+  {
+   "id": "part-on-plain",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!query.has(\"uploadId\") && !query.has(\"partNumber\")",
+   "replace": "true",
+   "covers": "R61 remove multipart coordinates from single uploads"
+  },
+  {
+   "id": "read-wrong-delay",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "get: { expires: READ_SECONDS",
+   "replace": "get: { expires: PUT_SECONDS",
+   "covers": "R62 distinguish GET and PUT lifetimes"
+  },
+  {
+   "id": "read-skip-binding",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "return boundOperation(parsed.searchParams, op);",
+   "replace": "return op === \"get\" || boundOperation(parsed.searchParams, op);",
+   "covers": "R62 no unbound read can be emitted"
+  },
+  {
+   "id": "read-wrong-headers",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "headers: \"host\"",
+   "replace": "headers: \"host;range\"",
+   "covers": "R62 only a host-bound GET is usable"
+  },
+  {
+   "id": "read-count-rejected",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "    if (!exactGrant(url, origin + key, \"get\")) return { kind: \"unavailable\" };",
+   "replace": "    if (!exactGrant(url, origin + key, \"get\")) { minted(); return { kind: \"unavailable\" }; }",
+   "covers": "R62 only accepted URLs affect the rate"
+  },
+  {
+   "id": "page-bucket",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "page.bucket !== bucket",
+   "replace": "false",
+   "covers": "R63 validate returned bucket"
+  },
+  {
+   "id": "page-key",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "page.key !== key",
+   "replace": "false",
+   "covers": "R63 validate returned key"
+  },
+  {
+   "id": "page-uploadId",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "page.uploadId !== uploadId",
+   "replace": "false",
+   "covers": "R63 validate returned uploadId"
+  },
+  {
+   "id": "page-after",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "list({ ...target, after })",
+   "replace": "list({ ...target, after: 0 })",
+   "covers": "R63 carry the part marker forward"
+  },
+  {
+   "id": "page-marker",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "page.next !== last",
+   "replace": "false",
+   "covers": "R63 match continuation to last part"
+  },
+  {
+   "id": "page-empty",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "last <= after",
+   "replace": "last < after",
+   "covers": "R63 reject stalled empty page"
+  },
+  {
+   "id": "page-end",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "last >= plan.totalParts",
+   "replace": "last > plan.totalParts",
+   "covers": "R63 no continuation at the last part"
+  },
+  {
+   "id": "page-order",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "part.number <= last || !plan.take(part)",
+   "replace": "!plan.take(part)",
+   "covers": "R63 preserve increasing order"
+  },
+  {
+   "id": "page-flag",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "page.truncated === false",
+   "replace": "page.truncated !== true",
+   "covers": "R64 require an explicit final page"
+  },
+  {
+   "id": "page-torn",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "page.next === undefined",
+   "replace": "true",
+   "covers": "R64 reject a terminal with continuation"
+  },
+  {
+   "id": "page-failed",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "  } catch {\n    return failed;",
+   "replace": "  } catch {\n    return plan.finish();",
+   "covers": "R64 never return an interrupted inventory"
+  },
+  {
+   "id": "finish-count",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "checksums.length === count",
+   "replace": "checksums.length >= count",
+   "covers": "R66 one expected checksum per part"
+  },
+  {
+   "id": "finish-digest",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "if (!expected.every(validDigest))",
+   "replace": "if (!expected.some(validDigest))",
+   "covers": "R66 every stored checksum must be canonical"
+  },
+  {
+   "id": "finish-copy",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "const expected = [...upload.checksums];",
+   "replace": "const expected = upload.checksums;",
+   "covers": "R66 snapshot expected values before requesting any pages"
+  },
+  {
+   "id": "finish-wrong-part",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "part.checksum === expected[part.number - 1]",
+   "replace": "expected.includes(part.checksum ?? \"\")",
+   "covers": "R66 match each checksum to its part number"
+  },
+  {
+   "id": "finish-blank",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "value.trim().length > 0",
+   "replace": "value.length > 0",
+   "covers": "R66 nonblank ETag"
+  },
+  {
+   "id": "finish-control",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": " && !/\\p{Cc}/u.test(value)",
+   "replace": "",
+   "covers": "R66 control-free ETag"
+  },
+  {
+   "id": "finish-gaps",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "result.missing.length !== 0",
+   "replace": "result.missing.length > 1",
+   "covers": "R67 refuse a single gap"
+  },
+  {
+   "id": "finish-order",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "parts.push({ partNumber: number, etag });",
+   "replace": "parts.unshift({ partNumber: number, etag });",
+   "covers": "R67 list completion parts in order"
+  },
+  {
+   "id": "finish-etag",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "parts.push({ partNumber: number, etag });",
+   "replace": "parts.push({ partNumber: number, etag: etag.slice(1, -1) });",
+   "covers": "R67 preserve quotes in opaque ETags"
+  },
+  {
+   "id": "resume-no-evidence",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "part.checksum === expected[part.number - 1]",
+   "replace": "(part.checksum === undefined || part.checksum === expected[part.number - 1])",
+   "covers": "R68 missing evidence cannot mark a part present"
+  },
+  {
+   "id": "resume-gaps",
+   "file": "apps/api/src/suppliers/parts.ts",
+   "find": "const expected = [...upload.checksums];",
+   "replace": "const expected = upload.checksums.slice();",
+   "covers": "R68 holes cannot skip checksum validation"
+  },
+  {
+   "id": "resume-wrong-digest",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "!gaps.has(partNumber) || !validDigest(checksum)",
+   "covers": "R69 no other canonical checksum for a gap"
+  },
+  {
+   "id": "resume-other-slot",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "!gaps.has(partNumber) || !expected.includes(checksum)",
+   "covers": "R69 never substitute another slot from the same upload"
+  },
+  {
+   "id": "resume-lost-snapshot",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "  return session(bound, result, sign);",
+   "replace": "  return session({ ...bound, plan: { ...bound.plan, expected: upload.checksums } }, result, sign);",
+   "covers": "R69 preserve the original digest across page reads"
+  },
+  {
+   "id": "resume-wrong-index",
+   "file": "apps/api/src/suppliers/storage.ts",
+   "find": "!gaps.has(partNumber) || checksum !== expected[partNumber - 1]",
+   "replace": "!gaps.has(partNumber) || checksum !== expected[partNumber]",
+   "covers": "R69 accept legitimate retries for the one-based part number"
+  }
+ ]
+}

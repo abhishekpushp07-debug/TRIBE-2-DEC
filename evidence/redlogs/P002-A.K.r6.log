@@ -1,0 +1,49 @@
+✖ K fixed sign-in and session lifetimes follow database time (1513.683303ms)
+✖ W command expiry uses one database day on first use and concurrent renewal (1467.322492ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2138.567211
+
+✖ failing tests:
+
+test at apps/api/dist/test/auth.test.js:262:22
+✖ K fixed sign-in and session lifetimes follow database time (1513.683303ms)
+  AssertionError [ERR_ASSERTION]: ten-minute transaction
+      at TestContext.<anonymous> (<repo>/apps/api/dist/test/auth.test.js:268:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:219:22
+✖ W command expiry uses one database day on first use and concurrent renewal (1467.322492ms)
+  AssertionError [ERR_ASSERTION]: exactly 24 hours from database creation time
+  
+  false !== true
+  
+      at <repo>/apps/api/dist/test/commands.test.js:233:26
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async <repo>/apps/api/dist/src/db.js:62:73
+      at async inScope (<repo>/packages/policy/dist/guard.js:22:16)
+      at async run (<repo>/apps/api/dist/src/db.js:62:21)
+      at async TestContext.<anonymous> (<repo>/apps/api/dist/test/commands.test.js:239:19)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

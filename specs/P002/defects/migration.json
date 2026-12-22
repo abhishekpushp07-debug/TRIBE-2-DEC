@@ -1,0 +1,95 @@
+{
+ "id": "P002-A.Q.mut-migration",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "db/test/binding.test.mjs"
+ ],
+ "binds": [
+  "db/test/binding.test.mjs",
+  "db/test/postgres-probe.ts",
+  "apps/api/src/postgres/api.ts",
+  "apps/api/src/postgres/package.json"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "allow-runtime-login",
+   "file": "apps/api/src/postgres/api.ts",
+   "find": "url.username !== role",
+   "replace": "false",
+   "covers": "R10 refuse wrong credentials before connecting"
+  },
+  {
+   "id": "wrong-job-role",
+   "file": "db/migrate.mjs",
+   "find": "?? \"\", \"owner_migrator\"",
+   "replace": "?? \"\", \"app_user\"",
+   "covers": "R10 accept only the migration binding"
+  },
+  {
+   "id": "trust-input-role",
+   "file": "db/migrate.mjs",
+   "find": "who !== \"owner_migrator\"",
+   "replace": "false",
+   "covers": "R10 reject a different connected session role"
+  },
+  {
+   "id": "skip-ca",
+   "file": "db/migrate.mjs",
+   "find": "process.env.CA_CERT ?? \"\"",
+   "replace": "\"\"",
+   "covers": "R11 valid remote CA reaches the driver"
+  },
+  {
+   "id": "forward-url",
+   "file": "db/migrate.mjs",
+   "find": "...options, application_name",
+   "replace": "...options, connectionString: url, application_name",
+   "covers": "R11 the URL must not replace the TLS settings"
+  },
+  {
+   "id": "accept-option",
+   "file": "apps/api/src/postgres/api.ts",
+   "find": "key !== \"sslmode\"",
+   "replace": "false",
+   "covers": "R11 reject ambiguous bindings"
+  },
+  {
+   "id": "unverified",
+   "file": "apps/api/src/postgres/api.ts",
+   "find": "rejectUnauthorized: true",
+   "replace": "rejectUnauthorized: false",
+   "covers": "R11 require verified TLS"
+  },
+  {
+   "id": "echo-driver",
+   "file": "db/migrate.mjs",
+   "find": "catch {\n    throw new Error(\"database connection failed\");",
+   "replace": "catch (error) {\n    throw error;",
+   "covers": "R12 hide connection failure details"
+  },
+  {
+   "id": "echo-user",
+   "file": "db/migrate.mjs",
+   "find": "new Error(migrationRoleError)",
+   "replace": "new Error(migrationRoleError + who)",
+   "covers": "R12 hide the session identity"
+  },
+  {
+   "id": "query-details",
+   "file": "db/migrate.mjs",
+   "find": "catch {\n    throw new Error(\"database role check failed\");",
+   "replace": "catch (error) {\n    throw error;",
+   "covers": "R12 hide role lookup failure details"
+  },
+  {
+   "id": "disconnect-details",
+   "file": "db/migrate.mjs",
+   "find": "catch { throw new Error(\"database disconnect failed\"); }",
+   "replace": "catch (error) { throw error; }",
+   "covers": "R12 hide disconnect details"
+  }
+ ]
+}

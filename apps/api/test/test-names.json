@@ -1,0 +1,144 @@
+{
+ "apps/api/test/account-limit.test.mjs": [
+  "P002-A.N each listener has independent fixed rolling minute budgets",
+  "P002-A.N only a validated session receives an account budget"
+ ],
+ "apps/api/test/body.test.mjs": [
+  "P002-A.O both JSON forms keep the UTF-8 bytes at the exact limit",
+  "P002-A.O both JSON forms report the same limit above 65536 bytes",
+  "P002-A.O invalid JSON stays distinct from a non-JSON media type"
+ ],
+ "apps/api/test/drain.test.mjs": [
+  "P002-A.M late arrivals cannot prolong the wait for admitted work",
+  "P002-A.M the shutdown problem retains privacy, correlation and retry headers"
+ ],
+ "apps/api/test/entry.test.mjs": [
+  "P002-A.K ordinary config omits the legacy probe setting",
+  "P002-A.K public entry stays public even with the retired setting",
+  "P002-A.K rate tuning is absent from both environment scopes"
+ ],
+ "apps/api/test/logging.test.mjs": [
+  "P002-A.J PIN and device fields are dropped at every depth without hiding public facts",
+  "P002-A.J a six digit code or international phone is masked while trace IDs stay intact",
+  "P002-A.J depth limits discard private branches, including cycles and hooks",
+  "P002-A.J each current account event propagates the response ID",
+  "P002-A.J request logs only name registered routes and match response IDs",
+  "P002-A.J startup failures only report the known configuration classifications"
+ ],
+ "apps/api/test/maintenance-entry.test.mjs": [
+  "L public listen starts cleanup after readiness on the existing pool",
+  "L shutdown waits for its active batch then closes the shared pool",
+  "L the separate fixture entry starts no maintenance"
+ ],
+ "apps/api/test/maintenance.test.mjs": [
+  "L a slow operation prevents overlapping work",
+  "L errors and invalid results never leak or terminate scheduling",
+  "L rotate trusted recoveries independently of failed sweeps",
+  "L stopping while a batch is active skips the next batch and recovery",
+  "L sweep at startup and hourly on the shared pool",
+  "L yield between full batches and report only nonempty counts"
+ ],
+ "apps/api/test/origins.test.mjs": [
+  "P002-A.O a variable response keeps prior Vary values even without a grant",
+  "P002-A.O invalid origin settings never authorize a preflight",
+  "P002-A.O only exact configured web origins receive credentialed grants"
+ ],
+ "apps/api/test/problem.test.mjs": [
+  "P002-A.G hides exception content from the response and logs for /internal",
+  "P002-A.G hides exception content from the response and logs for /other",
+  "P002-A.G public catalogue response for FORBIDDEN",
+  "P002-A.G public catalogue response for NOT_AUTHENTICATED",
+  "P002-A.G public catalogue response for NOT_FOUND",
+  "P002-A.G public catalogue response for VALIDATION_FAILED"
+ ],
+ "apps/api/test/storage-access.test.mjs": [
+  "P002-A.STORE an account switch during listing blocks signing after the last page",
+  "P002-A.STORE invalid requests skip access and retries check fresh quota",
+  "P002-A.STORE revocation during signing withholds the part link",
+  "P002-A.STORE the same immutable request reaches both checks and the signer",
+  "P002-A.STORE unclear access before or after signing releases no grant"
+ ],
+ "apps/api/test/storage-delivery.test.mjs": [
+  "P002-A.STORE a duplicate waits and replays without listing a consumed upload",
+  "P002-A.STORE ambiguous and rejected claims cannot dispatch",
+  "P002-A.STORE authorization and completion share one immutable verified manifest",
+  "P002-A.STORE changed access or incomplete inventory prevents completion",
+  "P002-A.STORE invalid completion commands never claim or list",
+  "P002-A.STORE uncertain completion is reconciled before another attempt"
+ ],
+ "apps/api/test/storage-finish.test.mjs": [
+  "P002-A.STORE completion permits a single full part",
+  "P002-A.STORE completion refuses incomplete server records before I/O",
+  "P002-A.STORE completion requires each checksum and opaque receipt",
+  "P002-A.STORE completion returns no manifest for a broken or incomplete listing",
+  "P002-A.STORE completion snapshots the upload and its expected checksums"
+ ],
+ "apps/api/test/storage-pages.test.mjs": [
+  "P002-A.STORE paged grants retain each digest across reads and retries",
+  "P002-A.STORE paged grants stop at the first conflicting checksum",
+  "P002-A.STORE paged grants validate every expected digest before any listing",
+  "P002-A.STORE paged resume bounds work before the first and last read",
+  "P002-A.STORE paged resume discards partial work on a bad second page",
+  "P002-A.STORE paged resume rejects broken and mixed responses immediately",
+  "P002-A.STORE paged resume snapshots identity and grants only gaps"
+ ],
+ "apps/api/test/storage-parts.test.mjs": [
+  "P002-A.STORE complete inventory pins the digest for each retry",
+  "P002-A.STORE complete inventory rejects conflicting receipts before signing",
+  "P002-A.STORE missing part grants never sign present, invalid or unlisted requests",
+  "P002-A.STORE missing part grants require exactly the signed multipart operation",
+  "P002-A.STORE missing part grants use the original key and exact byte counts",
+  "P002-A.STORE single uploads refuse part coordinates"
+ ],
+ "apps/api/test/storage-publication.test.mjs": [
+  "P002-A.STORE a failed reservation for exposure leaves the derivative private",
+  "P002-A.STORE a private or replaced revision cannot start or become public",
+  "P002-A.STORE a stale final commit withholds the public key",
+  "P002-A.STORE incomplete or misdirected transformation cannot advance",
+  "P002-A.STORE only one committed claim can start an image transformation",
+  "P002-A.STORE publication rejects invalid sources and shared buckets",
+  "P002-A.STORE publication reserves a fresh private derivative before exposure",
+  "P002-A.STORE uncertain public acknowledgement cannot release a link"
+ ],
+ "apps/api/test/storage-put.test.mjs": [
+  "P002-A.STORE single PUT binds private ACL, length and checksum to a fresh target",
+  "P002-A.STORE single PUT refuses invalid lengths and digests before signing",
+  "P002-A.STORE single PUT rejects unsigned fields and foreign targets"
+ ],
+ "apps/api/test/storage-removal.test.mjs": [
+  "P002-A.STORE an unconfirmed purge stays distinct from origin failure",
+  "P002-A.STORE confirmed absence advances before purge and a retry skips deletion",
+  "P002-A.STORE each dispatch requires fresh retirement",
+  "P002-A.STORE public removal requires separate buckets and canonical keys",
+  "P002-A.STORE replay and rejected claims make no provider calls",
+  "P002-A.STORE retirement pins the old target through replacement",
+  "P002-A.STORE uncertain origin or stage commit cannot purge"
+ ],
+ "apps/api/test/storage-resume.test.mjs": [
+  "P002-A.STORE multipart plan covers the bytes through 5 TB within 10000 parts",
+  "P002-A.STORE multipart resume keeps only gaps in a complete listing",
+  "P002-A.STORE multipart resume refuses a partial or inconsistent listing"
+ ],
+ "apps/api/test/storage-start.test.mjs": [
+  "P002-A.STORE a fresh private start feeds the same verified record into resume",
+  "P002-A.STORE duplicate and uncertain starts cannot send another request",
+  "P002-A.STORE invalid starts never reserve a target",
+  "P002-A.STORE only a current actor can use a committed start",
+  "P002-A.STORE uncertain starts require reconciliation without a second attempt"
+ ],
+ "apps/api/test/storage.test.mjs": [
+  "P002-A.STORE alerts on the 400th successful mint across a second boundary",
+  "P002-A.STORE counts completed reads while the alert sink is busy",
+  "P002-A.STORE failed grants and other buckets cannot trigger an alert",
+  "P002-A.STORE issues fresh opaque targets and a two minute private read",
+  "P002-A.STORE logs only aggregate rate data",
+  "P002-A.STORE reads check the returned expiry and host binding before counting",
+  "P002-A.STORE releases only an exact private origin and object",
+  "P002-A.STORE reports a failed log on the next alert without losing reads"
+ ],
+ "apps/api/test/webhook-scope.test.mjs": [
+  "P002-A.K both test helpers are available from the excluded harness",
+  "P002-A.K public API config omits the test webhook settings",
+  "P002-A.K public commands expose intake without the test helpers"
+ ]
+}

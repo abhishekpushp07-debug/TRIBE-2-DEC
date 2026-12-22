@@ -1,0 +1,32 @@
+✖ Q migration keeps failed role checks and disconnect details private (422.719035ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1502.23494
+
+✖ failing tests:
+
+test at db/test/binding.test.mjs:85:1
+✖ Q migration keeps failed role checks and disconnect details private (422.719035ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'migrate status refused: private driver detail\n'
+  - 'migrate status refused: database role check failed\n'
+  
+      at refused (file://<repo>/db/test/binding.test.mjs:35:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/db/test/binding.test.mjs:86:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'migrate status refused: private driver detail\n',
+    expected: 'migrate status refused: database role check failed\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

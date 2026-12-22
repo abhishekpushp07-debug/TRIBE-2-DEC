@@ -1,0 +1,149 @@
+{
+ "base": "73ae061",
+ "node scripts/suite.mjs": {
+  "suite_ok": false,
+  "tests": 489,
+  "pass": 481,
+  "fail": 8,
+  "known_red": 2,
+  "new_failures": [
+   "scripts/test/crucial.test.mjs › crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader",
+   "scripts/test/p001-platform-facts.test.mjs › R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears",
+   "scripts/test/p001-progress.test.mjs › R9 record: SIGTERM leaves no unscanned output",
+   "scripts/test/ui.test.mjs › H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png",
+   "scripts/test/ui.test.mjs › H/I when Playwright's own browser build is missing, the runner uses the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium",
+   "scripts/test/ui.test.mjs › H/I with PLAYWRIGHT_BROWSERS_PATH unset and no Playwright build under HOME, the runner uses /opt/pw-browsers/chromium"
+  ]
+ },
+ "node scripts/suite.mjs --write-names": {
+  "suite_ok": false,
+  "tests": 494,
+  "pass": 486,
+  "fail": 8,
+  "known_red": 2,
+  "new_failures": [
+   "scripts/test/crucial.test.mjs › crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader",
+   "scripts/test/p001-platform-facts.test.mjs › R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears",
+   "scripts/test/p001-progress.test.mjs › R9 record: SIGTERM leaves no unscanned output",
+   "scripts/test/ui.test.mjs › H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png",
+   "scripts/test/ui.test.mjs › H/I when Playwright's own browser build is missing, the runner uses the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium",
+   "scripts/test/ui.test.mjs › H/I with PLAYWRIGHT_BROWSERS_PATH unset and no Playwright build under HOME, the runner uses /opt/pw-browsers/chromium"
+  ]
+ },
+ "base-api": {
+  "counts": {
+   "tests": 78,
+   "pass": 75,
+   "fail": 3,
+   "skipped": 0,
+   "todo": 0
+  },
+  "failed": [
+   "D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows",
+   "D rehearsal: a rollback that forgets an object fails with the diff",
+   "S pg_stat_statements is on and the slow-query report prints the top statements",
+   "D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows",
+   "D rehearsal: a rollback that forgets an object fails with the diff",
+   "S pg_stat_statements is on and the slow-query report prints the top statements"
+  ]
+ },
+ "health-api": {
+  "counts": {
+   "tests": 78,
+   "pass": 75,
+   "fail": 3,
+   "skipped": 0,
+   "todo": 0
+  },
+  "failed": [
+   "D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows",
+   "D rehearsal: a rollback that forgets an object fails with the diff",
+   "S pg_stat_statements is on and the slow-query report prints the top statements",
+   "D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows",
+   "D rehearsal: a rollback that forgets an object fails with the diff",
+   "S pg_stat_statements is on and the slow-query report prints the top statements"
+  ]
+ },
+ "base-worker": {
+  "counts": {
+   "tests": 23,
+   "pass": 20,
+   "fail": 3,
+   "skipped": 0,
+   "todo": 0
+  },
+  "failed": [
+   "P account.created: the consumer writes one audit effect, and a second delivery of the same job adds nothing",
+   "P recovery.opened: re-read first; a request no longer awaiting proof is skipped_stale with no effect",
+   "S metrics: depth, oldest age, retries and dead letters",
+   "P account.created: the consumer writes one audit effect, and a second delivery of the same job adds nothing",
+   "P recovery.opened: re-read first; a request no longer awaiting proof is skipped_stale with no effect",
+   "S metrics: depth, oldest age, retries and dead letters"
+  ]
+ },
+ "health-test:worker": {
+  "counts": {
+   "tests": 23,
+   "pass": 19,
+   "fail": 4,
+   "skipped": 0,
+   "todo": 0
+  },
+  "failed": [
+   "P account.created: the consumer writes one audit effect, and a second delivery of the same job adds nothing",
+   "P recovery.opened: re-read first; a request no longer awaiting proof is skipped_stale with no effect",
+   "S metrics: depth, oldest age, retries and dead letters",
+   "X worker: PostgreSQL dropping its connections does not crash it",
+   "P account.created: the consumer writes one audit effect, and a second delivery of the same job adds nothing",
+   "P recovery.opened: re-read first; a request no longer awaiting proof is skipped_stale with no effect",
+   "S metrics: depth, oldest age, retries and dead letters",
+   "X worker: PostgreSQL dropping its connections does not crash it"
+  ]
+ },
+ "base-worker-isolated": {
+  "counts": {
+   "tests": 7,
+   "pass": 6,
+   "fail": 1,
+   "skipped": 0,
+   "todo": 0
+  },
+  "failed": [
+   "X worker: PostgreSQL dropping its connections does not crash it",
+   "X worker: PostgreSQL dropping its connections does not crash it"
+  ]
+ },
+ "worker-isolated": {
+  "counts": {
+   "tests": 7,
+   "pass": 6,
+   "fail": 1,
+   "skipped": 0,
+   "todo": 0
+  },
+  "failed": [
+   "X worker: PostgreSQL dropping its connections does not crash it",
+   "X worker: PostgreSQL dropping its connections does not crash it"
+  ]
+ },
+ "health-test:api-unit": {
+  "counts": {
+   "tests": 8,
+   "pass": 8,
+   "fail": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "failed": []
+ },
+ "health-test:mobile-unit": {
+  "counts": {
+   "tests": 23,
+   "pass": 23,
+   "fail": 0,
+   "skipped": 0,
+   "todo": 0
+  },
+  "failed": []
+ }
+}

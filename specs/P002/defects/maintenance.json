@@ -1,0 +1,149 @@
+{
+ "id": "P002-A.L.mut-maintenance",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "apps/api/test/maintenance.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/maintenance.test.mjs",
+  "apps/api/src/maintenance/package.json"
+ ],
+ "timeout_s": 20,
+ "defects": [
+  {
+   "id": "deferred-first-run",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "let nextSweep = 0",
+   "replace": "let nextSweep = hour",
+   "covers": "R79 start immediately"
+  },
+  {
+   "id": "wrong-procedure",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "app.sweep_expired_commands()",
+   "replace": "app.sweep_expired_commands(500)",
+   "covers": "R79 fixed no-argument call"
+  },
+  {
+   "id": "short-hour",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "3_600_000",
+   "replace": "3_599_999",
+   "covers": "R79 wait one full hour"
+  },
+  {
+   "id": "drop-yield",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "betweenBatches = 25",
+   "replace": "betweenBatches = 1",
+   "covers": "R79 yield between full batches"
+  },
+  {
+   "id": "short-batch",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "batchSize = 500",
+   "replace": "batchSize = 499",
+   "covers": "R79 consume 500 at a time"
+  },
+  {
+   "id": "early-retry",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "retry = 60_000",
+   "replace": "retry = 59_999",
+   "covers": "R79 bound failure retries"
+  },
+  {
+   "id": "fractional-count",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "!Number.isInteger(n)",
+   "replace": "!Number.isFinite(n)",
+   "covers": "R79 reject nonintegral counts"
+  },
+  {
+   "id": "negative-count",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "n >= 0",
+   "replace": "n >= -1",
+   "covers": "R79 reject negative results"
+  },
+  {
+   "id": "empty-log",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "if (n > 0)",
+   "replace": "if (n >= 0)",
+   "covers": "R79 no empty sweep log"
+  },
+  {
+   "id": "leak-error",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "task: \"sweep\"",
+   "replace": "task: \"sweep\", sql: query",
+   "covers": "R79 fixed error fields"
+  },
+  {
+   "id": "live-array",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "[...(options.recoveries ?? [])]",
+   "replace": "options.recoveries ?? []",
+   "covers": "R80 snapshot registrations"
+  },
+  {
+   "id": "unfair-queue",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "(cursor + 1) % jobs.length",
+   "replace": "cursor",
+   "covers": "R80 rotate even on a failure"
+  },
+  {
+   "id": "busy-poll",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "betweenEvents = 5_000",
+   "replace": "betweenEvents = 4_999",
+   "covers": "R80 space recoveries"
+  },
+  {
+   "id": "hide-pending",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "result === \"pending\"",
+   "replace": "result === \"empty\"",
+   "covers": "R80 pending is visible"
+  },
+  {
+   "id": "overlap",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "await recover(job, options);",
+   "replace": "void recover(job, options);",
+   "covers": "R80 serialize slow jobs"
+  },
+  {
+   "id": "false-idle",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "return busy;",
+   "replace": "return false;",
+   "covers": "R81 report in-flight work"
+  },
+  {
+   "id": "ignore-stop",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "!stopped && job",
+   "replace": "job",
+   "covers": "R81 skip next provider on stop"
+  },
+  {
+   "id": "rearm",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "if (stopped) return;",
+   "replace": "if (stopped && !jobs.length) return;",
+   "covers": "R81 do not arm after drain"
+  },
+  {
+   "id": "miss-cancel",
+   "file": "apps/api/src/maintenance/loop.ts",
+   "find": "clearTimeout(timer);",
+   "replace": "void timer;",
+   "covers": "R81 cancel any sleeper"
+  }
+ ]
+}

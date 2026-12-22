@@ -1,0 +1,67 @@
+✖ P002-A.K public API config omits the test webhook settings (4.218397ms)
+✖ P002-A.K public commands expose intake without the test helpers (49.42243ms)
+✖ P002-A.K both test helpers are available from the excluded harness (0.351613ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 272.885217
+
+✖ failing tests:
+
+test at apps/api/test/webhook-scope.test.mjs:8:1
+✖ P002-A.K public API config omits the test webhook settings (4.218397ms)
+  AssertionError [ERR_ASSERTION]: PROBE_MERCHANT
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/webhook-scope.test.mjs:11:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/webhook-scope.test.mjs:15:1
+✖ P002-A.K public commands expose intake without the test helpers (49.42243ms)
+  AssertionError [ERR_ASSERTION]: signProbe
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/webhook-scope.test.mjs:20:37)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/webhook-scope.test.mjs:23:1
+✖ P002-A.K both test helpers are available from the excluded harness (0.351613ms)
+  AssertionError [ERR_ASSERTION]: signProbe
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/webhook-scope.test.mjs:24:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

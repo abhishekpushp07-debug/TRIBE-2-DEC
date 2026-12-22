@@ -1,0 +1,35 @@
+{
+ "pocket": "P002-A.Q.r4",
+ "recorded_at": "2026-12-21T22:44:22.891Z",
+ "head": "1123ab60842b1e1b544a27b78d5c836f9c234686",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "M  apps/api/src/db.ts",
+  "A  apps/api/src/postgres/api.ts",
+  "A  apps/api/src/postgres/package.json",
+  "M  db/migrate.mjs",
+  "AM db/test/binding.test.mjs",
+  "AM db/test/postgres-probe.ts",
+  "M  evidence/P002-A.Q.mut-database/mutations.json",
+  "A  evidence/P002-A.Q.mut-migration/mutations.json",
+  "A  evidence/redlogs/P002-A.Q.r3.json",
+  "A  evidence/redlogs/P002-A.Q.r3.log",
+  "M  plan/crucial-paths.txt",
+  "M  specs/P001-A.CRUCIAL/CARD.md",
+  "M  specs/P002/defects/database.json",
+  "A  specs/P002/defects/migration.json",
+  "M  specs/P002/plan.md",
+  "M  specs/P002/spec.md",
+  "M  specs/P002/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern failed role checks db/test/binding.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrate.mjs",
+   "at_base": "796de3d2b1f9614a231080761122fa162482571e",
+   "at_record": "dafaac0390c89b6aa87bc21b23a8bdf301b414d6"
+  }
+ ],
+ "log": "P002-A.Q.r4.log"
+}

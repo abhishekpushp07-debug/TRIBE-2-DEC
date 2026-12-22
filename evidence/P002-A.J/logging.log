@@ -1,0 +1,14 @@
+✔ P002-A.J request logs only name registered routes and match response IDs (507.908589ms)
+✔ P002-A.J PIN and device fields are dropped at every depth without hiding public facts (1.588697ms)
+✔ P002-A.J depth limits discard private branches, including cycles and hooks (1.444595ms)
+✔ P002-A.J a six digit code or international phone is masked while trace IDs stay intact (1.902238ms)
+✔ P002-A.J startup failures only report the known configuration classifications (110.996114ms)
+✔ P002-A.J each current account event propagates the response ID (14.4896ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 898.89064

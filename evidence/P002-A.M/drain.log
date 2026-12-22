@@ -1,0 +1,11 @@
+✔ P002-A.M late arrivals cannot prolong the wait for admitted work (15.612328ms)
+✔ P002-A.M the shutdown problem retains privacy, correlation and retry headers (3.246603ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.609303
+{"suite_ok":true,"tests":2,"pass":2,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

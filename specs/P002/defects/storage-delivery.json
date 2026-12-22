@@ -1,0 +1,161 @@
+{
+ "id": "P002-A.STORE.mut-storage-delivery",
+ "test": [
+  "bash",
+  "-c",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage-delivery.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/storage-delivery.test.mjs",
+  "apps/api/src/suppliers/parts.ts",
+  "apps/api/src/suppliers/storage.ts",
+  "apps/api/src/suppliers/part-access.ts",
+  "apps/api/src/suppliers/package.json",
+  "apps/api/src/inputs/api.ts",
+  "apps/api/tsconfig.json",
+  "apps/api/src/suppliers/start.ts"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "skip-key-shape",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "!isIdempotencyKey(operationKey)",
+   "replace": "operationKey.length === 0",
+   "covers": "R72 use the command key contract"
+  },
+  {
+   "id": "change-digests",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "Object.freeze(plan.expected)",
+   "replace": "plan.expected",
+   "covers": "R72 freeze the bytes claimed"
+  },
+  {
+   "id": "change-command",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "Object.freeze({ ...target, operationKey, bytes, checksums })",
+   "replace": "({ ...target, operationKey, bytes, checksums })",
+   "covers": "R72 freeze the command for the claimant"
+  },
+  {
+   "id": "block-dispatch",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "if (status !== \"dispatch\") return prior(status);",
+   "replace": "if (status !== \"dispatch\" || operationKey.length > 0) return prior(status);",
+   "covers": "R72 honor a fresh reservation"
+  },
+  {
+   "id": "block-approval",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "!Object.is(await current(request), true)",
+   "replace": "Object.is(await current(request), true)",
+   "covers": "R73 allow live approval for the verified request"
+  },
+  {
+   "id": "reject-confirmation",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "reply.kind === \"confirmed\"",
+   "replace": "reply.kind === \"confirmed\" && reply.bucket.length < 1",
+   "covers": "R74 recognize a confirmed upload"
+  },
+  {
+   "id": "repeat-pending",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "status !== \"dispatch\"",
+   "replace": "status !== \"dispatch\" && status !== \"pending\"",
+   "covers": "R72 and R74 refuse a new supplier call when the command is pending"
+  },
+  {
+   "id": "repeat-complete",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "status !== \"dispatch\"",
+   "replace": "status !== \"dispatch\" && status !== \"complete\"",
+   "covers": "R72 and R74 refuse a new supplier call when the command is complete"
+  },
+  {
+   "id": "repeat-conflict",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "status !== \"dispatch\"",
+   "replace": "status !== \"dispatch\" && status !== \"conflict\"",
+   "covers": "R72 and R74 refuse a new supplier call when the command is conflict"
+  },
+  {
+   "id": "repeat-reconcile",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "status !== \"dispatch\"",
+   "replace": "status !== \"dispatch\" && status !== \"reconcile\"",
+   "covers": "R72 and R74 refuse a new supplier call when the command is reconcile"
+  },
+  {
+   "id": "approve-incomplete",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "if (manifest.kind !== \"manifest\") return manifest;",
+   "replace": "if (manifest.kind !== \"manifest\") return { kind: \"complete\" };",
+   "covers": "R73 validate the full inventory"
+  },
+  {
+   "id": "change-etag",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "Object.freeze(part);",
+   "replace": "void part;",
+   "covers": "R73 freeze every part"
+  },
+  {
+   "id": "reorder-parts",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "Object.freeze(manifest.parts);",
+   "replace": "void manifest.parts;",
+   "covers": "R73 freeze the verified order"
+  },
+  {
+   "id": "retarget-completion",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "const request = Object.freeze(manifest);",
+   "replace": "const request = manifest;",
+   "covers": "R73 freeze the manifest"
+  },
+  {
+   "id": "unclear-approval",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "!Object.is(await current(request), true)",
+   "replace": "!(await current(request))",
+   "covers": "R73 require explicit live approval"
+  },
+  {
+   "id": "repeat-on-timeout",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "const reply = await complete(request);",
+   "replace": "const reply = await complete(request).catch(() => complete(request));",
+   "covers": "R74 no blind retry after a lost reply"
+  },
+  {
+   "id": "ignore-outcome",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "reply.kind === \"confirmed\"",
+   "replace": "\"bucket\" in reply",
+   "covers": "R74 an unknown result can have matching fields"
+  },
+  {
+   "id": "ignore-bucket",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "reply.bucket === request.bucket",
+   "replace": "true",
+   "covers": "R74 confirm the exact private bucket"
+  },
+  {
+   "id": "ignore-key",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "reply.key === request.key",
+   "replace": "true",
+   "covers": "R74 confirm the exact object key"
+  },
+  {
+   "id": "assume-not-delivered",
+   "file": "apps/api/src/suppliers/finish.ts",
+   "find": "} catch {\n    return { kind: \"reconcile\" };",
+   "replace": "} catch {\n    return { kind: \"unavailable\" };",
+   "covers": "R74 a lost response needs reconciliation"
+  }
+ ]
+}

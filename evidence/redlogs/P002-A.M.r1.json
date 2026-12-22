@@ -1,0 +1,24 @@
+{
+ "pocket": "P002-A.M.r1",
+ "recorded_at": "2026-12-22T00:23:33.848Z",
+ "head": "f7abc05d167446a21c2cdfd6cff72b76387118b2",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? apps/api/test/drain.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/drain.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "c4a365397e8db22a26218401438f12c6922377ed"
+  }
+ ],
+ "log": "P002-A.M.r1.log"
+}

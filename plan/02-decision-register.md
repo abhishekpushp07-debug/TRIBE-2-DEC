@@ -1459,3 +1459,21 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Amends:** D-213 (a fix check is a closure check after one fix round), D-226 (levels apply per unit stage, not per pocket). Where God's Plan says pocket for review, mutation run and fold, read unit stage.
 - **Reason:** the owner's order; the bill is context read per agent run, so fewer, better-fed runs.
 - **Undo:** the checkpoint after three units, or the owner's word.
+
+## D-234 · Rebuild the first command and database controls from their tests (P002-A.A, C-063)
+
+- **Status:** local decision, 22 December 2026. Applies Rules 52 and 97 and narrows D-179.
+- **Evidence:** The build guide records the P004 ordering breach at `memory/product/TRIBE-BUILD-GUIDE/GUIDE.md` lines 616–619. `memory/product/try/P003/report.md` line 34 identifies B, G and O. A later mutation can show detection but cannot establish the original order of work.
+- **Options:** Readmit these implementations after a new failure, or reproduce the required behavior from the books and tests independently.
+- **Choice:** Rebuild the implementation introduced by 2e02d2a and the first P003 role bootstrap, row policies and append-only controls from failing tests. Exclude that production code from builder references, copying and restoration. Preserve the historical checkout. Work in the owning isolated unit, establish the failure without the old implementation, then write the smallest passing replacement. Preserve applied migration history and use a new migration for an existing database. Record the new source and tests at review. D-179 continues elsewhere.
+- **Reason:** A green surrounding build cannot establish how an inherited control was developed.
+- **Undo:** A later decision can correct the affected scope with primary evidence of test order. Rule 52 still applies.
+
+## D-235 · Separate migration and API logins on fresh installations (P003-A.B, C-068)
+
+- **Status:** local decision, 22 December 2026. Applies D-181, D-182, D-190 and D-234. Only the role question of C-068 is settled.
+- **Evidence:** On a private PostgreSQL 18 cluster, the numbered chain needed SET ROLE for epoch_admin and failed on auth_tx_open without inherited auth_admin rights. The API needs neither. See `evidence/P003/roles.txt` in P003. Accounts tests need auth_admin and the old worker tests still use a worker connection.
+- **Options:** Keep worker login, remove historical role names now, or retain the names without their own login.
+- **Choice:** Give app_user the sole runtime login and owner_migrator a separate DDL login. Only the latter can assume auth_admin and epoch_admin. It inherits auth_admin rights only. Neither grant is delegable. Keep app_guest, app_staff and app_worker without login for historical grants. Do not install test_provisioner. Credentials are provisioned separately under D-190.
+- **Reason:** The numbered migrations can run unchanged with one API pool. Retire epoch_admin with the old migration dependency. Port worker-dependent tests before switching the shared development setup. This decision changes no live roles.
+- **Undo:** Keep the current cluster on its prior provisioning path. Supersede this decision and rerun the empty-cluster chain before changing the new-install role set.

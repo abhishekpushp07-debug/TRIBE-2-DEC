@@ -420,6 +420,17 @@
   "local tools use the main checkout from a linked worktree",
   "slow query limits are positive decimal integers",
   "the report uses the configured cluster and database"
+ "scripts/test/p002-health.test.mjs": [
+  "readiness checks PostgreSQL on every request and recovers after a query error",
+  "readiness refuses a string value",
+  "readiness refuses a wrong value",
+  "readiness refuses an empty result",
+  "readiness refuses extra rows"
+ ],
+ "scripts/test/p002-recovery.test.mjs": [
+  "P002-A.S an unrelated outage or stale success fails and always restores",
+  "P002-A.S each trial brackets a real health transition with two successful requests",
+  "P002-A.S refuses a broken baseline and a false recovery"
  ],
  "scripts/test/p007-contract.test.mjs": [
   "D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes"

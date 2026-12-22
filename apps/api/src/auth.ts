@@ -7,6 +7,7 @@ import type { Response } from "express";
 import type { PoolClient } from "pg";
 import { loadConfig, systemClock, type ErrorCode } from "@tribe/policy";
 import { AuthCallbackInput, AuthStartInput, DraftProbeInput, RecoveryInput, validate } from "@tribe/validators";
+import { isIdempotencyKey } from "./inputs/api";
 import { runCommand, type Outcome } from "./commands";
 import { db, withActor } from "./db";
 import { log } from "./log";
@@ -15,8 +16,10 @@ import { type Session, lookup, tokenHash } from "./session";
 
 const cfg = loadConfig("api");
 const clock = systemClock;
-const TTL_H = Number(cfg.IDEMPOTENCY_TTL_HOURS);
-const KEY = /^[A-Za-z0-9_-]{8,128}$/;
+// Fixed lifetimes in seconds. The database records the actual issue time.
+const AUTH_TRANSACTION_SECONDS = 10 * 60;
+const PERSONAL_SESSION_SECONDS = 30 * 24 * 60 * 60;
+const SHARED_SESSION_SECONDS = 12 * 60 * 60;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const b64 = (b: Buffer) => b.toString("base64url");
 const configured = () => Boolean(cfg.AUTH_SECRET && cfg.ISSUER_URL && cfg.ISSUER_PUBLIC_URL && cfg.ISSUER_ID && cfg.ISSUER_SIGNING_SECRET);
@@ -48,20 +51,20 @@ const sessionBody = (token: string, r: { account_id: string; generation: string 
 @Controller("api/v1/auth")
 export class AuthController {
   @Post("start") async start(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
-    if (!key || !KEY.test(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
+    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(AuthStartInput, b); if (!v.ok) return invalid(res, v.issues);
     const { clientId, returnRoute, codeChallenge, loginHint } = v.value;
     if (!(clients()[clientId] ?? []).includes(returnRoute)) return sendProblem(res, "CLIENT_NOT_REGISTERED");
     if (!configured() || !(await issuer("/health"))?.ok) return sendProblem(res, "ISSUER_UNAVAILABLE", {}, { "retry-after": "5" });  // before any row (JRN-1608)
     const state = derive("state", clientId, key), nonce = derive("nonce", clientId, key);
     const r = (await db().query("select id, reused, expires_at from app.auth_tx_open($1,$2,$3,$4,$5,$6,$7)",
-      [clientId, returnRoute, tokenHash(state), tokenHash(nonce), codeChallenge, key, Number(cfg.AUTH_TX_TTL_S)])).rows[0];
+      [clientId, returnRoute, tokenHash(state), tokenHash(nonce), codeChallenge, key, AUTH_TRANSACTION_SECONDS])).rows[0];
     const q = new URLSearchParams({ response_type: "code", scope: "openid email", client_id: clientId, redirect_uri: returnRoute, state, nonce, code_challenge: codeChallenge, code_challenge_method: "S256", ...(loginHint ? { login_hint: loginHint } : {}) });
     res.status(200).json({ transactionId: r.id, authorizeUrl: `${cfg.ISSUER_PUBLIC_URL}/authorize?${q}`, state, expiresAt: new Date(r.expires_at).toISOString() });
   }
 
   @Post("callback") async callback(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
-    if (!key || !KEY.test(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
+    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(AuthCallbackInput, b); if (!v.ok) return invalid(res, v.issues);
     if (!configured()) return sendProblem(res, "ISSUER_UNAVAILABLE", {}, { "retry-after": "5" });
     const { state, code, codeVerifier, shared = false } = v.value;
@@ -73,22 +76,22 @@ export class AuthController {
       const row = (await db().query("select expires_at from app.session_actor($1)", [tokenHash(token)])).rows[0];
       return void res.status(200).json({ ...sessionBody(token, { account_id: s.accountId, generation: s.generation, created: false, expires_at: row.expires_at }), separateFromExisting: false });
     }
-    if (tx.outcome !== "consumed") { log("auth_refused", { reason: tx.outcome }); return sendProblem(res, "STATE_CONSUMED"); }
+    if (tx.outcome !== "consumed") { log("auth_refused", { correlationId: res.locals.correlationId, reason: tx.outcome }); return sendProblem(res, "STATE_CONSUMED"); }
     if (b64(createHash("sha256").update(codeVerifier).digest()) !== tx.code_challenge) return sendProblem(res, "TOKEN_INVALID");
     const t = await issuer("/token", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ grant_type: "authorization_code", code, code_verifier: codeVerifier, client_id: tx.client_id, redirect_uri: tx.return_route }) });
     if (!t) return sendProblem(res, "ISSUER_UNAVAILABLE", {}, { "retry-after": "5" });
     if (!t.ok) return sendProblem(res, "TOKEN_INVALID");
     const claims = verify(String(((await t.json()) as { id_token?: string }).id_token ?? ""), tx.client_id, tx.nonce_hash);
-    if (!claims) { log("auth_refused", { reason: "token_invalid" }); return sendProblem(res, "TOKEN_INVALID"); }
+    if (!claims) { log("auth_refused", { correlationId: res.locals.correlationId, reason: "token_invalid" }); return sendProblem(res, "TOKEN_INVALID"); }
     const verdict = ["adult", "minor", "pending"].includes(String(claims.age_verdict)) ? String(claims.age_verdict) : "pending";
     const at = new Date(Number(claims.verdict_at ?? 0) * 1000);
-    const ttl = Number(shared ? cfg.SHARED_SESSION_TTL_S : cfg.SESSION_TTL_S);
+    const ttl = shared ? SHARED_SESSION_SECONDS : PERSONAL_SESSION_SECONDS;
     const r = (await db().query("select * from app.sign_in($1,$2,$3,$4,$5,$6,$7,$8,$9)",
       [claims.iss, claims.sub, claims.email ?? null, tokenHash(token), shared, ttl, tx.id, verdict, at])).rows[0];
     if (r.outcome === "not_eligible") return sendProblem(res, "NOT_ELIGIBLE");
     if (!r.session_id) return sendProblem(res, "FORBIDDEN");
-    log("signed_in", { created: r.created, shared });
+    log("signed_in", { correlationId: res.locals.correlationId, created: r.created, shared });
     // Only the call that created the account asks; it is a yes/no about the caller's own email (Product p060).
     const separate = r.created ? Boolean((await db().query("select app.email_seen_elsewhere($1) v", [r.account_id])).rows[0].v) : false;
     res.status(200).json({ ...sessionBody(token, r), separateFromExisting: separate });
@@ -118,7 +121,7 @@ export class MeController {
   }
   @Post("me/sessions/revoke") async revoke(@Headers("idempotency-key") key: string | undefined, @Res() res: Response): Promise<void> {
     const s = need(res); if (!s) return;
-    if (!key || !KEY.test(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
+    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     try {
       const r = await withActor(db(), s.ctx, async (c) => (await c.query("select revoked, generation from app.revoke_other_sessions($1)", [s.sessionId])).rows[0]);
       res.status(200).json({ revoked: r.revoked, generation: Number(r.generation) });
@@ -126,15 +129,15 @@ export class MeController {
   }
   @Post("me/session/end") async end(@Headers("idempotency-key") key: string | undefined, @Res() res: Response): Promise<void> {
     const s = need(res); if (!s) return;
-    if (!key || !KEY.test(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
+    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     await withActor(db(), s.ctx, (c) => c.query("select app.end_session($1)", [s.sessionId]));
     res.status(200).json({ ended: true });
   }
   @Post("recovery-requests") async openRecovery(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
     const s = need(res); if (!s) return;
-    if (!key || !KEY.test(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
+    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(RecoveryInput, b); if (!v.ok) return invalid(res, v.issues);
-    const out = await runCommand(db(), clock, s.ctx, "recovery.open", key, v.value, TTL_H, async (c) => {
+    const out = await runCommand(db(), s.ctx, "recovery.open", key, v.value, async (c) => {
       const r = await guarded(c, async () => (await c.query("insert into app.recovery_requests (account_id, email, note, state, reason_code) values ($1, $2, $3, 'proof_needed', 'PROOF_NEEDED') returning id, state, requested_at, expires_at",
         [s.accountId, v.value.email, v.value.note ?? null])).rows[0]);
       return r === "duplicate" ? { status: 409, ref: {} } : { status: 202, ref: recovery(r) };  // neutral: the same answer whatever the email matches
@@ -162,9 +165,9 @@ export class MeController {
   }
   @Post("me/draft-probes") async makeDraft(@Headers("idempotency-key") key: string | undefined, @Body() b: unknown, @Res() res: Response): Promise<void> {
     const s = need(res); if (!s) return;
-    if (!key || !KEY.test(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
+    if (!isIdempotencyKey(key)) return sendProblem(res, "IDEMPOTENCY_KEY_REQUIRED");
     const v = validate(DraftProbeInput, b); if (!v.ok) return invalid(res, v.issues);
-    const out = await runCommand(db(), clock, s.ctx, "draft_probe.create", key, v.value, TTL_H, async (c) => {
+    const out = await runCommand(db(), s.ctx, "draft_probe.create", key, v.value, async (c) => {
       const r = (await c.query("insert into app.draft_probes (account_id, title) values ($1, $2) returning id, title, created_at", [s.accountId, v.value.title])).rows[0];
       return { status: 201, ref: { id: r.id, title: r.title, createdAt: new Date(r.created_at).toISOString() } };
     }, (ref) => ref);

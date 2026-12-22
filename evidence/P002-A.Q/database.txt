@@ -1,0 +1,28 @@
+$ node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec --test-concurrency=1 --test-name-pattern="^Q |^E health|^X API|^K config|^readiness " apps/api/dist/test/api.test.js scripts/test/p002-health.test.mjs
+✔ E health: 200 {ok, db:true} with a correlation id and no-store (4186.149859ms)
+✔ E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable (2108.817394ms)
+✔ K config: a missing required key stops the boot and names the key, without printing any value (2221.995868ms)
+✔ X API: PostgreSQL dropping its connections does not crash it; health recovers (3324.405175ms)
+✔ Q ingress refuses the test actor header outside test mode (3107.30406ms)
+✔ Q ingress keeps the test actor header available in probe mode (1900.528272ms)
+✔ Q ingress limits requests by the trusted boundary at zero, one and two hops (5677.64699ms)
+✔ Q ingress rejects invalid hop counts without logging their values (4053.700308ms)
+✔ Q database refuses any binding except an unambiguous app_user login (6059.634141ms)
+✔ Q database refuses missing, empty and invalid remote CA certificates (4691.297769ms)
+✔ Q database remote boot accepts a CA and the provider sslmode (820.841749ms)
+✔ Q database supplies verified TLS and decoded fields without a connection string (1.793924ms)
+✔ Q database requires explicit configuration and supports local PostgreSQL (2.588169ms)
+✔ readiness checks PostgreSQL on every request and recovers after a query error (106.779367ms)
+✔ readiness refuses an empty result (5.450391ms)
+✔ readiness refuses a wrong value (5.011923ms)
+✔ readiness refuses a string value (4.685427ms)
+✔ readiness refuses extra rows (4.311111ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44617.090081
+exit 0

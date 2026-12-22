@@ -1,19 +1,26 @@
 // The contract (P002 F, I): one operation per endpoint and method. packages/contracts generates the typed client from
 // this document, and `contract check` compares the two.
-import { Controller, Get } from "@nestjs/common";
+import { AuthCallbackInput, AuthStartInput, RecoveryInput } from "@tribe/validators";
+import { idempotencyHeader as idem } from "./inputs/api";
+const ready = { type: "boolean", const: true };
+const retry = { required: true, schema: { type: "integer", const: 5 } };
 const Problem = { $ref: "#/components/schemas/Problem" };
 const problemResponse = (description: string) => ({ description, content: { "application/problem+json": { schema: Problem } } });
 export const OPERATIONS = [
-  { method: "get", path: "/api/health", operationId: "getHealth", summary: "Liveness with a real PostgreSQL round-trip",
-    responses: { "200": { description: "Up", content: { "application/json": { schema: { type: "object", required: ["ok", "db"], additionalProperties: false, properties: { ok: { type: "boolean" }, db: { type: "boolean" } } } } } },
-      "503": problemResponse("DB_UNAVAILABLE or SHUTTING_DOWN"), "429": problemResponse("RATE_LIMITED") } },
-  { method: "get", path: "/api/openapi.json", operationId: "getOpenApi", summary: "This OpenAPI 3.1 document",
-    responses: { "200": { description: "The contract", content: { "application/json": { schema: { type: "object" } } } }, "429": problemResponse("RATE_LIMITED") } },
+  { method: "get", path: "/api/health", operationId: "getHealth", summary: "Readiness after a PostgreSQL round-trip",
+    responses: { "200": { description: "Up", content: { "application/json": { schema: { type: "object", required: ["ok", "db"], additionalProperties: false, properties: { ok: ready, db: ready } } } } },
+      "503": { ...problemResponse("DB_UNAVAILABLE or SHUTTING_DOWN"), headers: { "Retry-After": retry } },
+      "429": problemResponse("RATE_LIMITED") } },
   ...authOperations(),
 ] as const;
 function authOperations() {
-  const idem = { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", minLength: 8, maxLength: 128 } };
   const json = (schema: Record<string, unknown>) => ({ content: { "application/json": { schema } } });
+  // The surrounding OpenAPI 3.1 document supplies the JSON Schema dialect.
+  function request(input: typeof AuthStartInput | typeof AuthCallbackInput | typeof RecoveryInput) {
+    const schema = input.toJSONSchema({ io: "input" });
+    delete schema.$schema;
+    return { required: true, ...json(schema) };
+  }
   const obj = (props: Record<string, unknown>, required = Object.keys(props)) => ({ type: "object", required, additionalProperties: false, properties: props });
   const str = { type: "string" };
   const session = [{ session: [] }];
@@ -21,11 +28,11 @@ function authOperations() {
   const recovery = obj({ id: str, state: { type: "string", enum: ["open", "proof_needed", "approved", "rejected", "expired"] }, requestedAt: str, expiresAt: str });
   return [
     { method: "post", path: "/api/v1/auth/start", operationId: "startAuth", summary: "Begin a sign-in attempt (PKCE S256, one-time state and nonce)", parameters: [idem],
-      requestBody: { required: true, ...json(obj({ clientId: str, returnRoute: str, codeChallenge: str, codeChallengeMethod: { type: "string", enum: ["S256"] }, loginHint: str }, ["clientId", "returnRoute", "codeChallenge", "codeChallengeMethod"])) },
+      requestBody: request(AuthStartInput),
       responses: { "200": { description: "The attempt", ...json(obj({ transactionId: str, authorizeUrl: str, state: str, expiresAt: str })) },
         "400": problemResponse("CLIENT_NOT_REGISTERED or VALIDATION_FAILED"), "429": problemResponse("RATE_LIMITED"), "503": problemResponse("ISSUER_UNAVAILABLE") } },
     { method: "post", path: "/api/v1/auth/callback", operationId: "authCallback", summary: "Finish a sign-in attempt; creates the account once per (issuer, subject)", parameters: [idem],
-      requestBody: { required: true, ...json(obj({ state: str, code: str, codeVerifier: str })) },
+      requestBody: request(AuthCallbackInput),
       responses: { "200": { description: "A session", ...json(obj({ sessionToken: str, accountId: str, generation: { type: "integer" }, created: { type: "boolean" }, expiresAt: str, separateFromExisting: { type: "boolean" } })) },
         "400": problemResponse("STATE_CONSUMED or VALIDATION_FAILED"), "401": problemResponse("TOKEN_INVALID"), "403": problemResponse("NOT_ELIGIBLE"), "429": problemResponse("RATE_LIMITED"), "503": problemResponse("ISSUER_UNAVAILABLE") } },
     { method: "post", path: "/api/v1/me/sessions/revoke", operationId: "revokeSessions", summary: "Sign out every other device of the caller", parameters: [idem], security: session,
@@ -35,7 +42,7 @@ function authOperations() {
       responses: { "200": { description: "The account", ...json(obj({ accountId: str, generation: { type: "integer" }, shared: { type: "boolean" } })) },
         "401": problemResponse("SESSION_EXPIRED"), "429": problemResponse("RATE_LIMITED") } },
     { method: "post", path: "/api/v1/recovery-requests", operationId: "openRecoveryRequest", summary: "Find my work: ask to recover an earlier account", parameters: [idem], security: session,
-      requestBody: { required: true, ...json(obj({ email: str, note: str }, ["email"])) },
+      requestBody: request(RecoveryInput),
       responses: { "202": { description: "Accepted, neutrally: the same answer whatever the email matches", ...json(recovery) }, "400": problemResponse("VALIDATION_FAILED"),
         "401": problemResponse("SESSION_EXPIRED"), "409": problemResponse("REQUEST_OPEN"), "429": problemResponse("RATE_LIMITED") } },
     { method: "get", path: "/api/v1/recovery-requests/{id}", operationId: "getRecoveryRequest", summary: "The status of a Find my work request", security: session,
@@ -63,5 +70,3 @@ export function buildOpenApi(): Record<string, unknown> {
         issues: { type: "array", items: { type: "object", required: ["path", "code"], properties: { path: { type: "string" }, code: { type: "string" } } } } } } } },
   };
 }
-@Controller("api")
-export class OpenApiController { @Get("openapi.json") get(): Record<string, unknown> { return buildOpenApi(); } }

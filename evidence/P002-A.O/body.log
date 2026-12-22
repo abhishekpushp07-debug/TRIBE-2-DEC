@@ -1,0 +1,12 @@
+✔ P002-A.O both JSON forms keep the UTF-8 bytes at the exact limit (103.900814ms)
+✔ P002-A.O both JSON forms report the same limit above 65536 bytes (17.063976ms)
+✔ P002-A.O invalid JSON stays distinct from a non-JSON media type (75.46857ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 793.484706
+{"suite_ok":true,"tests":3,"pass":3,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

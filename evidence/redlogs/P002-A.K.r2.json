@@ -1,0 +1,52 @@
+{
+ "pocket": "P002-A.K.r2",
+ "recorded_at": "2026-12-22T01:08:27.807Z",
+ "head": "1ed6a02d79363319452fe0e1f105c72d50e3be52",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? apps/api/test/entry.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/entry.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "ed02b3a4d691c2b45172d1261088bc5b64f30def"
+  },
+  {
+   "path": "apps/api/src/app.module.ts",
+   "at_base": "4c0c46d4e79bef1532647924b17c34d4a3209e70",
+   "at_record": "700498b18129e265a6231ab95c5982485873232b"
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "df83098ac350cf25dc3012859eb63566a4254da5"
+  },
+  {
+   "path": "apps/api/test/fixture.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/test/harness.ts",
+   "at_base": "b48737bc8eddf5117677c2469e91fe846f61950d",
+   "at_record": "b48737bc8eddf5117677c2469e91fe846f61950d"
+  },
+  {
+   "path": "apps/api/src/testing/probe.module.ts",
+   "at_base": "83861977a8430687e7399149efa8b524d2ef65e7",
+   "at_record": "83861977a8430687e7399149efa8b524d2ef65e7"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "0431ed6caf1747a4095914d07bf58c839c610dc9",
+   "at_record": "f6f38c51e8abb9066184b44fda84c0c77a665d93"
+  }
+ ],
+ "log": "P002-A.K.r2.log"
+}

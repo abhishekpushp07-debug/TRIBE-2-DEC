@@ -1,0 +1,138 @@
+✖ P002-A.STORE publication rejects invalid sources and shared buckets (12.213399ms)
+✖ P002-A.STORE publication reserves a fresh private derivative before exposure (3.985299ms)
+✖ P002-A.STORE only one committed claim can start an image transformation (4.115956ms)
+✖ P002-A.STORE a private or replaced revision cannot start or become public (1.625878ms)
+✖ P002-A.STORE incomplete or misdirected transformation cannot advance (2.095944ms)
+✖ P002-A.STORE a failed reservation for exposure leaves the derivative private (1.317185ms)
+✖ P002-A.STORE uncertain public acknowledgement cannot release a link (1.850852ms)
+✖ P002-A.STORE a stale final commit withholds the public key (1.43087ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.705863
+
+✖ failing tests:
+
+test at apps/api/test/storage-publication.test.mjs:76:1
+✖ P002-A.STORE publication rejects invalid sources and shared buckets (12.213399ms)
+  AssertionError [ERR_ASSERTION]: public image supplier must be built
+      at fixture (file://<repo>/apps/api/test/storage-publication.test.mjs:23:10)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-publication.test.mjs:77:42)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-publication.test.mjs:106:1
+✖ P002-A.STORE publication reserves a fresh private derivative before exposure (3.985299ms)
+  AssertionError [ERR_ASSERTION]: public image supplier must be built
+      at fixture (file://<repo>/apps/api/test/storage-publication.test.mjs:23:10)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-publication.test.mjs:116:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-publication.test.mjs:153:1
+✖ P002-A.STORE only one committed claim can start an image transformation (4.115956ms)
+  AssertionError [ERR_ASSERTION]: public image supplier must be built
+      at fixture (file://<repo>/apps/api/test/storage-publication.test.mjs:23:10)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-publication.test.mjs:154:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-publication.test.mjs:183:1
+✖ P002-A.STORE a private or replaced revision cannot start or become public (1.625878ms)
+  AssertionError [ERR_ASSERTION]: public image supplier must be built
+      at fixture (file://<repo>/apps/api/test/storage-publication.test.mjs:23:10)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-publication.test.mjs:184:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-publication.test.mjs:209:1
+✖ P002-A.STORE incomplete or misdirected transformation cannot advance (2.095944ms)
+  AssertionError [ERR_ASSERTION]: public image supplier must be built
+      at fixture (file://<repo>/apps/api/test/storage-publication.test.mjs:23:10)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-publication.test.mjs:210:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-publication.test.mjs:235:1
+✖ P002-A.STORE a failed reservation for exposure leaves the derivative private (1.317185ms)
+  AssertionError [ERR_ASSERTION]: public image supplier must be built
+      at fixture (file://<repo>/apps/api/test/storage-publication.test.mjs:23:10)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-publication.test.mjs:236:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-publication.test.mjs:248:1
+✖ P002-A.STORE uncertain public acknowledgement cannot release a link (1.850852ms)
+  AssertionError [ERR_ASSERTION]: public image supplier must be built
+      at fixture (file://<repo>/apps/api/test/storage-publication.test.mjs:23:10)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-publication.test.mjs:249:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-publication.test.mjs:268:1
+✖ P002-A.STORE a stale final commit withholds the public key (1.43087ms)
+  AssertionError [ERR_ASSERTION]: public image supplier must be built
+      at fixture (file://<repo>/apps/api/test/storage-publication.test.mjs:23:10)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-publication.test.mjs:269:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

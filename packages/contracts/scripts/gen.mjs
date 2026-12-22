@@ -1,7 +1,13 @@
-import { writeFileSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import { generateHealth, generateKeyValidator } from "../../../scripts/contracts/kotlin.ts";
 import { join } from "node:path";
 import { ROOT, currentDoc, genClient, stable } from "./lib.mjs";
 const doc = currentDoc();
-writeFileSync(join(ROOT, "openapi.json"), stable(doc));
-writeFileSync(join(ROOT, "src", "client.gen.ts"), genClient(doc));
-console.log(JSON.stringify({ generated: ["packages/contracts/openapi.json", "packages/contracts/src/client.gen.ts"] }));
+const kotlin = generateHealth(doc);
+const keys = generateKeyValidator(doc);
+await mkdir(join(ROOT, "src/kotlin"), { recursive: true });
+await writeFile(join(ROOT, "openapi.json"), stable(doc));
+await writeFile(join(ROOT, "src/client.gen.ts"), genClient(doc));
+await writeFile(join(ROOT, "src/kotlin/HealthClient.kt"), kotlin);
+await writeFile(join(ROOT, "src/kotlin/IdempotencyKey.kt"), keys);
+console.log(JSON.stringify({ generated: ["packages/contracts/openapi.json", "packages/contracts/src/client.gen.ts", "packages/contracts/src/kotlin/HealthClient.kt", "packages/contracts/src/kotlin/IdempotencyKey.kt"] }));

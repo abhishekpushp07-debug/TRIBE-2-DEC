@@ -134,6 +134,8 @@ scripts/test/budget.test.mjs
 scripts/test/cost-report.test.mjs
 scripts/test/crucial.test.mjs
 scripts/test/p001-verify-steps.test.mjs
+scripts/test/p002-health.test.mjs
+scripts/test/p002-recovery.test.mjs
 scripts/test/p007-contract.test.mjs
 scripts/test/p007-issuer.test.mjs
 scripts/test/p001-android-sdk.test.mjs
@@ -189,6 +191,22 @@ specs/P004/defects/india.json
 specs/P004/defects/sweep.json
 specs/P004/defects/policies.json
 specs/P004/usage.md
+specs/P002/defects/health.json
+specs/P002/defects/database.json
+specs/P002/defects/migration.json
+specs/P002/defects/preview.json
+specs/P002/defects/entry.json
+specs/P002/defects/maintenance.json
+specs/P002/defects/maintenance-entry.json
+specs/P002/defects/lifetimes.json
+specs/P002/defects/bodies.json
+specs/P002/defects/retry.json
+specs/P002/defects/storage.json
+specs/P002/defects/storage-access.json
+specs/P002/defects/storage-delivery.json
+specs/P002/defects/storage-start.json
+specs/P002/defects/storage-removal.json
+specs/P002/defects/storage-publication.json
 
 # Crucial evidence: red logs, mutation runs and test records
 evidence/redlogs/P001-A.GP.r*
@@ -218,6 +236,12 @@ evidence/P001-A.COST/
 evidence/P001-A.I/
 evidence/P001-A.E/
 evidence/P001-A.LINT/
+evidence/redlogs/P002-A.E.*
+evidence/redlogs/P002-A.Q.*
+evidence/P002-A.Q/
+evidence/P002-A.Q.mut-*/
+evidence/P002-A.E.mut-*/
+evidence/P002-A.E/
 evidence/redlogs/P001-A.LINT.*
 evidence/redlogs/P001-A.PROG.r53.*
 evidence/P001-A.PROG/atomic.log
@@ -231,6 +255,8 @@ evidence/P004/
 
 # App code and its tests
 apps/api/
+.do/app.yaml
+apps/web/public/
 apps/worker/
 apps/issuer/
 apps/shim/
@@ -268,3 +294,29 @@ scripts/p001/archive.ts
 evidence/redlogs/P001-A.S4.archive.*
 scripts/p001/plumbing.ts
 evidence/redlogs/P001-A.S4.plumbing.*
+scripts/contracts/kotlin.ts
+evidence/redlogs/P002-A.I.*
+evidence/P002-A.I/
+evidence/P002-A.I.mut-*/
+evidence/redlogs/P002-A.F.*
+evidence/P002-A.F/
+evidence/P002-A.F.mut-*/
+evidence/redlogs/P002-A.G.*
+evidence/P002-A.G/
+evidence/redlogs/P002-A.H.*
+evidence/P002-A.H/
+evidence/redlogs/P002-A.J.*
+evidence/P002-A.J/
+evidence/redlogs/P002-A.K.*
+evidence/P002-A.K/
+evidence/P002-A.K.mut-*/
+evidence/redlogs/P002-A.L.*
+evidence/P002-A.L/
+evidence/P002-A.L.mut-*/
+evidence/redlogs/P002-A.M.*
+evidence/P002-A.M/
+evidence/redlogs/P002-A.O.*
+evidence/P002-A.O/
+evidence/redlogs/P002-A.STORE.*
+evidence/P002-A.STORE/
+evidence/P002-A.STORE.mut-*/

@@ -1,0 +1,32 @@
+✔ P002-A.N only a validated session receives an account budget (114.424988ms)
+✔ P002-A.N each listener has independent fixed rolling minute budgets (75.85823ms)
+✔ P002-A.K ordinary config omits the legacy probe setting (9.069639ms)
+✔ P002-A.K rate tuning is absent from both environment scopes (0.44564ms)
+✔ P002-A.K public entry stays public even with the retired setting (1385.638835ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1688.378701
+✔ P002-A.K public entry stays public even with the retired setting (1147.476917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1568.850747
+✔ N rate limit: the 11th request in a minute from one IP (health is exempt) is a 429 problem with Retry-After; keys stay bounded (8075.477623ms)
+✔ Q ingress limits requests by the trusted boundary at zero, one and two hops (4190.270717ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15856.710508

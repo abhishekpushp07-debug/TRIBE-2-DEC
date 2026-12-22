@@ -1,0 +1,186 @@
+{
+ "id": "P002-A.STORE.mut-storage-removal",
+ "test": [
+  "bash",
+  "-ec",
+  "node_modules/.bin/tsc -b apps/api && node --test --test-reporter=spec apps/api/test/storage-removal.test.mjs"
+ ],
+ "binds": [
+  "apps/api/test/storage-removal.test.mjs",
+  "apps/api/src/suppliers/storage.ts",
+  "apps/api/src/inputs/api.ts",
+  "apps/api/src/suppliers/package.json",
+  "apps/api/tsconfig.json"
+ ],
+ "timeout_s": 40,
+ "defects": [
+  {
+   "id": "same-store",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": " || bucket === privateBucket",
+   "replace": "",
+   "covers": "R82 refuse shared buckets"
+  },
+  {
+   "id": "bad-public",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "!validBucket(bucket) || ",
+   "replace": "",
+   "covers": "R82 public bucket is configured"
+  },
+  {
+   "id": "bad-private",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "!validBucket(privateBucket) || ",
+   "replace": "",
+   "covers": "R82 private bucket is configured"
+  },
+  {
+   "id": "key-type",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "typeof key !== \"string\" || ",
+   "replace": "",
+   "covers": "R82 key is a string"
+  },
+  {
+   "id": "path-prefix",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "^[a-f0-9]{32}$",
+   "replace": "[a-f0-9]{32}",
+   "covers": "R82 one bare key"
+  },
+  {
+   "id": "command-id",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": " || !isIdempotencyKey(operationKey)",
+   "replace": "",
+   "covers": "R82 canonical command"
+  },
+  {
+   "id": "wrong-target",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "Object.freeze({ bucket, key, operationKey })",
+   "replace": "Object.freeze({ bucket: privateBucket, key, operationKey })",
+   "covers": "R82 retire only public copy"
+  },
+  {
+   "id": "unfrozen",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "Object.freeze({ bucket, key, operationKey })",
+   "replace": "{ bucket, key, operationKey }",
+   "covers": "R82 freeze before claim"
+  },
+  {
+   "id": "guess-claim",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "step !== \"remove\" && step !== \"purge\"",
+   "replace": "step === \"pending\"",
+   "covers": "R83 no dispatch from an unknown claim"
+  },
+  {
+   "id": "blind-replay",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "case \"purge-accepted\":",
+   "replace": "",
+   "covers": "R83 preserve the prior result"
+  },
+  {
+   "id": "unchecked-delete",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "if (!Object.is(await source.retired(record), true)) return { kind: \"unavailable\" };\n      if (!(await removeOrigin",
+   "replace": "if (!(await removeOrigin",
+   "covers": "R83 recheck before origin"
+  },
+  {
+   "id": "unchecked-purge",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "if (!Object.is(await source.retired(record), true)) return { kind: \"unavailable\" };\n    return await requestPurge",
+   "replace": "return await requestPurge",
+   "covers": "R83 recheck before purge"
+  },
+  {
+   "id": "purge-all",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "const path = \"/\" + key;",
+   "replace": "const path = \"/*\";",
+   "covers": "R85 one exact path"
+  },
+  {
+   "id": "wrong-delete",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "reply.key !== key",
+   "replace": "false",
+   "covers": "R84 require same key"
+  },
+  {
+   "id": "wrong-bucket",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "reply.bucket !== bucket",
+   "replace": "false",
+   "covers": "R84 require public bucket"
+  },
+  {
+   "id": "blind-absence",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "reply.kind !== \"removed\" && reply.kind !== \"absent\"",
+   "replace": "reply.kind === \"unknown\"",
+   "covers": "R84 HTTP failure is not absence"
+  },
+  {
+   "id": "drop-absence",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": " && reply.kind !== \"absent\"",
+   "replace": "",
+   "covers": "R84 exact verified absence advances"
+  },
+  {
+   "id": "lost-checkpoint",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "return Object.is(await advance(record), true);",
+   "replace": "return Boolean(await advance(record));",
+   "covers": "R84 durable stage requires explicit success"
+  },
+  {
+   "id": "repeat-delete",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "if (step === \"remove\") {",
+   "replace": "if (step) {",
+   "covers": "R84 purge-only resume"
+  },
+  {
+   "id": "assume-removed",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "} catch {\n    return false;",
+   "replace": "} catch {\n    return true;",
+   "covers": "R84 uncertain origin blocks purge"
+  },
+  {
+   "id": "wrong-cdn",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "reply.bucket === bucket && reply.path === path",
+   "replace": "reply.path === path",
+   "covers": "R85 purge belongs to configured bucket"
+  },
+  {
+   "id": "wrong-path",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": " && reply.path === path",
+   "replace": "",
+   "covers": "R85 require exact path"
+  },
+  {
+   "id": "assume-purged",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "reply.kind === \"accepted\"",
+   "replace": "reply.kind !== \"unknown\"",
+   "covers": "R85 require explicit acceptance"
+  },
+  {
+   "id": "lost-ack",
+   "file": "apps/api/src/suppliers/removal.ts",
+   "find": "return { kind: \"reconcile-purge\" };\n  }",
+   "replace": "return { kind: \"purge-accepted\" };\n  }",
+   "covers": "R85 lost reply cannot imply eviction"
+  }
+ ]
+}

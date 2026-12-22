@@ -1,0 +1,29 @@
+{
+ "pocket": "P002-A.S.r1",
+ "recorded_at": "2026-12-22T00:54:31.540Z",
+ "head": "202422faee7a9584e0bf98068d4f2642effe5005",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? scripts/test/p002-recovery.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p002-recovery.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p002/recovery.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/p002/cluster.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P002-A.S.r1.log"
+}

@@ -1,0 +1,16 @@
+✔ P002-A.I the committed Kotlin client is reproducible and public only (849.438101ms)
+✔ P002-A.I edited and missing Kotlin files are named in the drift report (1167.650677ms)
+✔ P002-A.I generated response cases follow the contract and reject unsupported input (139.675339ms)
+✔ P002-A.F changed response metadata fails even if client output has not changed (807.370085ms)
+✔ P002-A.F the public readiness response documents the two proven facts and retry interval (2.986643ms)
+✔ P002-A.F weakening either readiness property prevents Kotlin generation (7.614592ms)
+✔ P002-A.F a changed controller root, handler path or verb fails contract check (969.035314ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3302.510693
+{"suite_ok":true,"tests":7,"pass":7,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

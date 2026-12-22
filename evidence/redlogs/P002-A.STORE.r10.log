@@ -1,0 +1,117 @@
+✖ P002-A.STORE the same immutable request reaches both checks and the signer (7.377947ms)
+✖ P002-A.STORE an account switch during listing blocks signing after the last page (1.928127ms)
+✖ P002-A.STORE invalid requests skip access and retries check fresh quota (0.971603ms)
+✖ P002-A.STORE revocation during signing withholds the part link (0.733744ms)
+✖ P002-A.STORE unclear access before or after signing releases no grant (3.042319ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.259976
+
+✖ failing tests:
+
+test at apps/api/test/storage-access.test.mjs:30:1
+✖ P002-A.STORE the same immutable request reaches both checks and the signer (7.377947ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'check',
+  -   'sign',
+  -   'check'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-access.test.mjs:49:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'check', 'sign', 'check' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-access.test.mjs:63:1
+✖ P002-A.STORE an account switch during listing blocks signing after the last page (1.928127ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-access.test.mjs:92:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-access.test.mjs:96:1
+✖ P002-A.STORE invalid requests skip access and retries check fresh quota (0.971603ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'private-part'
+  - 'unavailable'
+  
+      at withheld (file://<repo>/apps/api/test/storage-access.test.mjs:26:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-access.test.mjs:117:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'private-part',
+    expected: 'unavailable',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-access.test.mjs:121:1
+✖ P002-A.STORE revocation during signing withholds the part link (0.733744ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'private-part'
+  - 'unavailable'
+  
+      at withheld (file://<repo>/apps/api/test/storage-access.test.mjs:26:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-access.test.mjs:132:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'private-part',
+    expected: 'unavailable',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-access.test.mjs:136:1
+✖ P002-A.STORE unclear access before or after signing releases no grant (3.042319ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'private-part'
+  - 'unavailable'
+  
+      at withheld (file://<repo>/apps/api/test/storage-access.test.mjs:26:10)
+      at file://<repo>/apps/api/test/storage-access.test.mjs:163:9
+      at async Promise.all (index 0)
+      at async TestContext.<anonymous> (file://<repo>/apps/api/test/storage-access.test.mjs:138:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'private-part',
+    expected: 'unavailable',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

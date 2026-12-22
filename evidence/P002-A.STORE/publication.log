@@ -1,0 +1,16 @@
+✔ P002-A.STORE publication rejects invalid sources and shared buckets (36.006715ms)
+✔ P002-A.STORE publication reserves a fresh private derivative before exposure (7.412663ms)
+✔ P002-A.STORE only one committed claim can start an image transformation (3.092995ms)
+✔ P002-A.STORE a private or replaced revision cannot start or become public (3.485285ms)
+✔ P002-A.STORE incomplete or misdirected transformation cannot advance (6.002373ms)
+✔ P002-A.STORE a failed reservation for exposure leaves the derivative private (2.222142ms)
+✔ P002-A.STORE uncertain public acknowledgement cannot release a link (2.166747ms)
+✔ P002-A.STORE a stale final commit withholds the public key (1.748318ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.627696

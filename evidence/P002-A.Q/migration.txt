@@ -1,0 +1,70 @@
+P002-A.Q · API and migration connections
+Node 24.22.3, disposable PostgreSQL 18.7 and test-only TLS settings.
+No remote connection, credentials or deployment.
+
+API configuration and readiness before the final migration diagnostic change
+$ node --test --test-reporter=spec --test-concurrency=1 --test-name-pattern="^Q database|^Q migration|^C runner|^E health|^X API|^readiness" apps/api/dist/test/api.test.js db/test/binding.test.mjs db/test/spine.test.mjs scripts/test/p002-health.test.mjs
+✔ E health: 200 {ok, db:true} with a correlation id and no-store (2663.908254ms)
+✔ E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable (1649.221178ms)
+✔ X API: PostgreSQL dropping its connections does not crash it; health recovers (2610.15338ms)
+✔ Q database refuses any binding except an unambiguous app_user login (5690.375957ms)
+✔ Q database refuses missing, empty and invalid remote CA certificates (5845.298427ms)
+✔ Q database remote boot accepts a CA and the provider sslmode (892.738494ms)
+✔ Q database supplies verified TLS and decoded fields without a connection string (1.635515ms)
+✔ Q database requires explicit configuration and supports local PostgreSQL (6.701948ms)
+✔ Q migration retains the missing URL exit and refuses a different login (634.521622ms)
+✔ Q migration rejects malformed bindings and overriding options (560.599285ms)
+✔ Q migration requires a valid remote CA before creating a client (1173.413065ms)
+✔ Q migration forwards verified TLS and decoded fields without a URL (615.352396ms)
+✔ Q migration verifies the session role before taking the lock (294.234751ms)
+✔ Q migration conceals driver connection errors (299.888663ms)
+✔ C runner: a migration without its rollback file is refused before anything runs, naming the file (1127.499419ms)
+✔ C runner: an applied migration whose file changed is refused, naming the file (1521.946131ms)
+✔ C runner: only owner_migrator may migrate (1075.936298ms)
+✔ C runner: duplicate numbers, a migration older than one already applied, and an applied migration whose file is gone are refused (2684.385837ms)
+✔ readiness checks PostgreSQL on every request and recovers after a query error (241.908263ms)
+✔ readiness refuses an empty result (5.863299ms)
+✔ readiness refuses a wrong value (6.126134ms)
+✔ readiness refuses a string value (11.110906ms)
+✔ readiness refuses extra rows (10.368086ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35790.068875
+
+Final migration CLI with fixed diagnostics, using a local driver double
+$ node --test --test-reporter=spec db/test/binding.test.mjs
+✔ Q migration retains the missing URL exit and refuses a different login (1326.126128ms)
+✔ Q migration rejects malformed bindings and overriding options (745.453828ms)
+✔ Q migration requires a valid remote CA before creating a client (1035.198117ms)
+✔ Q migration forwards verified TLS and decoded fields without a URL (486.215945ms)
+✔ Q migration verifies the session role before taking the lock (403.760935ms)
+✔ Q migration conceals driver connection errors (374.284712ms)
+✔ Q migration keeps failed role checks and disconnect details private (706.857907ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5534.051645
+
+Final command against local disposable databases
+$ node --test --test-reporter=spec --test-name-pattern="^C runner" db/test/spine.test.mjs
+✔ C runner: a migration without its rollback file is refused before anything runs, naming the file (1217.84185ms)
+✔ C runner: an applied migration whose file changed is refused, naming the file (2259.636346ms)
+✔ C runner: only owner_migrator may migrate (522.160817ms)
+✔ C runner: duplicate numbers, a migration older than one already applied, and an applied migration whose file is gone are refused (2605.360716ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7605.577297

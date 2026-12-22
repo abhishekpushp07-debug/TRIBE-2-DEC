@@ -1,0 +1,20 @@
+✔ P002-A.H all six command inputs publish the API header rule (370.788818ms)
+✔ P002-A.H the API validates original values without coercion or trimming (0.977103ms)
+✔ P002-A.H the Kotlin validator is generated from consistent command headers (47.233795ms)
+✔ P002-A.I the committed Kotlin client is reproducible and public only (818.991335ms)
+✔ P002-A.I edited and missing Kotlin files are named in the drift report (924.153213ms)
+✔ P002-A.H a missing or edited Kotlin key validator fails the contract check (1199.707443ms)
+✔ P002-A.I generated response cases follow the contract and reject unsupported input (141.627793ms)
+✔ P002-A.F changed response metadata fails even if client output has not changed (438.485725ms)
+✔ P002-A.F the public readiness response documents the two proven facts and retry interval (2.628106ms)
+✔ P002-A.F weakening either readiness property prevents Kotlin generation (6.641958ms)
+✔ P002-A.F a changed controller root, handler path or verb fails contract check (738.358178ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3710.657066
+{"suite_ok":true,"tests":11,"pass":11,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}

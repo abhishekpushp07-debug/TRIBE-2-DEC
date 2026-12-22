@@ -1,0 +1,130 @@
+✖ L sweep at startup and hourly on the shared pool (8.626362ms)
+✖ L yield between full batches and report only nonempty counts (2.57642ms)
+✖ L errors and invalid results never leak or terminate scheduling (7.51764ms)
+✖ L rotate trusted recoveries independently of failed sweeps (2.022535ms)
+✖ L a slow operation prevents overlapping work (1.956681ms)
+✖ L stopping while a batch is active skips the next batch and recovery (1.791328ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.296152
+
+✖ failing tests:
+
+test at apps/api/test/maintenance.test.mjs:43:1
+✖ L sweep at startup and hourly on the shared pool (8.626362ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'select app.sweep_expired_commands() as removed'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/maintenance.test.mjs:46:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'select app.sweep_expired_commands() as removed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/maintenance.test.mjs:58:1
+✖ L yield between full batches and report only nonempty counts (2.57642ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'select app.sweep_expired_commands() as removed'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/maintenance.test.mjs:62:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'select app.sweep_expired_commands() as removed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/maintenance.test.mjs:76:1
+✖ L errors and invalid results never leak or terminate scheduling (7.51764ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/maintenance.test.mjs:87:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/maintenance.test.mjs:98:1
+✖ L rotate trusted recoveries independently of failed sweeps (2.022535ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'first'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/maintenance.test.mjs:123:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'first' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/maintenance.test.mjs:138:1
+✖ L a slow operation prevents overlapping work (1.956681ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/maintenance.test.mjs:148:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/maintenance.test.mjs:161:1
+✖ L stopping while a batch is active skips the next batch and recovery (1.791328ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/maintenance.test.mjs:171:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

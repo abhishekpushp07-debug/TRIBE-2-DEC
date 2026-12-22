@@ -1,0 +1,11 @@
+✔ P002-A.STORE single PUT binds private ACL, length and checksum to a fresh target (9.460216ms)
+✔ P002-A.STORE single PUT refuses invalid lengths and digests before signing (3.321917ms)
+✔ P002-A.STORE single PUT rejects unsigned fields and foreign targets (2.015657ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.376582

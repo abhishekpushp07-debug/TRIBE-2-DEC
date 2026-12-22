@@ -4,8 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { SlidingLimiter, TestClock } from "@tribe/policy";
-import { startApi as api, type Api } from "./harness";
-import { signProbe } from "../src/commands";
+import { signProbe, startApi as api, type Api } from "./harness";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
 // TEST-DOUBLE(provider=payments-webhook, paid=yes)
@@ -14,7 +13,7 @@ let a: Api; let worker: Pool; let drop: () => Promise<void>;
 before(async () => {
   await testdb.ensureTemplate(); const d = await testdb.cloneDb("cmd"); drop = d.drop;
   process.env.DATABASE_URL = d.urls.app_user; worker = new Pool({ connectionString: d.urls.app_worker, max: 2 });
-  a = await api({ PROBE_WEBHOOK_SECRET: SECRET, PROBE_MERCHANT: "m-1" });
+  a = await api({ IDEMPOTENCY_TTL_HOURS: "5", PROBE_WEBHOOK_SECRET: SECRET, PROBE_MERCHANT: "m-1" });
 });
 after(async () => { await a.stop(); await worker.end(); await drop(); });
 async function asWorker<T = Record<string, unknown>>(sql: string, p: unknown[] = [], kind = ""): Promise<T[]> {
@@ -129,11 +128,43 @@ test("W webhook: a signed event with a bad id is 400 (not retryable); a repeated
   assert.equal((await asWorker<{ n: string }>("select count(*) n from app.provider_inbox where event_id = $1 and state = 'review'", [id]))[0]!.n, "1");
 });
 
-test("W an expired idempotency key is free again (library, TestClock)", async () => {
-  const { runCommand } = await import("../src/commands"); const { resolveContext } = await import("../src/db");
-  const A = await newActor(); const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 }); const clock = new TestClock(new Date());
-  const ctx = resolveContext({ actorId: A, sessionEpoch: 1 }); let runs = 0;
-  const go = () => runCommand(pool, clock, ctx, "probe.expiry", "k-expiry-1", { x: 1 }, 1, async () => { runs++; return { status: 201, ref: { n: runs } }; }, (r) => r);
-  await go(); await go(); assert.equal(runs, 1); clock.advance(3_600_001); const third = await go();
-  assert.equal(runs, 2); assert.deepEqual("body" in third ? third.body : null, { n: 2 }); await pool.end();
+test("W command expiry uses one database day on first use and concurrent renewal", async (t) => {
+  const { resolveContext, withActor } = await import("../src/db");
+  const actorId = await newActor();
+  const key = "k-expiry-1";
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+  t.after(() => pool.end());
+  const ctx = resolveContext({ actorId, sessionEpoch: 1 });
+  const lifetime = () => withActor(pool, ctx, async (c) => {
+    const result = await c.query(`select created_at::text as started,
+      expires_at = created_at + interval '24 hours' as exact,
+      created_at <= now() and expires_at > now() as live
+      from app.idempotency_keys where operation = 'probe.note.create' and key = $1`, [key]);
+    assert.equal(result.rowCount, 1);
+    const row = result.rows[0];
+    assert.equal(row.exact, true, "exactly 24 hours from database creation time");
+    assert.equal(row.live, true);
+    return row.started as string;
+  });
+  const first = await cmd(actorId, key, { body: "one" });
+  assert.equal(first.status, 201);
+  const start = await lifetime();
+  const retry = await cmd(actorId, key, { body: "one" });
+  assert.equal(retry.headers.get("idempotent-replayed"), "true");
+  assert.equal(await lifetime(), start, "replay does not extend the key");
+  await withActor(pool, ctx, async (c) => {
+    const updated = await c.query(`update app.idempotency_keys set
+      created_at = now() - interval '25 hours', expires_at = now() - interval '1 hour'
+      where operation = 'probe.note.create' and key = $1`, [key]);
+    assert.equal(updated.rowCount, 1);
+  });
+  const pair = await Promise.all([cmd(actorId, key, { body: "two" }), cmd(actorId, key, { body: "two" })]);
+  assert.deepEqual(pair.map((r) => r.status), [201, 201]);
+  assert.deepEqual(pair.map((r) => r.headers.get("idempotent-replayed")).sort(), ["false", "true"]);
+  const ids = await Promise.all([first, ...pair].map(async (r) => ((await r.json()) as { noteId: string }).noteId));
+  assert.notEqual(ids[1], ids[0]);
+  assert.equal(ids[1], ids[2]);
+  assert.notEqual(await lifetime(), start);
+  assert.equal(await notesOf(actorId), 2);
+  assert.equal((await cmd(actorId, key, { body: "one" })).status, 409);
 });

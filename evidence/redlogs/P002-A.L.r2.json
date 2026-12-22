@@ -1,0 +1,26 @@
+{
+ "pocket": "P002-A.L.r2",
+ "recorded_at": "2026-12-22T05:24:44.798Z",
+ "head": "bf85f17d68596fd9bf9634528cad79875187bd68",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? apps/api/src/maintenance/",
+  "?? apps/api/test/maintenance-entry.test.mjs",
+  "?? apps/api/test/maintenance.test.mjs",
+  "?? evidence/redlogs/P002-A.L.r1.json",
+  "?? evidence/redlogs/P002-A.L.r1.log"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/maintenance-entry.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "f66ccdc7adc7831f6e567db3fa05ef42e5652f8a"
+  }
+ ],
+ "log": "P002-A.L.r2.log"
+}

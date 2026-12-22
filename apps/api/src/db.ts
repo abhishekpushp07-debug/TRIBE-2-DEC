@@ -1,10 +1,12 @@
 import { types } from "node:util";
 import { Pool } from "pg";
 import { systemClock } from "@tribe/policy";
+import { databaseOptions } from "./postgres/api";
+
 let pool: Pool | null = null;
-export function db(url?: string): Pool {
+export function db(url = "", ca = ""): Pool {
   if (!pool) {
-    pool = new Pool({ connectionString: url, application_name: "tribe-api", max: 10, connectionTimeoutMillis: 1000, idleTimeoutMillis: 30_000, query_timeout: 1000 });
+    pool = new Pool({ ...databaseOptions(url, ca, "app_user"), application_name: "tribe-api", max: 10, connectionTimeoutMillis: 1000, idleTimeoutMillis: 30_000, query_timeout: 1000 });
     // An idle client whose server connection drops emits "error"; unhandled, that would crash the API.
     pool.on("error", (e: Error & { code?: string }) => process.stdout.write(JSON.stringify({ t: systemClock.now().toISOString(), msg: "db_idle_error", code: e.code ?? "error" }) + "\n"));
   }

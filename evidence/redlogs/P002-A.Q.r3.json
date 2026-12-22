@@ -1,0 +1,38 @@
+{
+ "pocket": "P002-A.Q.r3",
+ "recorded_at": "2026-12-21T22:36:57.165Z",
+ "head": "1123ab60842b1e1b544a27b78d5c836f9c234686",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? db/test/binding.test.mjs",
+  "?? db/test/postgres-probe.ts"
+ ],
+ "command": "node --test --test-reporter=spec db/test/binding.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/postgres/api.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/postgres/package.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/db.ts",
+   "at_base": "d810e6c5b524cab315d4fd8b285f926a9576a32f",
+   "at_record": "1cfd5b8182a52a173b9d3fdd1ca05d3ab287e85a"
+  },
+  {
+   "path": "db/migrate.mjs",
+   "at_base": "796de3d2b1f9614a231080761122fa162482571e",
+   "at_record": "796de3d2b1f9614a231080761122fa162482571e"
+  }
+ ],
+ "log": "P002-A.Q.r3.log"
+}

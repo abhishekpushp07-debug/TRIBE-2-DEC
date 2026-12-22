@@ -1,0 +1,135 @@
+✖ P002-A.STORE a fresh private start feeds the same verified record into resume (2.460952ms)
+✖ P002-A.STORE invalid starts never reserve a target (0.393111ms)
+✖ P002-A.STORE duplicate and uncertain starts cannot send another request (0.543415ms)
+✖ P002-A.STORE only a current actor can use a committed start (0.337086ms)
+✖ P002-A.STORE uncertain starts require reconciliation without a second attempt (1.485492ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.098327
+
+✖ failing tests:
+
+test at apps/api/test/storage-start.test.mjs:23:1
+✖ P002-A.STORE a fresh private start feeds the same verified record into resume (2.460952ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at origin (file://<repo>/apps/api/test/storage-start.test.mjs:15:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-start.test.mjs:24:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-start.test.mjs:71:1
+✖ P002-A.STORE invalid starts never reserve a target (0.393111ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at origin (file://<repo>/apps/api/test/storage-start.test.mjs:15:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-start.test.mjs:72:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-start.test.mjs:94:1
+✖ P002-A.STORE duplicate and uncertain starts cannot send another request (0.543415ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at origin (file://<repo>/apps/api/test/storage-start.test.mjs:15:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-start.test.mjs:95:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-start.test.mjs:117:1
+✖ P002-A.STORE only a current actor can use a committed start (0.337086ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at origin (file://<repo>/apps/api/test/storage-start.test.mjs:15:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-start.test.mjs:118:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-start.test.mjs:140:1
+✖ P002-A.STORE uncertain starts require reconciliation without a second attempt (1.485492ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at origin (file://<repo>/apps/api/test/storage-start.test.mjs:15:10)
+      at file://<repo>/apps/api/test/storage-start.test.mjs:153:22
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-start.test.mjs:152:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

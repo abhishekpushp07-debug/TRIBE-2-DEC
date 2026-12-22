@@ -1,0 +1,46 @@
+start {
+  cases: 12,
+  matchingDecisions: 12,
+  matchingValueOrIssues: 12,
+  stableJSON: true,
+  yamlLines: 27,
+  stableYAML: true,
+  stableRebuilt: true
+}
+callback {
+  cases: 13,
+  matchingDecisions: 13,
+  matchingValueOrIssues: 13,
+  stableJSON: true,
+  yamlLines: 25,
+  stableYAML: true,
+  stableRebuilt: true
+}
+recovery {
+  cases: 12,
+  matchingDecisions: 12,
+  matchingValueOrIssues: 10,
+  stableJSON: true,
+  yamlLines: 14,
+  stableYAML: true,
+  stableRebuilt: false
+}
+✔ P002-A.F account bodies come from the three strict input schemas (5.680835ms)
+✔ P002-A.F shared devices and login hints are optional with strict wire types (3.044873ms)
+✔ P002-A.F an obsolete callback request fails drift even with unchanged clients (934.059284ms)
+✔ auth inputs refuse unknown members and accept only S256 (6.45274ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1143.804521
+Only the three JSON request bodies changed. Every other operation field and component is unchanged.
+misroute-start: caught
+misroute-callback: caught
+omit-note: caught
+allow-unknown: caught
+body-optional: caught
+ignore-body-drift: caught

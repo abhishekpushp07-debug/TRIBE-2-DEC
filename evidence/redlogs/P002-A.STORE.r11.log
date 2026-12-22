@@ -1,0 +1,160 @@
+✖ P002-A.STORE invalid completion commands never claim or list (6.489802ms)
+✖ P002-A.STORE a duplicate waits and replays without listing a consumed upload (0.801462ms)
+✖ P002-A.STORE ambiguous and rejected claims cannot dispatch (0.665546ms)
+✖ P002-A.STORE authorization and completion share one immutable verified manifest (0.445701ms)
+✖ P002-A.STORE changed access or incomplete inventory prevents completion (0.494062ms)
+✖ P002-A.STORE uncertain completion is reconciled before another attempt (1.052416ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.909438
+
+✖ failing tests:
+
+test at apps/api/test/storage-delivery.test.mjs:29:1
+✖ P002-A.STORE invalid completion commands never claim or list (6.489802ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-delivery.test.mjs:20:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-delivery.test.mjs:30:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-delivery.test.mjs:55:1
+✖ P002-A.STORE a duplicate waits and replays without listing a consumed upload (0.801462ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-delivery.test.mjs:20:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-delivery.test.mjs:56:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-delivery.test.mjs:82:1
+✖ P002-A.STORE ambiguous and rejected claims cannot dispatch (0.665546ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-delivery.test.mjs:20:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-delivery.test.mjs:83:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-delivery.test.mjs:103:1
+✖ P002-A.STORE authorization and completion share one immutable verified manifest (0.445701ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-delivery.test.mjs:20:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-delivery.test.mjs:104:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-delivery.test.mjs:144:1
+✖ P002-A.STORE changed access or incomplete inventory prevents completion (0.494062ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-delivery.test.mjs:20:10)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-delivery.test.mjs:145:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/test/storage-delivery.test.mjs:170:1
+✖ P002-A.STORE uncertain completion is reconciled before another attempt (1.052416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at fixture (file://<repo>/apps/api/test/storage-delivery.test.mjs:20:10)
+      at file://<repo>/apps/api/test/storage-delivery.test.mjs:181:22
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (file://<repo>/apps/api/test/storage-delivery.test.mjs:180:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

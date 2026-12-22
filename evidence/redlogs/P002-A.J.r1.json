@@ -1,0 +1,39 @@
+{
+ "pocket": "P002-A.J.r1",
+ "recorded_at": "2026-12-21T23:51:57.758Z",
+ "head": "76b00fb753d45e68902fc0fe144845c5cadb345e",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M specs/P001-A.CRUCIAL/CARD.md",
+  " M specs/P002/plan.md",
+  " M specs/P002/spec.md",
+  " M specs/P002/tasks.md",
+  "?? apps/api/test/logging.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec apps/api/test/logging.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/log.ts",
+   "at_base": "4877a7e09f0547b1561141318f90748c98d62f7d",
+   "at_record": "4877a7e09f0547b1561141318f90748c98d62f7d"
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "bb136b53d7e000761e7bd4114d70f0a0de546a2a",
+   "at_record": "0471163c56159027932b3aef6e739fb81eb0217b"
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": "d0ac82c837018052ce9d6a39ff012fcf8d755bc3",
+   "at_record": "feba2e185798ebb3daa541b3b9c057202cde73cd"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "0b2ccde0fc23b855c3c49089c5851acac80932b4",
+   "at_record": "7959f79adaa9a1a77a2d0b58cb91005c550153ba"
+  }
+ ],
+ "log": "P002-A.J.r1.log"
+}
