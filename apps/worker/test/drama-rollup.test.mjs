@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   creator,
   now,
+  ep,
   plays,
   event,
   days,
@@ -32,6 +33,19 @@ test("starts, views and engaged views: the thresholds, once per viewer, and at m
   assert.deepEqual([row.starts, row.views, row.engaged], [1 + 1 + 1 + 10, 3, 2]);
   assert.equal(row.finishes, 10);
   assert.equal(row.removed, 15, "what is not counted is said");
+});
+
+test("a 60 s episode at double speed: 60 s of picture, 30 s of real time, and the same view and finish as at normal speed", async () => {
+  now.drama = await newDrama(creator.id, { released: 6, durationMs: 60_000 });
+  const whole = { played: 60_000, to: 60_000, outcome: "finished" };
+  await event({ ...whole, episode: ep(1), watched: 30_000 });
+  await event({ ...whole, episode: ep(2), watched: 60_000 });
+  await rollAll();
+  const lines = Object.fromEntries((await days()).map((/** @type {any} */ d) => [d.episode_id, d]));
+  const [fast, plain] = [lines[ep(1)], lines[ep(2)]];
+  assert.deepEqual([fast.played_ms, fast.watched_ms], [60_000, 30_000]);
+  assert.deepEqual([plain.played_ms, plain.watched_ms], [60_000, 60_000]);
+  for (const d of [fast, plain]) assert.deepEqual([d.views, d.engaged, d.finishes], [1, 1, 1]);
 });
 
 test("double speed: seconds of picture decide, the real seconds stand beside them", async () => {
@@ -79,6 +93,36 @@ test("a tap that fails and is tried again is one start; a play over midnight is 
   await event({ ...first, watchedAgo: now.ms - midnight - 20, ago: HOUR });
   await rollAll();
   await oneDay([1, 1, 10_000]);
+});
+
+test("a play over midnight is one start, also when its beginning is counted last or it rests for half an hour", async () => {
+  const { ms } = await rowOf(
+    "select extract(epoch from date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata') * 1000 as ms",
+  );
+  const midnight = Number(ms);
+  const orders = [
+    [
+      [10_000, null],
+      [-70_000, 400],
+    ],
+    [
+      [-600_000, 400],
+      [31 * 60_000, null],
+    ],
+  ];
+  for (const [i, order] of orders.entries()) {
+    const one = { viewer: uuid(), episode: ep(1 + i), play: ++plays.last };
+    for (const [n, [at, start]] of order.entries()) {
+      const watchedAgo = now.ms - (midnight + Number(at));
+      await event({ ...one, start, watchedAgo, ago: HOUR * (2 - n) });
+      await rollAll();
+    }
+  }
+  const lines = (await days()).map((/** @type {any} */ d) => [d.starts, d.views, d.watched_ms]);
+  assert.deepEqual(lines, [
+    [1, 1, 10_000],
+    [1, 1, 10_000],
+  ]);
 });
 
 test("a long episode is engaged at 30 s, not at its half", async () => {

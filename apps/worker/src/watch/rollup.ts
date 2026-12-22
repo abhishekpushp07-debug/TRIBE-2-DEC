@@ -11,8 +11,8 @@ const SPAN = `at >= $2 and at < $3 and uuid_hash(viewer_id) & 7 = $1
 const stateOf = (what: string) =>
   `left join lateral (select * from app.watch_viewers w where (w.day, w.viewer_id, w.subject_id, w.kind, w.key) = (${what}) limit 1) s on true`;
 
-// A play belongs to the day of its first record: records shortly after midnight look for their play on the day before, and a
-// resend whose corrected time slipped over midnight finds it on either side. Plays after the tenth of a viewer on one episode
+// A play belongs to the day of its first record: records of the first two hours look for their play on the day before, and those of
+// the last half hour on the day after, for a beginning that is counted late or a resend that slipped over midnight. Plays after the tenth of a viewer on one episode
 // and day are not counted. A viewer's time counts for at most ten times the episode. The creator's own plays count nowhere.
 const PLAYS = `
 with raw as materialized (
@@ -26,7 +26,7 @@ with raw as materialized (
   placed as (
     select r.*, k.drama_id, k.dur, min(coalesce((select n.day from app.watch_viewers n where r.near is not null and n.day = r.near and n.viewer_id = r.v
         and n.subject_id = r.e and n.kind = 'play' and n.key = '' and r.play = any (n.plays) limit 1), r.day)) over (partition by r.v, r.e, r.play) as on_day
-    from (select distinct on (v, e, play, h) *, case when clock < '00:30' then day - 1 when clock >= '23:59' then day + 1 end as near
+    from (select distinct on (v, e, play, h) *, case when clock < '02:00' then day - 1 when clock >= '23:30' then day + 1 end as near
         from raw order by v, e, play, h, at) r join known k on k.id = r.e and k.owner_id <> r.v),
   fresh as (
     select p.*, coalesce(cardinality(s.plays), 0) as p0, array_position(s.plays, p.play) as pos, coalesce(s.watched_ms, 0) as w0, coalesce(s.played_ms, 0) as y0,
@@ -79,23 +79,23 @@ with raw as materialized (
       from (select *, row_number() over (partition by day, drama_id, kind, there order by n desc, key) as place from keys) k
       where (kind <> 'share' or there or place + (select count(*) from app.day_counts x where x.day = k.day and x.drama_id = k.drama_id and x.kind = 'share') <= 500) order by day, drama_id, kind, key
     on conflict (day, drama_id, kind, key) do update set n = c.n + excluded.n, viewers = c.viewers + excluded.viewers)
-insert into app.episode_days as d (day, episode_id, drama_id, starts, views, engaged, removed, late, watched_ms, played_ms, finishes, failures, stall_ms, sources, curve, start_hist, start_p50_ms, start_p95_ms)
-  select a.*, app.quantile_ms(a.hist, 0.5), app.quantile_ms(a.hist, 0.95) from (
-    select p.day, p.e, p.drama_id, p.starts, p.views, p.engaged, p.removed, p.late, p.watched, p.played, p.finishes, p.failures, p.stall, coalesce(o.sources, '{}'), p.curve, coalesce(o.hist, '{}') as hist
+insert into app.episode_days as d (day, episode_id, drama_id, starts, views, engaged, removed, late, watched_ms, played_ms, finishes, failures, stall_ms, sources, curve, start_hist)
+  select p.day, p.e, p.drama_id, p.starts, p.views, p.engaged, p.removed, p.late, p.watched, p.played, p.finishes, p.failures, p.stall, coalesce(o.sources, '{}'), p.curve, coalesce(o.hist, '{}')
     from (select day, e, drama_id, sum(starts) as starts, count(*) filter (where y0 < 3000 and y1 >= 3000) as views, count(*) filter (where y0 < goal and y1 >= goal) as engaged,
           sum(removed) as removed, sum(late) as late, sum(w1 - w0) as watched, sum(y1 - y0) as played, sum(f1 - f0) as finishes, sum(failures) as failures, sum(stall) as stall,
           app.still_there(array_agg(r0), array_agg(r1)) as curve from per group by day, e, drama_id) p
       left join (select day, e, (select jsonb_object_agg(source, n) from (select source, count(*) as n from unnest(array_agg(o.source)) as source group by source) x) as sources,
           app.start_hist(array_agg(bucket) filter (where bucket is not null)) as hist from opened o group by day, e) o using (day, e)
-    where (select count(*) from put) >= 0) a
+    where (select count(*) from put) >= 0
   order by 1, 2
   on conflict (day, episode_id) do update set starts = d.starts + excluded.starts, views = d.views + excluded.views, engaged = d.engaged + excluded.engaged,
     removed = d.removed + excluded.removed, late = d.late + excluded.late, watched_ms = d.watched_ms + excluded.watched_ms, played_ms = d.played_ms + excluded.played_ms,
     finishes = d.finishes + excluded.finishes, failures = d.failures + excluded.failures, stall_ms = d.stall_ms + excluded.stall_ms,
     sources = app.add_sources(d.sources, excluded.sources), curve = app.add_counts(d.curve, excluded.curve),
-    (start_hist, start_p50_ms, start_p95_ms) = (select h, app.quantile_ms(h, 0.5), app.quantile_ms(h, 0.95) from (select app.add_counts(d.start_hist, excluded.start_hist) as h offset 0) x)`;
+    start_hist = app.add_counts(d.start_hist, excluded.start_hist)`;
 
-// Signals and cards shown: how often, and by how many people, for each drama.
+// Signals and cards shown: how often, and by how many people, for each drama. Those of its creator count nowhere, also when a guest
+// sent them who has signed in as the creator since.
 const SIGNALS = `
 with raw as (
     select day, v, d, kind, key, h from (
@@ -105,6 +105,7 @@ with raw as (
         from app.watch_cards, unnest(dramas, covers) as c (drama, cover) where ${SPAN}) x group by 1, 2, 3, 4, 5, 6),
   fresh as (
     select r.*, s.seen is null as newly from raw r join app.dramas d on d.id = r.d and d.published_at is not null and d.owner_id <> r.v
+        and not exists (select from app.watch_joins j where j.guest_id = r.v and j.account_id = d.owner_id)
       ${stateOf("r.day, r.v, r.d, r.kind, r.key")} where s.seen is null or (cardinality(s.seen) < 500 and r.h <> all (s.seen))),
   per as materialized (select day, v, d, kind, key, newly, count(*)::integer as n, array_agg(h) as ids from fresh group by 1, 2, 3, 4, 5, 6),
   put as (

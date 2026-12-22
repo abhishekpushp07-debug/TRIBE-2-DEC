@@ -20,8 +20,11 @@ export const now: { drama: Json; ms: number } = { drama: null, ms: 0 };
 /** The id of an episode of that drama by its number. */
 export const ep = (number: number): string => String(now.drama.episodes[number - 1].id);
 
-const restart = () =>
-  admin.query("update app.watch_rolls set done_to = now() - interval '3 hours'");
+const restart = (hours = 3) =>
+  admin.query(
+    "update app.watch_rolls set done_to = now() - make_interval(hours => $1), span_s = 1800",
+    [hours],
+  );
 beforeEach(async () => {
   now.ms = Date.now();
   await admin.query(
@@ -105,7 +108,7 @@ export async function event(more: Row = {}): Promise<Row> {
 }
 
 const NUMBERS = `select to_char(day, 'YYYY-MM-DD') as day, episode_id, starts::int, views::int, engaged::int, watched_ms::int, finishes::int, failures::int, sources, curve,
-  start_p50_ms, start_p95_ms, stall_ms::int, played_ms::int, removed::int, late::int from app.episode_days order by day, episode_id`;
+  app.quantile_ms(start_hist[1:210], 0.5) as start_p50_ms, app.quantile_ms(start_hist[1:210], 0.95) as start_p95_ms, stall_ms::int, played_ms::int, removed::int, late::int from app.episode_days order by day, episode_id`;
 export const days = (): Promise<Json> => rowsOf(NUMBERS);
 export const counts = async (kind: string): Promise<Json> =>
   (
@@ -114,10 +117,18 @@ export const counts = async (kind: string): Promise<Json> =>
       [kind],
     )
   ).map((r: Row) => [r.key, r.n, r.viewers]);
-/** Reads the last three hours again from the start: whatever was counted before must not be counted twice. */
-export async function rollAll(): Promise<void> {
-  await restart();
+/** Reads the last hours again from the start: whatever was counted before must not be counted twice. */
+export async function rollAll(hours = 3): Promise<void> {
+  await restart(hours);
   let more = true;
   while (more) more = await roll(worker, "w-roll");
+}
+/** What the API stored a moment ago is moved back two minutes, so that its minute is closed, and then counted. */
+export async function countNow(): Promise<void> {
+  for (const table of ["watch_events", "watch_signals", "watch_cards"])
+    await admin.query(
+      `update app.${table} set at = at - interval '2 minutes' where at > now() - interval '1 minute'`,
+    );
+  await rollAll();
 }
 export const rollOnce = (): Promise<boolean> => roll(worker, "w-roll");

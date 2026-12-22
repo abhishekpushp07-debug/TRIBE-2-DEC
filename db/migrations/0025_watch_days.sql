@@ -27,14 +27,21 @@ end $$;
 revoke all on function app.viewer_merge(uuid) from public;
 grant execute on function app.viewer_merge(uuid) to app_user;
 
+-- Every day partition there is, for the worker to choose from.
+create function app.watch_days() returns table (name text, day date) language sql stable security definer set search_path = '' as $$
+  select p.relname::text, to_date(right(c.relname, 8), 'YYYYMMDD') from pg_catalog.pg_inherits i join pg_catalog.pg_class c on c.oid = i.inhrelid join pg_catalog.pg_class p on p.oid = i.inhparent
+    where p.relnamespace = 'app'::regnamespace and p.relname in (select app.day_tables()) and c.relname ~ '_[0-9]{8}$' $$;
+
 -- VD-502 · The rollup's cursor: every raw event that arrived before done_to is counted, for the viewers of that shard. Several
--- workers may each take a shard. span_s is how much time one step reads; it grows and shrinks with the load.
+-- workers may each take a shard. span_s is how much time one step reads; it grows and shrinks with the load. Put up again after a
+-- step back, it begins at the oldest day that still has a partition: what waited is counted, and what was counted is known (0019).
 create table app.watch_rolls (
   shard   smallint primary key check (shard between 0 and 7),
   done_to timestamptz not null,
   span_s  integer not null default 60 check (span_s between 5 and 1800)
 );
-insert into app.watch_rolls (shard, done_to) select n, date_trunc('minute', now()) from generate_series(0, 7) n;
+insert into app.watch_rolls (shard, done_to)
+  select n, least(date_trunc('minute', now()), (select min(day) from app.watch_days() where name = 'watch_events')::timestamp at time zone 'Asia/Kolkata') from generate_series(0, 7) n;
 
 -- Day counts of a drama by share link, cover, state and first source, of its cards shown (by cover) and of each signal. n: starts,
 -- or how often it came; viewers: how many people.
@@ -103,14 +110,12 @@ begin
   execute format('drop table if exists app.%I', p_table || '_' || to_char(p_day, 'YYYYMMDD'));
   if p_table = 'watch_viewers' then delete from app.watch_salts where day = p_day; end if;
 end $$;
--- Every day partition there is, for the worker to choose from.
-create function app.watch_days() returns table (name text, day date) language sql stable security definer set search_path = '' as $$
-  select p.relname::text, to_date(right(c.relname, 8), 'YYYYMMDD') from pg_catalog.pg_inherits i join pg_catalog.pg_class c on c.oid = i.inhrelid join pg_catalog.pg_class p on p.oid = i.inhparent
-    where p.relnamespace = 'app'::regnamespace and p.relname in (select app.day_tables()) and c.relname ~ '_[0-9]{8}$' $$;
 revoke all on function app.watch_drop(text, date), app.watch_days(), app.add_counts(integer[], integer[]), app.add_sources(jsonb, jsonb), app.start_hist(integer[]),
   app.quantile_ms(integer[], double precision), app.still_there(integer[], integer[]), app.join_lists(bigint[]) from public;
 grant execute on function app.watch_drop(text, date), app.watch_days(), app.add_counts(integer[], integer[]), app.add_sources(jsonb, jsonb), app.start_hist(integer[]),
   app.quantile_ms(integer[], double precision), app.still_there(integer[], integer[]), app.join_lists(bigint[]) to app_worker;
+-- A creator reads start times from the own day numbers.
+grant execute on function app.quantile_ms(integer[], double precision) to app_user;
 
 -- The hourly sweep: a span or a join matters only as long as a record from its time can still come.
 create index watch_spans_until_idx on app.watch_spans (until_ms);

@@ -16,12 +16,16 @@ const SPANS: Readonly<Record<string, number>> = { hour: HOUR, day: 24 * HOUR, al
 /** A pause with minutes ends by itself, after a week at most. */
 const WISH = { paused: isFlag, minutes: maybe(upTo(10_080, 1)) };
 
-// The spans are read here too: a record that was being written while the viewer pressed the button stays out of sight.
+// The spans are read here too: a record that was being written while the viewer pressed the button stays out of sight. They are
+// folded once, removals (which always begin at 0) by episode, pauses and clears into one set of times. Joined, they take minutes
+// for a viewer with many removals whom the planner's statistics do not know.
+const MINE = "app.watch_spans where viewer_id = $1 and kind";
 const VISIBLE = `from app.watch_state w join app.episodes e on e.id = w.episode_id join app.dramas d on d.id = e.drama_id
   left join app.media_assets m on m.id = e.media_id
   where w.viewer_id = $1 and e.state = 'published' and not e.held and d.state = 'published' and not d.held
-    and not exists (select from app.watch_spans s where s.viewer_id = w.viewer_id and w.seq >= s.from_ms and w.seq < s.until_ms
-      and (s.episodes is null or w.episode_id = any (s.episodes)))`;
+    and w.seq >= coalesce(((select jsonb_object_agg(id, until_ms) from (select unnest(episodes) as id, max(until_ms) as until_ms
+      from ${MINE} = 'remove' group by 1) r) ->> w.episode_id::text)::bigint, 0)
+    and not coalesce((select range_agg(int8range(from_ms, until_ms)) from ${MINE} <> 'remove' and from_ms < until_ms) @> w.seq, false)`;
 const HISTORY = `select w.seq, e.id, e.number, e.season, e.title, d.id as drama, d.title as drama_title, m.duration_ms, e.number <= d.free_episodes as free,
     w.position_ms, w.finished ${VISIBLE} and (w.seq, w.episode_id) < ($2::bigint, $3::uuid) order by w.seq desc, w.episode_id desc limit ${PAGE + 1}`;
 const PROGRESS = `select e.id, e.number, w.position_ms, w.finished, rank() over (order by w.seq desc, e.id) as place ${VISIBLE} and d.id = $2 order by e.number`;
