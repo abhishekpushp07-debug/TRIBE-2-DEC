@@ -1,5 +1,6 @@
-// VD-705: rings the phones of the person whom an alert calls, by day and by night. A row is taken for a minute before the call, so
-// a dead sender or a killed worker leaves it for the next try, and both send under the case's own tag. It changes no case.
+// VD-705: rings the phones of the person whom an alert calls, by day and by night. A row is taken for 20 seconds, twice as long as
+// a call to the supplier may last: what a dead sender or a killed worker leaves behind goes out within the minute, under the same
+// tag. It changes no case.
 import type { Clock } from "@tribe/policy";
 import { DEAD, handOver, type Phone, type Supplier } from "../social/sender";
 import type { Outbox } from "./tx";
@@ -14,7 +15,7 @@ interface Call {
 const TAKE = `with due as (select a.case_id, a.kind, a.n from app.case_alerts a where a.ring_at <= $1 order by a.ring_at, a.case_id limit 100 for update skip locked),
     taken as (update app.case_alerts a set ring_at = case when case a.kind when 'second' then c.second_by is not null and c.state = 'acknowledged'
         else c.state in ('open', 'acknowledged') and coalesce(c.owner_id = a.to_id, true) end
-        then $1::timestamptz + interval '1 minute' end
+        then $1::timestamptz + interval '20 seconds' end
       from due, app.cases c where (a.case_id, a.kind, a.n) = (due.case_id, due.kind, due.n) and c.id = a.case_id returning a.*)
   select t.case_id, t.kind, t.n, t.ring_at is not null as wanted, coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'key_id', d.key_id, 'sealed', d.token_sealed,
       'tag', 'case:' || t.case_id, 'data', jsonb_build_object('kind', 'case', 'case_id', t.case_id, 'alert', t.kind))) filter (where d.id is not null), '[]') as phones
