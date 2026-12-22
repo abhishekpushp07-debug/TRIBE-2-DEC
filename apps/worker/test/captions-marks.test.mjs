@@ -1,7 +1,7 @@
 // VD-217.05: what a caption file holds besides words never reaches a phone; bold and italic do, and so does every plain sign.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { captions, onAir, SENTENCES, show, start } from "../../../db/test/caption-lab.ts";
+import { captions, onAir, SENTENCES, show, signed, start } from "../../../db/test/caption-lab.ts";
 import { until } from "../../../db/test/outbox-kit.ts";
 
 /** @typedef {import("../../../db/test/caption-lab.ts").Place} Place */
@@ -57,6 +57,7 @@ test("VD-217.05 of thirty files with scripts, links, classes and places only wor
   start(t);
   assert.equal(MARKS.length, 30);
   const languages = Object.keys(SENTENCES).slice(0, 6);
+  await signed(...languages);
   const places = await show({ released: 5 });
   const files = MARKS.map(([text, left], i) => {
     const [place, language] = [places[Math.floor(i / 6)], languages[i % 6]];

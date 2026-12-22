@@ -7,6 +7,7 @@ import { join } from "node:path";
 import {
   admin,
   ask,
+  asWorker,
   boot,
   type Json,
   newAccount,
@@ -163,6 +164,13 @@ export async function captions(
     },
   );
   return { status: reply.status, body: await read(reply) };
+}
+/** Every language as it is once a native reader has signed its words (ruling 49); until then its captions wait. */
+export async function signed(...languages: string[]): Promise<void> {
+  await asWorker(
+    "insert into app.open_languages select unnest($1::text[]), 'a test', current_date on conflict do nothing",
+    [languages],
+  );
 }
 /** The track once the worker has read its words. */
 export async function settled(place: Place, language = "hi", who = creator): Promise<Json> {

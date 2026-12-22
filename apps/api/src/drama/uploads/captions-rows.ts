@@ -12,7 +12,7 @@ export interface Place {
 }
 export interface Version {
   version: number;
-  /** "unchecked" until the worker has read the words; then "passed", or "held" with the numbers of the lines. */
+  /** "unchecked" until the worker has read the words; then "passed", or "held" or "waiting" with the numbers of the lines. */
   state: string;
   held_lines: number[];
   /** Null: this version took the track away. */

@@ -2,7 +2,7 @@
 // video under new names. No name is ever written twice, so a play that runs keeps every file it knows, and no video is touched.
 import { isDeepStrictEqual } from "node:util";
 import type { Pool, PoolClient } from "pg";
-import { plain } from "@tribe/policy";
+import { type Reading, readingOf } from "@tribe/policy";
 import { type CaptionLine, captionWords } from "@tribe/validators";
 import type { Handler } from "../outbox.ts";
 import { asWorker } from "../watch/tx.ts";
@@ -18,24 +18,27 @@ const WORKER = "captions";
 
 const UNREAD = `select language, version, lines from app.caption_versions
   where episode_id = $1 and state = 'unchecked' and lines is not null order by created_at`;
-const READ = `with bad as (select coalesce(array_agg(n::int order by n), '{}') as lines
-    from unnest($4::text[]) with ordinality t (words, n) where app.held_word(words, null) is not null)
-  update app.caption_versions set held_lines = bad.lines, state = case when bad.lines = '{}' then 'passed' else 'held' end
-  from bad where episode_id = $1 and language = $2 and version = $3`;
-/** The words of each line as the word lists know them. A file can hold 5,000 lines, so others get their turn in between. */
-async function wordsOf(lines: readonly CaptionLine[]): Promise<string[]> {
-  const words: string[] = [];
+const READ = `with line as materialized (select n::int as n, app.text_reason(r) as reason from jsonb_array_elements($4) with ordinality t (r, n)),
+    found as (select coalesce(array_agg(n order by n) filter (where reason <> 'LANGUAGE'), '{}') as bad,
+      coalesce(array_agg(n order by n) filter (where reason = 'LANGUAGE'), '{}') as unknown from line)
+  update app.caption_versions set (state, held_lines) = (select case when bad <> '{}' then 'held' when unknown <> '{}' then 'waiting'
+      else 'passed' end, case when bad <> '{}' then bad else unknown end from found)
+  where episode_id = $1 and language = $2 and version = $3`;
+/** What the word check reads of each line. A file can hold 5,000 lines, so others get their turn in between. */
+async function readingsOf({ language, lines }: Version): Promise<Reading[]> {
+  const readings: Reading[] = [];
   for (const { text } of lines) {
-    words.push(plain(captionWords(text)));
-    if (words.length % 100 === 0) await new Promise((next) => setImmediate(next));
+    readings.push(readingOf(captionWords(text), language));
+    if (readings.length % 100 === 0) await new Promise((next) => setImmediate(next));
   }
-  return words;
+  return readings;
 }
 /** Reads the versions that nobody has read. When the check cannot answer they stay unread, and nobody else sees them. */
 async function readWords(c: PoolClient, episode: string): Promise<void> {
   const { rows } = await c.query<Version>(UNREAD, [episode]);
-  for (const { language, version, lines } of rows) {
-    await c.query(READ, [episode, language, version, await wordsOf(lines)]);
+  for (const unread of rows) {
+    const readings = JSON.stringify(await readingsOf(unread));
+    await c.query(READ, [episode, unread.language, unread.version, readings]);
   }
 }
 

@@ -8,6 +8,7 @@ import {
   scene,
   seconds,
   settled,
+  signed,
   pack,
   playOf,
   srt,
@@ -73,6 +74,7 @@ test("VD-217.08 one line of a live track is changed twenty times: on phones in t
 
 test("VD-217.08 the playlist names the captions once, its qualities stay, and each file goes out for ever under its name", async (t) => {
   start(t);
+  await signed("ta");
   const place = await scene();
   assert.equal((await onAir(place)).file, "master.m3u8");
   for (const language of ["hi", "ta"]) await put(place, language);

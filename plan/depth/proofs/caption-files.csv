@@ -10,6 +10,7 @@ VD-217.04,apps/api/test/captions-files.test.mjs,VD-217.04 ten files in an unknow
 VD-217.05,apps/worker/test/captions-marks.test.mjs,"VD-217.05 of thirty files with scripts, links, classes and places only words, bold and italic reach a phone",
 VD-217.06,apps/worker/test/captions-words.test.mjs,VD-217.06 one abusive line of forty holds the file and is named; the same file without it is public,
 VD-217.06,apps/worker/test/captions-words.test.mjs,"VD-217.06 with the word check dead every file is held, a removal still goes out, and all is well when it is back",
+VD-217.06,apps/worker/test/captions-words.test.mjs,"VD-217.06 a language whose words nobody has signed waits, and its captions go out by themselves once it is open",
 VD-217.07,apps/api/test/captions-files.test.mjs,VD-217.07 letters that do not fit the chosen language are asked about before anything is saved,
 VD-217.08,apps/worker/test/captions-live.test.mjs,"VD-217.08 one line of a live track is changed twenty times: on phones in time, under a new name, without a video file",
 VD-217.08,apps/worker/test/captions-live.test.mjs,"VD-217.08 the playlist names the captions once, its qualities stay, and each file goes out for ever under its name",

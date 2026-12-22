@@ -7,11 +7,12 @@ import {
   scene,
   seconds,
   settled,
+  signed,
   srt,
   start,
   talk,
 } from "../../../db/test/caption-lab.ts";
-import { admin, rowOf } from "../../../db/test/drama-lab.ts";
+import { admin, asWorker, rowOf } from "../../../db/test/drama-lab.ts";
 import { until } from "../../../db/test/outbox-kit.ts";
 
 /** @typedef {import("../../../db/test/caption-lab.ts").Place} Place */
@@ -52,7 +53,7 @@ test("VD-217.06 with the word check dead every file is held, a removal still goe
   const place = await scene();
   await put(place, "en", { body: srt(talk("en")) });
   await seconds(place, ({ texts }) => "en" in texts);
-  await admin.query("alter function app.held_word(text, uuid) rename to held_word_gone");
+  await admin.query("alter function app.text_reason(jsonb) rename to text_reason_gone");
   await put(place, "hi", { body: srt(CLEAN) });
   await put(place, "ur?sure=1", { body: srt(ABUSE) });
   await captions(place, "DELETE /en", { match: 1 });
@@ -65,10 +66,29 @@ test("VD-217.06 with the word check dead every file is held, a removal still goe
   assert.ok(await until(async () => (await tries()).most > 2), "it was tried again and again");
   assert.deepEqual(await menu(place), []);
   assert.equal((await captions(place, "GET /hi")).body.state, "unchecked");
-  await admin.query("alter function app.held_word_gone(text, uuid) rename to held_word");
+  await admin.query("alter function app.text_reason_gone(jsonb) rename to text_reason");
   await seconds(place, ({ texts }) => "hi" in texts);
   const held = await settled(place, "ur");
   assert.deepEqual([held.state, held.held_lines], ["held", [17]]);
   assert.deepEqual(await menu(place), ["hi"]);
   assert.doesNotMatch(run.out(), /नमस्ते|हरामी/u, "no word of a creator in the log");
+});
+
+test("VD-217.06 a language whose words nobody has signed waits, and its captions go out by themselves once it is open", async (t) => {
+  start(t);
+  const place = await scene();
+  await put(place, "ta", { body: srt(talk("ta", 3)) });
+  const waits = await settled(place, "ta");
+  assert.deepEqual([waits.state, waits.held_lines, waits.live], ["waiting", [1, 2, 3], null]);
+  await put(place, "hi", { body: srt(ABUSE) });
+  assert.equal((await settled(place)).state, "held");
+  assert.deepEqual(await menu(place), []);
+  await signed("ta");
+  await seconds(place, ({ texts }) => "ta" in texts);
+  const { state, live } = await settled(place, "ta");
+  assert.deepEqual([state, live], ["passed", 1]);
+  assert.equal((await settled(place)).state, "held", "it was read again and holds the same word");
+  await asWorker("delete from app.language_words where language = 'hi' and word like 'harami%'");
+  await asWorker("delete from app.words where word like 'harami%' and owner_id is null");
+  await seconds(place, ({ texts }) => "hi" in texts);
 });

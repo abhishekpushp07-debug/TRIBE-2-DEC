@@ -7,9 +7,9 @@ import type { Operation } from "../shared";
 const language = { type: "string", enum: LANGUAGES };
 const state = {
   type: "string",
-  enum: ["unchecked", "passed", "held"],
+  enum: ["unchecked", "passed", "held", "waiting"],
   description:
-    "unchecked: nobody else sees it before its words were read; held: held_lines name what stops it",
+    "unchecked: nobody else sees it before its words were read; held: something in held_lines stops it; waiting: nobody has signed the words of the language in held_lines yet, and then it goes out by itself",
 };
 const saved = { language, version: int, state, held_lines: list(int) };
 const line = object({
