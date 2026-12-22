@@ -56,6 +56,9 @@ const card = {
   season: whole,
   title: text,
   duration_ms: orNull(whole),
+  sizes: list(object({ w: whole, mb_minute: { type: "number" } })),
+  sound: list(text),
+  captions: list(text),
   free: flag,
   poster: orNull(text),
 };
@@ -63,7 +66,7 @@ const CARD = {
   ...object({ ...card, play: orNull(PLAY) }),
   required: Object.keys(card),
   description:
-    "Only a free episode has the member play; null means ask for a pass after the age step",
+    "Only a free episode has the member play; null means ask for a pass after the age step. sizes: each quality by its width, with the megabytes (millions of bytes) a minute of it takes, sound included. sound and captions: the languages that are there",
 };
 const RENEW = { type: "object", required: ["renew"], properties: { renew: text } };
 
@@ -132,6 +135,7 @@ export const OPERATIONS: readonly Operation[] = [
       ),
       "400": problem("VALIDATION_FAILED"),
       "404": problem("NOT_FOUND"),
+      "410": problem("GONE, with the reason it left"),
       "429": problem("RATE_LIMITED"),
       "503": problem("DB_UNAVAILABLE"),
     },

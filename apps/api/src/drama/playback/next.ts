@@ -4,13 +4,12 @@ import { Controller, Get, Req, Res } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { db } from "../../db";
 import { sendProblem } from "../../problem";
+import { AWAY, departed } from "../catalogue/pages";
+import { missing, Page, publicJson, Snapshots } from "../edge";
 import { isId } from "../shared";
 import { freePlay } from "./play";
-import { missing, publicJson } from "./shared-answer";
 
 const CARDS = 5;
-/** Episode numbers end at 500 (0017), so every higher number asks for the same empty end. */
-const LAST = 500;
 const NUMBER = /^(?:0|[1-9]\d{0,3})$/u;
 
 /** What lies inside the package of a free episode. */
@@ -24,36 +23,76 @@ interface Card {
   season: number;
   title: string;
   duration_ms: number | null;
+  /** The qualities, named by their width, with the megabytes (millions of bytes) that a minute of each takes, sound included. */
+  sizes: { w: number; mb_minute: number }[];
+  /** The languages that are really there: none for a silent episode. */
+  sound: string[];
+  captions: string[];
   /** Null: the episode is behind the lock. */
   inside: Inside | null;
 }
-interface Found {
+interface Drama {
   rating: string;
   completed: boolean;
+}
+interface Found extends Drama {
+  channel: string;
+  /** The next release, when the answer changes by itself. */
+  until: Date | null;
   episodes: Card[];
 }
+/** What the media line wrote about the file (VD-212): the bytes of each quality are those of its stored segments. */
+const ABOUT = `m.duration_ms,
+  coalesce((select json_agg(json_build_object('w', r -> 'w', 'mb_minute', round((r ->> 'bytes')::numeric * 60 / m.duration_ms / 1000, 3)) order by (r ->> 'w')::int)
+    from jsonb_array_elements(m.manifest -> 'renditions') r), '[]') as sizes,
+  case when (m.manifest ->> 'silent')::boolean is false then json_build_array(d.language) else '[]' end as sound,
+  coalesce(m.manifest -> 'captions', '[]') as captions`;
 /** Read without an account: row security shows only what a guest may see, and the conditions say it once more. */
-const NEXT = `
-  select d.rating, d.completed, (select coalesce(json_agg(card), '[]') from (
-      select e.id, e.number, e.season, e.title, m.duration_ms,
-        case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest ->> 'card') end as inside
-      from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
-      where e.drama_id = d.id and e.number > $2 and e.state = 'published' and not e.held
-      order by e.number limit ${CARDS}) card) as episodes
-  from app.dramas d join app.channels c on c.id = d.channel_id and c.state = 'active'
+const SHOWN = `app.dramas d join app.channels c on c.id = d.channel_id and c.state = 'active'
   where d.id = $1 and d.state = 'published' and not d.held`;
+const OUT = "e.drama_id = d.id and e.state = 'published' and not e.held";
+const NEXT = `
+  select d.channel_id as channel, d.rating, d.completed, app.next_release(d.id) as until, (select coalesce(json_agg(card), '[]') from (
+      select e.id, e.number, e.season, e.title, ${ABOUT},
+        case when e.number <= d.free_episodes then json_build_object('package', m.package, 'poster', m.manifest -> 'posters' ->> 0) end as inside
+      from app.episodes e left join app.media_assets m on m.id = e.media_id and m.state = 'ready'
+      where ${OUT} and e.number > $2 order by e.number limit ${CARDS}) card) as episodes
+  from ${SHOWN}`;
 
-async function nextCards(drama: string, after: number): Promise<object | null> {
+const answerOf = ({ rating, completed }: Drama, episodes: object[]) => ({
+  episodes,
+  completed,
+  age_step: rating === "UA16",
+});
+async function nextCards(drama: string, after: number): Promise<Page | null> {
   const { rows } = await db().query<Found>(NEXT, [drama, after]);
   const [found] = rows;
-  if (!found) return null;
-  const { rating, completed } = found;
+  if (!found) return departed(AWAY, drama);
   const episodes = found.episodes.map(({ inside, ...card }) => {
     if (!inside) return { ...card, free: false, poster: null };
-    const play = inside.package === null ? null : freePlay(drama, inside.package, rating);
+    const play = inside.package === null ? null : freePlay(drama, inside.package, found.rating);
     return { ...card, free: true, poster: inside.poster, play };
   });
-  return { episodes, completed, age_step: rating === "UA16" };
+  const { channel, until } = found;
+  return new Page(answerOf(found, episodes), { about: [drama, channel], until });
+}
+
+/** Where a drama ends, and the answer from there on. */
+interface End {
+  last: number;
+  answer: object;
+}
+const isEnd = (value: unknown): value is End => value instanceof Object && "last" in value;
+const LAST = `select d.rating, d.completed, (select coalesce(max(e.number), 0) from app.episodes e where ${OUT}) as last from ${SHOWN}`;
+/** One small copy for each drama: a number behind the end is answered from it, so it costs no read. */
+const ends = new Snapshots(2_000);
+async function endOf(drama: string): Promise<End | null> {
+  const { bytes } = await ends.get(drama, async () => {
+    const { rows } = await db().query<Drama & { last: number }>(LAST, [drama]);
+    return rows[0] ? { last: rows[0].last, answer: answerOf(rows[0], []) } : null;
+  });
+  const end: unknown = JSON.parse(bytes.toString());
+  return isEnd(end) ? end : null;
 }
 
 @Controller("api/v1/public/dramas")
@@ -70,7 +109,13 @@ export class NextController {
       sendProblem(res, "VALIDATION_FAILED", { issues: [{ path: "after", code: "invalid" }] });
       return;
     }
-    const number = Math.min(Number(after), LAST);
+    const number = Number(after);
+    const end = await endOf(id);
+    if (end && number > end.last) {
+      // "no-store" as from every private route: the edge keeps a copy for each number up to the last, and none for the rest.
+      res.status(200).json(end.answer);
+      return;
+    }
     await publicJson(req, res, `next:${id}:${number}`, "episodes", () => nextCards(id, number));
   }
 }
