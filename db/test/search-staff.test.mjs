@@ -12,6 +12,23 @@ const { app, jobs } = await openWords("search_staff");
 after(() => app.close());
 const nobody = "42501";
 
+test("VD-416.01 a new popular word is suggested at once, and a changed title within the hour", async () => {
+  const [old, fresh] = ["Purana Naam", "Naya Naam"];
+  const [id] = await release(app.s, [{ title: old }]);
+  const texts = async (/** @type {string} */ q) =>
+    (await suggested(app, q)).map(({ text }) => text);
+  await jobs.build();
+  await until(10_000, async () => (await texts("purana")).includes(old));
+  await app.s.asWorker("update app.dramas set title = $2 where id = $1", [id, fresh]);
+  await typed(app.s, [{ text: "naam", people: 60 }]);
+  await jobs.news(0);
+  await until(10_000, async () => (await texts("naam")).includes("naam"));
+  assert.ok((await texts("purana")).includes(old));
+  await jobs.news(3_700_000);
+  await until(10_000, async () => (await texts("naya")).includes(fresh));
+  assert.deepEqual(await texts("purana"), []);
+});
+
 /** Ten ways to type one word. @param {{ hindi: string, roman: string }} word */
 const spellings = ({ hindi, roman }) => [
   hindi,

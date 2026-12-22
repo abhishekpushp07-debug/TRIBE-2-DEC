@@ -3,7 +3,7 @@
 import { LANGUAGES } from "@tribe/validators";
 import type { PoolClient } from "pg";
 import { Judge, type Popular, popularWords } from "./search-popular";
-import { namedLines, suggestLines } from "./suggest";
+import { type Ranked, namedLines, suggestLines } from "./suggest";
 import { type Desk, inWorker } from "./tx";
 
 /** People in a day, dramas behind the word, and lines kept: ten are shown, the others stand in when one leaves. */
@@ -64,32 +64,61 @@ function trendingLines(popular: readonly Popular[], over: number): object[] {
 
 const SAVE = `insert into app.word_lists as l (kind, language, made_at, lines) values ($1, $2, $3, $4)
   on conflict (kind, language) do update set made_at = excluded.made_at, lines = excluded.lines
-  where l.kind = 'trending' or l.lines <> excluded.lines`;
+  where l.kind <> 'suggest' or l.lines <> excluded.lines`;
 const LOCK = "select pg_try_advisory_xact_lock(hashtext('app.word_lists')) as mine";
+const NAMED =
+  "select lines from app.word_lists where kind = 'named' and language = $1 and made_at > $2";
 
-async function write(client: PoolClient, now: Date): Promise<number> {
+/** How far back the marks are counted, and how old the titles and channels in the suggestions may be. */
+export interface Extent {
+  readonly days: number;
+  readonly namedMs: number;
+}
+const EVERYTHING: Extent = { days: WEEK, namedMs: 0 };
+/** Marks still come for yesterday; and viewers, by which titles stand, are counted once an hour. */
+export const NEWS: Extent = { days: 2, namedMs: HOUR_MS };
+
+class Lists {
+  private readonly client: PoolClient;
+  private readonly now: Date;
+  constructor(client: PoolClient, now: Date) {
+    this.client = client;
+    this.now = now;
+  }
+  /** Writes one list; answers whether it changed. */
+  async save(kind: string, language: string, lines: readonly object[]): Promise<number> {
+    const values = [kind, language, this.now, JSON.stringify(lines)];
+    return (await this.client.query(SAVE, values)).rowCount ?? 0;
+  }
+  /** The titles and channels, read again when they are older than `ms`. */
+  async named(language: string, ms: number): Promise<readonly Ranked[]> {
+    const since = new Date(this.now.getTime() - ms);
+    const { rows } = await this.client.query<{ lines: Ranked[] }>(NAMED, [language, since]);
+    if (rows[0]) return rows[0].lines;
+    const lines = await namedLines(this.client, language);
+    await this.save("named", language, lines);
+    return lines;
+  }
+}
+
+/** The lists of one language, in a transaction of their own; none while another worker writes. */
+async function write(client: PoolClient, now: Date, of: Extent & { language: string }) {
   const { rows } = await client.query<{ mine: boolean }>(LOCK);
   if (rows[0]?.mine !== true) return 0;
   const { day, over } = india(now);
-  const judge = await Judge.open(client);
-  const named = await namedLines(client);
-  let written = 0;
-  for (const language of LANGUAGES) {
-    const popular = await popularWords(client, judge, [language, day]);
-    const lists = {
-      suggest: suggestLines(named.get(language) ?? [], popular),
-      trending: trendingLines(popular, over),
-    };
-    for (const [kind, lines] of Object.entries(lists)) {
-      const saved = await client.query(SAVE, [kind, language, now, JSON.stringify(lines)]);
-      written += saved.rowCount ?? 0;
-    }
-  }
-  return written;
+  const { language, namedMs } = of;
+  const lists = new Lists(client, now);
+  const popular = await popularWords(client, await Judge.open(client), [language, day]);
+  const lines = suggestLines(await lists.named(language, namedMs), popular);
+  const changed = await lists.save("suggest", language, lines);
+  return changed + (await lists.save("trending", language, trendingLines(popular, over)));
 }
 
-/** Counts the last `days` days and writes the lists that changed; answers how many. */
-export async function buildWords(desk: Desk, now: Date, days = WEEK): Promise<number> {
-  await count(desk, india(now).day, days);
-  return inWorker(desk, (client) => write(client, now));
+/** Counts the marks and writes the lists that changed; answers how many. */
+export async function buildWords(desk: Desk, now: Date, extent = EVERYTHING): Promise<number> {
+  await count(desk, india(now).day, extent.days);
+  let written = 0;
+  for (const language of LANGUAGES)
+    written += await inWorker(desk, (client) => write(client, now, { language, ...extent }));
+  return written;
 }

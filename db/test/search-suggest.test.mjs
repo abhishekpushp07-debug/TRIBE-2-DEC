@@ -163,17 +163,24 @@ test("VD-416.10 while the database has a queue suggestions are an empty answer a
   await app.s.admin.query("begin; lock table app.search_dramas in access exclusive mode");
   const waiting = times(60, (n) => app.ask(`koi shabd ${n}`));
   await new Promise((done) => setTimeout(done, 300));
+  /** @type {number[]} */
   const took = [];
+  const before = app.line.sent();
   for (const n of times(20, (i) => i)) {
     const start = performance.now();
     assert.deepEqual(await suggested(app, `na${n}`), []);
     took.push(performance.now() - start);
   }
+  const asked = app.line.sent() - before;
   await app.s.admin.query("rollback");
   await Promise.all(waiting);
-  const middle = took.toSorted((a, b) => a - b)[10] ?? 0;
-  t.diagnostic(`an empty answer in ${middle.toFixed(1)} ms`);
-  assert.ok(middle < 5 * Math.max(1, Number(process.env.TIMES ?? 1)));
+  assert.equal(asked, 0);
+  // Whatever else this machine does only adds to the time, so the fastest one tells what the server needs.
+  const [fastest, middle] = [Math.min(...took), took.toSorted((a, b) => a - b)[10] ?? 0];
+  t.diagnostic(
+    `20 empty answers: ${fastest.toFixed(1)} ms the fastest, ${middle.toFixed(1)} ms the middle one`,
+  );
+  assert.ok(fastest < 5);
   assert.equal((await app.ask(dramas[1]?.title ?? "")).status, 200);
   assert.ok((await suggested(app, "ra", "en")).length > 0);
 });

@@ -20,25 +20,26 @@ export interface Ranked extends Line {
   readonly watched: number;
 }
 
-const formsOf = (words: string) =>
-  `array(select substr(l, 2) from unnest(tsvector_to_array(${words})) l where l like '=%')`;
-const LINES = `
-  select language, json_agg(json_build_object('kind', kind, 'text', text, 'forms', forms, 'about', array[id], 'watched', watched)) as lines from (
-    select language, 'drama' as kind, title as text, ${formsOf("words")} as forms, id, watched from (
-      select d.language, d.id, d.title, s.words, s.watched, row_number() over (partition by d.language order by s.watched desc, d.id) as place
-      from app.search_dramas s join app.dramas d on d.id = s.drama_id where not s.adult) best where place <= ${DRAMAS}
-    union all
-    select language, 'channel', c.name, ${formsOf("s.words")}, c.id, best.watched from (
-      select d.language, d.channel_id, sum(s.watched)::bigint as watched,
-        row_number() over (partition by d.language order by sum(s.watched) desc, d.channel_id) as place
-      from app.search_dramas s join app.dramas d on d.id = s.drama_id where not s.adult group by d.language, d.channel_id) best
-    join app.channels c on c.id = best.channel_id join app.search_channels s on s.channel_id = c.id where place <= ${CHANNELS}) line
-  group by language`;
+const line = (kind: string, text: string, id: string) => `'${kind}' as kind, ${text} as text,
+  array(select substr(l, 2) from unnest(tsvector_to_array(s.words)) l where l like '=%') as forms, array[${id}] as about, s.watched::float8`;
+/** $1 the language as a word of the search rows. */
+const TITLES = `
+  select ${line("drama", "d.title", "d.id")} from (
+    select drama_id, words, watched from app.search_dramas where words @@ $1::tsquery and not adult order by watched desc, drama_id limit ${DRAMAS}) s
+  join app.dramas d on d.id = s.drama_id`;
+/** $1 the language: its channels are those with a drama in it. */
+const HOMES = `
+  select ${line("channel", "c.name", "c.id")} from (
+    select h.channel_id, h.words, h.watched from app.search_channels h where exists (select from app.dramas d
+      join app.search_dramas x on x.drama_id = d.id where d.channel_id = h.channel_id and d.language = $1 and not x.adult)
+    order by h.watched desc, h.channel_id limit ${CHANNELS}) s
+  join app.channels c on c.id = s.channel_id`;
 
-/** The titles and channels of every language. */
-export async function namedLines(client: PoolClient): Promise<ReadonlyMap<string, Ranked[]>> {
-  const { rows } = await client.query<{ language: string; lines: Ranked[] }>(LINES);
-  return new Map(rows.map(({ language, lines }) => [language, lines]));
+/** The titles and channels of one language. A statement for all languages at once came near the worker's 30 seconds. */
+export async function namedLines(client: PoolClient, language: string): Promise<Ranked[]> {
+  const { rows: titles } = await client.query<Ranked>(TITLES, [`'#${language}'`]);
+  const { rows: homes } = await client.query<Ranked>(HOMES, [language]);
+  return [...titles, ...homes];
 }
 
 const ORDER = ["drama", "channel", "word"];

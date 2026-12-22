@@ -11,7 +11,9 @@ import { release } from "./search-world.ts";
 const read = (name) =>
   JSON.parse(readFileSync(new URL(`../../tests/drama/${name}.json`, import.meta.url), "utf8"));
 /** @type {[string, string][]} */
-const [WORDS, UNSEEN] = [read("words-100"), read("words-unseen")];
+const WORDS = read("words-100");
+/** @type {[string, string][]} */
+const UNSEEN = read("words-unseen");
 /** @type {Record<string, [string, string][]>} */
 const SCRIPTS = read("words-scripts");
 
@@ -87,7 +89,7 @@ const spelled = (word) => [
   word.replaceAll("w", "v").replaceAll("ph", "f").replaceAll("sh", "s"),
 ];
 test("VD-414.04 300 other spellings of 100 titles find them", async (t) => {
-  const ids = await plantPairs(WORDS.map(([, roman = ""]) => [`${roman} ek`, ""]));
+  const ids = await plantPairs(WORDS.map(([, roman]) => [`${roman} ek`, ""]));
   let found = 0;
   for (const [n, [, roman = ""]] of WORDS.entries()) {
     const typed = spelled(roman).map((word) => `${word} ek`);

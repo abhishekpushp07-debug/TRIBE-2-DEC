@@ -18,9 +18,9 @@ const Card = object({
   episodes: { ...int, description: "How many episodes are out" },
   length_ms: { ...int, description: "The length of all of them together" },
   completed: bool,
-  published_at: time,
-  channel: object({ id: str, handle: str, name: str }),
   cover: object({ manifest: { type: "object" }, play: orNull(Play) }),
+  channel: object({ id: str, handle: str, name: str }),
+  published_at: time,
 });
 const SearchPage = object({
   q: { ...str, description: "The text as it was searched: small letters, single spaces, no signs" },

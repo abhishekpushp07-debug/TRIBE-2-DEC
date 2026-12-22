@@ -60,9 +60,10 @@ create table app.search_counts (
   primary key (day, language, word)
 );
 -- What the API shows: one row for each list and language. A line names the dramas or channels behind it, and the API leaves it
--- out as soon as too few of them may be shown.
+-- out as soon as too few of them may be shown. 'named' is the worker's own: the titles and channels of a language, read once an
+-- hour, which every list of suggestions begins with.
 create table app.word_lists (
-  kind     text not null check (kind in ('suggest', 'trending')),
+  kind     text not null check (kind in ('named', 'suggest', 'trending')),
   language text not null check (language in ('hi', 'en', 'bn', 'te', 'mr', 'ta', 'ur', 'gu', 'kn', 'or', 'ml', 'pa', 'as', 'bho')),
   made_at  timestamptz not null,
   lines    jsonb not null,

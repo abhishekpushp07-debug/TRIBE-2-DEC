@@ -74,7 +74,10 @@ export function asker(url: () => string): SearchApp["ask"] {
   let count = 0;
   return async (query, { as, address } = {}) => {
     const sent = typeof query === "string" ? { q: query } : query;
-    const members = Object.entries(sent).map(([name, value]) => [name, String(value)]);
+    const members = Object.entries(sent).map(([name, value]): [string, string] => [
+      name,
+      String(value),
+    ]);
     count += 1;
     const headers = new Headers({
       "x-forwarded-for": address ?? `10.${count >> 16}.${(count >> 8) & 255}.${count & 255}`,

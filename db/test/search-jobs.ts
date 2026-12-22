@@ -21,12 +21,17 @@ export class Jobs {
   }
   /** Counts the marks and writes both lists of every language. */
   build = async (): Promise<number> => (await lists()).buildWords(this.desk, new Date());
+  /** The same as every five minutes, with the clock `ms` ahead: titles are read again only after an hour. */
+  news = async (ms: number): Promise<void> => {
+    const { NEWS, buildWords } = await lists();
+    await buildWords(this.desk, new Date(Date.now() + ms), NEWS);
+  };
   /** Drops the marks that are too old `days` from now. */
   turn = async (days: number): Promise<void> => {
     await (await lists()).turnMarks(this.desk, new Date(Date.now() + days * DAY));
   };
   endSearches = async (): Promise<number> => (await own()).endSearches(this.desk);
-  async export(account: string): Promise<{ searches: { word: string }[] }> {
+  async export(account: string): Promise<{ searches: readonly { word: string }[] }> {
     const { exportSearches } = await own();
     return this.inOne((client) => exportSearches(client, account));
   }

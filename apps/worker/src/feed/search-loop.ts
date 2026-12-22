@@ -5,7 +5,7 @@ import { systemClock } from "@tribe/policy";
 import { SETTLE_MS, fillMissing, rewriteLater } from "./search-keys";
 import { endSearches } from "./search-own";
 import { countWatched } from "./search-watched";
-import { buildWords, turnMarks } from "./trending-words";
+import { type Extent, NEWS, buildWords, turnMarks } from "./trending-words";
 import type { Desk } from "./tx";
 
 type Report = (message: string, fields: Record<string, unknown>) => void;
@@ -38,13 +38,13 @@ async function repeat(job: Job, signal: AbortSignal, report: Report): Promise<vo
 }
 
 const MINUTE = 60_000;
-/** The first run counts the whole week, in case the worker was away; the later ones only the days that still change. */
+/** The first run counts the whole week and reads every title, in case the worker was away; the later ones only what is new. */
 function wordsAgain(desk: Desk): () => Promise<number> {
-  let days: number | undefined;
+  let extent: Extent | undefined;
   return async () => {
     const now = systemClock.now();
-    const written = await buildWords(desk, now, days);
-    days = 2;
+    const written = await buildWords(desk, now, extent);
+    extent = NEWS;
     await turnMarks(desk, now);
     return written;
   };

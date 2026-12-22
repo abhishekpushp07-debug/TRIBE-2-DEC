@@ -7514,9 +7514,9 @@
                                 "episodes",
                                 "length_ms",
                                 "completed",
-                                "published_at",
+                                "cover",
                                 "channel",
-                                "cover"
+                                "published_at"
                               ],
                               "additionalProperties": false,
                               "properties": {
@@ -7569,30 +7569,6 @@
                                 "completed": {
                                   "type": "boolean"
                                 },
-                                "published_at": {
-                                  "type": "string",
-                                  "format": "date-time"
-                                },
-                                "channel": {
-                                  "type": "object",
-                                  "required": [
-                                    "id",
-                                    "handle",
-                                    "name"
-                                  ],
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "id": {
-                                      "type": "string"
-                                    },
-                                    "handle": {
-                                      "type": "string"
-                                    },
-                                    "name": {
-                                      "type": "string"
-                                    }
-                                  }
-                                },
                                 "cover": {
                                   "type": "object",
                                   "required": [
@@ -7633,6 +7609,30 @@
                                       }
                                     }
                                   }
+                                },
+                                "channel": {
+                                  "type": "object",
+                                  "required": [
+                                    "id",
+                                    "handle",
+                                    "name"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "handle": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "published_at": {
+                                  "type": "string",
+                                  "format": "date-time"
                                 }
                               }
                             },
@@ -7655,9 +7655,9 @@
                           "episodes",
                           "length_ms",
                           "completed",
-                          "published_at",
+                          "cover",
                           "channel",
-                          "cover"
+                          "published_at"
                         ],
                         "additionalProperties": false,
                         "properties": {
@@ -7710,30 +7710,6 @@
                           "completed": {
                             "type": "boolean"
                           },
-                          "published_at": {
-                            "type": "string",
-                            "format": "date-time"
-                          },
-                          "channel": {
-                            "type": "object",
-                            "required": [
-                              "id",
-                              "handle",
-                              "name"
-                            ],
-                            "additionalProperties": false,
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "handle": {
-                                "type": "string"
-                              },
-                              "name": {
-                                "type": "string"
-                              }
-                            }
-                          },
                           "cover": {
                             "type": "object",
                             "required": [
@@ -7774,6 +7750,30 @@
                                 }
                               }
                             }
+                          },
+                          "channel": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "handle",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "published_at": {
+                            "type": "string",
+                            "format": "date-time"
                           }
                         }
                       },
@@ -7856,9 +7856,9 @@
                                   "episodes",
                                   "length_ms",
                                   "completed",
-                                  "published_at",
+                                  "cover",
                                   "channel",
-                                  "cover"
+                                  "published_at"
                                 ],
                                 "additionalProperties": false,
                                 "properties": {
@@ -7911,30 +7911,6 @@
                                   "completed": {
                                     "type": "boolean"
                                   },
-                                  "published_at": {
-                                    "type": "string",
-                                    "format": "date-time"
-                                  },
-                                  "channel": {
-                                    "type": "object",
-                                    "required": [
-                                      "id",
-                                      "handle",
-                                      "name"
-                                    ],
-                                    "additionalProperties": false,
-                                    "properties": {
-                                      "id": {
-                                        "type": "string"
-                                      },
-                                      "handle": {
-                                        "type": "string"
-                                      },
-                                      "name": {
-                                        "type": "string"
-                                      }
-                                    }
-                                  },
                                   "cover": {
                                     "type": "object",
                                     "required": [
@@ -7975,6 +7951,30 @@
                                         }
                                       }
                                     }
+                                  },
+                                  "channel": {
+                                    "type": "object",
+                                    "required": [
+                                      "id",
+                                      "handle",
+                                      "name"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "handle": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "published_at": {
+                                    "type": "string",
+                                    "format": "date-time"
                                   }
                                 }
                               }

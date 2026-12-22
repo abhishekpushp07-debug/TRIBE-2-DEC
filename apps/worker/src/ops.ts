@@ -15,6 +15,6 @@ const ob = new Outbox(pool, systemClock, "ops-cli", {}, { leaseMs: 0, batch: 0, 
   else if (cmd === "replay" && id && arg("--by") && arg("--reason")) { const ok = await ob.replay(id, String(arg("--by")), String(arg("--reason"))); console.log(JSON.stringify({ replayed: ok })); process.exitCode = ok ? 0 : 1; }
   else if (cmd === "take-out" && id && arg("--by") && arg("--reason")) { await takeOut({ pool, worker: "ops-cli" }, { text: id, by: String(arg("--by")), reason: String(arg("--reason")) }); console.log(JSON.stringify({ out: id })); }
   else if (cmd === "empty-words" && id) console.log(JSON.stringify(await emptyWords({ pool, worker: "ops-cli" }, id)));
-  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why> | take-out <word> --by <operator> --reason <why> | empty-words <language>"); process.exitCode = 2; }
+  else { console.error("usage: ops.js metrics | replay <job id> --by <operator> --reason <why>\n       ops.js take-out <word> --by <operator> --reason <why> | empty-words <language>"); process.exitCode = 2; }
   await pool.end();
 })();

@@ -61,9 +61,10 @@ function rowsOf({ title, spellings, actors, story }: NamesInput): Row[] {
 export class NamesController {
   @Get()
   read(@Req() req: Request, @Res() res: Response): Promise<void> {
-    return signed(res, async (me) => {
+    return signed(res, async ({ ctx }) => {
       const id = pathId(req);
-      res.json(await withActor(db(), me.ctx, (c) => read(c, id)));
+      const names = await withActor(db(), ctx, (c) => read(c, id));
+      res.json(names);
     });
   }
 
