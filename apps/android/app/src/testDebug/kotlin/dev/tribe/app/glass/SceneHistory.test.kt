@@ -34,4 +34,32 @@ class SceneHistoryTest {
         assertFalse(stack.canGoBack)
         assertEquals(Scene.CLASS, stack.current)
     }
+
+    @Test
+    fun minimizeReturnsOneSnapshotAndBackForgetsIt() {
+        val root = SceneHistory()
+        var feed = root.open(Scene.PLAYER).minimize(PlayerState())
+        for (second in 0..PlayerState.DURATION) {
+            val player = feed.open(Scene.PLAYER)
+            assertEquals(feed.snapshot, player.snapshot)
+            val paused = PlayerState(second, Speed.QUICK)
+            feed = player.minimize(paused)
+            assertEquals(Scene.FEED, feed.current)
+            assertEquals(paused, feed.snapshot)
+            assertEquals(root, feed.back())
+        }
+        assertEquals(root.open(Scene.FEED), feed.open(Scene.PLAYER).back())
+    }
+
+    @Test
+    fun dismissDiscardsTheSnapshotAfterBrowsing() {
+        val root = SceneHistory()
+        val feed = root.open(Scene.FEED)
+        val full = feed.open(Scene.PLAYER)
+        val mini = full.minimize(PlayerState(31, Speed.DOUBLE))
+        assertEquals(mini, mini.open(Scene.CLUB).back())
+        assertEquals(feed, mini.dismiss())
+        assertEquals(full, mini.dismiss().open(Scene.PLAYER))
+        assertEquals(feed, feed.minimize(PlayerState()))
+    }
 }

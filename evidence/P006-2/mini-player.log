@@ -1,0 +1,37 @@
+$ node scripts/suite.mjs --dir .lint/mini-player-only --list apps/android/test/known-red.json --no-build --write-names
+✔ P006 FEED opens the three local scenes with stable item identity (12.079216ms)
+✔ P006 FEED exposes selected tabs and a distinct episode like action (0.753892ms)
+✔ P006 FEED localizes both tabs, episode and spoken like count (8.888185ms)
+✔ P006 minimizes the current paused episode into one Feed card (8.701754ms)
+✔ P006 mini player exposes separate bilingual open and dismiss controls (3.070915ms)
+✔ P006 PLAYER shows the paused full-width episode without sampling media (13.086115ms)
+✔ P006 PLAYER lets touch, keyboard and accessibility seek on the same rail (2.69856ms)
+✔ P006 PLAYER localizes the paused state, speed, timestamp and scrub label (6.346822ms)
+✔ P006 the demo routes to all five scenes and keeps feed state when returning (6.736618ms)
+✔ P006 scene picker offers localized scene labels and a reachable close action (21.693911ms)
+✔ P006 screen picker outlines only the active radio row (0.657039ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 464.017808
+{"suite_ok":true,"tests":11,"pass":11,"fail":0,"known_red":0,"new_failures":[],"listed_not_failing":[],"problems":[]}
+
+$ ./gradlew --offline --console=plain --max-workers=2 -PtribeCompare=true :app:testDebugUnitTest --tests dev.tribe.app.glass.SceneHistoryTest --tests dev.tribe.app.glass.PlayerStateTest --tests dev.tribe.app.glass.FeedStateTest
+> Task :app:testDebugUnitTest
+BUILD SUCCESSFUL in 10s
+<testsuite name="dev.tribe.app.glass.SceneHistoryTest" tests="4" skipped="0" failures="0" errors="0">
+  <testcase name="exitsFromClassAndKeepsTheLastSceneForBack" classname="dev.tribe.app.glass.SceneHistoryTest" time="0.004"/>
+  <testcase name="minimizeReturnsOneSnapshotAndBackForgetsIt" classname="dev.tribe.app.glass.SceneHistoryTest" time="0.001"/>
+  <testcase name="dismissDiscardsTheSnapshotAfterBrowsing" classname="dev.tribe.app.glass.SceneHistoryTest" time="0.0"/>
+  <testcase name="lessonFromFeedReturnsToFeedAndDeepStacksStayBounded" classname="dev.tribe.app.glass.SceneHistoryTest" time="0.001"/>
+<testsuite name="dev.tribe.app.glass.PlayerStateTest" tests="3" skipped="0" failures="0" errors="0">
+  <testcase name="pointerMapsTheDrawnTrackIncludingEndPadding" classname="dev.tribe.app.glass.PlayerStateTest" time="0.004"/>
+  <testcase name="startsPausedAtThirteenSecondsAndRestoresTheOriginalSetting" classname="dev.tribe.app.glass.PlayerStateTest" time="0.0"/>
+  <testcase name="progressSemanticsRejectInvalidValuesAndClampToTheEpisode" classname="dev.tribe.app.glass.PlayerStateTest" time="0.001"/>
+<testsuite name="dev.tribe.app.glass.FeedStateTest" tests="2" skipped="0" failures="0" errors="0">
+  <testcase name="tabsOrderAllThreeEntriesExactlyOnce" classname="dev.tribe.app.glass.FeedStateTest" time="0.017"/>
+  <testcase name="episodeLikeFollowsTheEpisodeAndCanBeUndone" classname="dev.tribe.app.glass.FeedStateTest" time="0.0"/>

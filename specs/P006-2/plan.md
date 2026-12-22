@@ -106,3 +106,14 @@ Use the P006 guide, Galaxy Glass sections 2A and 8 to 12, D-193 and D-218.
 Apply C-018 and C-052 to C-054 where the references differ. Check the
 compact reference against the implemented examples and verify its local
 links. Keep device budgets separate from observations on the host.
+
+## 2M · Mini player
+
+Use component 10 in Galaxy Glass §5 with the static card treatment in
+`design/galaxy-glass.md`. Minimize anchors navigation at Feed over the
+initial lesson. Keep one nullable PlayerState in SceneHistory. Reuse the
+Feed episode action to reopen it. Opening another detail preserves the
+snapshot until the player closes, the card is dismissed or Feed exits.
+Draw the close control directly. Show the same episode artwork where space
+allows. No animation or new dependency. Verify the state transitions and
+localized controls, then collect native captures separately.

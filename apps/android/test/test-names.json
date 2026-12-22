@@ -48,6 +48,10 @@
   "P006 CLASS keeps practice local while changing the sky",
   "P006 CLASS outlines pending lessons and fills completed lessons without new speech"
  ],
+ "apps/android/test/mini-player.test.mjs": [
+  "P006 mini player exposes separate bilingual open and dismiss controls",
+  "P006 minimizes the current paused episode into one Feed card"
+ ],
  "apps/android/test/notifications.test.mjs": [
   "P006 notification routing requires a delivery session and an eligibility check"
  ],

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -62,6 +63,8 @@ internal fun FeedScene(
     openEpisode: () -> Unit,
     openClub: () -> Unit,
     changeDirection: () -> Unit,
+    snapshot: PlayerState?,
+    dismiss: () -> Unit,
 ) {
     BoxWithConstraints(
         Modifier.fillMaxSize().galaxy(direction).windowInsetsPadding(WindowInsets.safeDrawing),
@@ -74,12 +77,7 @@ internal fun FeedScene(
         val card = Modifier.fillMaxWidth().clip(corner).background(Glass.Scrim)
             .background(direction.fill).border(1.dp, direction.rim, corner)
         val art = Modifier.size(if (compact) 74.dp else 100.dp)
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = margin, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+        val rows: LazyListScope.() -> Unit = {
             item { DesignButton(direction, changeDirection) }
             item { FeedTabs(direction, state.tab) { update(state.copy(tab = it)) } }
             items(state.tab.items, key = { it.name }) { entry ->
@@ -117,6 +115,20 @@ internal fun FeedScene(
                             if (!stackLike) EpisodeLike(state, changeLike)
                         }
                     }
+                }
+            }
+        }
+        Column(Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = margin, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = rows,
+            )
+            if (snapshot != null) {
+                Box(Modifier.padding(horizontal = margin, vertical = 8.dp)) {
+                    MiniPlayer(direction, snapshot, openEpisode, dismiss)
                 }
             }
         }

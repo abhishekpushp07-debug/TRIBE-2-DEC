@@ -83,7 +83,9 @@ internal fun Comparison() {
         when (history.current) {
             Scene.CLASS -> ClassScene(direction) { choose() }
             Scene.CLUB -> ClubScene(direction) { choose() }
-            Scene.PLAYER -> PlayerScene(direction, choose)
+            Scene.PLAYER -> PlayerScene(direction, history.snapshot ?: PlayerState(), choose) {
+                history = history.minimize(it)
+            }
             Scene.PAYWALL -> PaywallScene(direction, back, choose)
             Scene.FEED -> FeedScene(
                 direction = direction,
@@ -93,6 +95,8 @@ internal fun Comparison() {
                 openEpisode = { history = history.open(Scene.PLAYER) },
                 openClub = { history = history.open(Scene.CLUB) },
                 changeDirection = choose,
+                snapshot = history.snapshot,
+                dismiss = { history = history.dismiss() },
             )
         }
         if (showing) {

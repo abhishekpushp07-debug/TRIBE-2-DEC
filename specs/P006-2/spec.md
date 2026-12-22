@@ -250,3 +250,23 @@ R32. Give later feature teams a single short reference for placing glass,
 choosing accents, motion and fallback budgets, accessibility and checks
 that block a design. Record what is still provisional. Link the rules to
 the original guidance and to offline examples with different surfaces.
+
+## 2M · Paused mini player
+
+R33. From Player, minimize the paused episode to Feed at its exact time and
+speed. Keep the tab and like. Opening the card or the episode restores the
+same position. Repeating the cycle replaces the one card. Dismiss drops the
+snapshot. Back from a restored player returns to Feed without the card.
+Back from the minimized Feed returns to the lesson. A fresh episode starts
+at 13 seconds and normal speed. No playback, timer, storage or network.
+
+R34. Keep the compact card below the scrolling Feed. Show an action, paused
+time and speed, and a separate labelled close button. Both actions have
+at least 48 dp targets. Let Minimize wrap below the design name on narrow
+screens. Use English and Hindi resources at normal and 200% text. Keep
+Feed unchanged before minimizing. Leave the release shell untouched.
+
+- R33 — SceneHistoryTest.minimizeReturnsOneSnapshotAndBackForgetsIt
+- R33 — SceneHistoryTest.dismissDiscardsTheSnapshotAfterBrowsing
+- R33 — P006 minimizes the current paused episode into one Feed card
+- R34 — P006 mini player exposes separate bilingual open and dismiss controls

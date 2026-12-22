@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,8 +45,13 @@ import androidx.compose.ui.window.Dialog
 import dev.tribe.app.R
 
 @Composable
-internal fun PlayerScene(direction: Direction, changeDirection: () -> Unit) {
-    var state by remember { mutableStateOf(PlayerState()) }
+internal fun PlayerScene(
+    direction: Direction,
+    initial: PlayerState,
+    changeDirection: () -> Unit,
+    minimize: (PlayerState) -> Unit,
+) {
+    var state by remember { mutableStateOf(initial) }
     var speeds by remember { mutableStateOf(false) }
     BoxWithConstraints(
         Modifier.fillMaxSize().galaxy(direction).windowInsetsPadding(WindowInsets.safeDrawing),
@@ -57,7 +63,22 @@ internal fun PlayerScene(direction: Direction, changeDirection: () -> Unit) {
                 .heightIn(min = maxHeight).padding(vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            DesignButton(direction, changeDirection)
+            FlowRow(
+                Modifier.fillMaxWidth().padding(horizontal = margin),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DesignButton(direction, changeDirection)
+                Box(
+                    Modifier.heightIn(min = 48.dp).clip(CircleShape).background(Glass.Deep)
+                        .border(1.dp, direction.action, CircleShape)
+                        .clickable(role = Role.Button) { minimize(state) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(stringResource(R.string.mini_minimize), style = Glass.Body.copy(color = direction.action))
+                }
+            }
             Spacer(Modifier.weight(1f))
             Box(Modifier.padding(top = 16.dp).fillMaxWidth().height(frameHeight).episodeCover(direction))
             val shape = RoundedCornerShape(24.dp)

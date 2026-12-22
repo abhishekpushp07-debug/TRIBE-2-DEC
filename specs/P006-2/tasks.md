@@ -59,3 +59,8 @@
 - [x] T057 [overview] Refresh `apps/android/app/src/test/screenshots/picker/`, add `apps/android/app/src/test/screenshots/guide/` and document navigation in `PREVIEW.md` and `reports/P006-2.md`.
 - [x] T058 [head-band] Publish the local reference for future screens in `design/galaxy-glass.md` and link it from `design/scorecard.md`.
 - [x] T059 [head-band] Keep the type sizes together at large scale in `apps/android/app/src/debug/res/values/guide.xml` and `apps/android/app/src/debug/res/values-hi/guide.xml` with a regression check in `apps/android/test/guide.test.mjs`.
+- [x] T060 [head-band] Pin R33 and R34 in `apps/android/test/mini-player.test.mjs` and `apps/android/app/src/testDebug/kotlin/dev/tribe/app/glass/SceneHistory.test.kt`.
+- [x] T061 [head-band] Connect the paused snapshot in `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/SceneHistory.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/CompareActivity.kt`.
+- [x] T062 [head-band] Add the controls to `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/PlayerScene.kt`, `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/FeedScene.kt` and `apps/android/app/src/debug/kotlin/dev/tribe/app/glass/MiniPlayer.kt`. Translate `apps/android/app/src/debug/res/values/mini_player.xml` and `apps/android/app/src/debug/res/values-hi/mini_player.xml`.
+- [x] T063 [overview] Refresh `apps/android/test/test-names.json` and record scoped checks in `evidence/P006-2/mini-player.log`.
+- [ ] T064 [overview] Verify the bilingual interaction on the Android host. Refresh the Player and mini player captures in `apps/android/app/src/test/screenshots/player/` and `apps/android/app/src/test/screenshots/mini-player/`, `PREVIEW.md` and `reports/P006-2.md`.
